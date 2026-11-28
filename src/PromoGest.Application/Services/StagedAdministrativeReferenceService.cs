@@ -15,6 +15,15 @@ public sealed class StagedAdministrativeReferenceService(
     IUserRepository users, IAdministrativeReferenceReadRepository references,
     IAuditWriter audit, IClock clock)
 {
+    public async Task<StagedAdministrativeSnapshotPageDto> GetSnapshotsAsync(
+        Guid actorId, int page, int pageSize, RequestMetadata metadata, CancellationToken ct = default)
+    {
+        await RequireAdministratorAsync(actorId, metadata, ct);
+        if (page < 1 || pageSize is < 1 or > 50 || (long)(page - 1) * pageSize > int.MaxValue)
+            throw new DomainException("REFERENCE_QUERY_INVALID", "Reference pagination is invalid.");
+        return await references.GetSnapshotsAsync(page, pageSize, ct);
+    }
+
     public async Task<StagedAdministrativeSnapshotDto> GetSnapshotAsync(
         Guid actorId, string snapshotId, RequestMetadata metadata, CancellationToken ct = default)
     {

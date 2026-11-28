@@ -48,7 +48,7 @@ for (const language of ['ar', 'fr'] as AppLanguage[]) {
       assert.match(ui.container.textContent ?? '', /SYNTHETIC-EVIDENCE/);
       assert.match(ui.container.textContent ?? '', language === 'ar' ? /غير معلوم/ : /Inconnu/);
       assert.equal(ui.container.querySelector('input[type="date"]'), null);
-      assert.equal(ui.container.querySelectorAll('button').length, 4);
+      assert.equal(ui.container.querySelectorAll('button').length, 5);
       await ui.click(language === 'ar' ? 'التالي' : 'Suivant');
       assert.equal(reads[1].filters.page, 2);
       assert.doesNotMatch(ui.container.textContent ?? '', /ORIGINAL-FR/);

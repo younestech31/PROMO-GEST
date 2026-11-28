@@ -3,8 +3,10 @@
 ## Delivered boundary
 
 An active **System Administrator** can inspect a staged snapshot from the
-territorial-reference screen, in Arabic or French, using the complete
-`sheets-sha256-<64 lowercase hex characters>` ID in the import receipt. This is
+territorial-reference screen, in Arabic or French, by explicitly opening the
+paginated imported-version directory and choosing a version **for inspection**, or
+using the complete `sheets-sha256-<64 lowercase hex characters>` ID in the import
+receipt. This is
 an inspection tool, **not activation**. It does not enumerate private snapshots
 for anonymous users, add a write endpoint or change setup/organization/project
 validation. The anonymous `/api/reference/administrative-units` remains the
@@ -20,7 +22,13 @@ identity conversion or automatic import is introduced.
    Retain the package, identity map and import receipt. Do not treat synthetic CI
    fixtures as the adopted source or as an operational import.
 2. Sign in as the active System Administrator and open the territorial reference.
-3. Paste the complete receipt snapshot ID into the inspection panel.
+3. Choose **Browse imported versions** / **استعراض النسخ المستوردة**. The directory
+   loads only after that action. It shows full IDs, claimed capture time (UTC),
+   declared counts and the explicit not-activated status. Inspect a listed version,
+   or paste the complete receipt snapshot ID into the existing form. No version is
+   automatically selected, activated, persisted as a preference or injected into a
+   business form. Directory counts are **declared metadata**, not reconciled stored
+   counts. Ordering by claimed capture time is not import/approval chronology.
 4. Compare the canonical-content and manifest SHA-256 values, claimed workbook
    identifier, claimed capture timestamp and declared/stored counts with the
    retained package and receipt. Capture time is **not a legal effective date**.
@@ -41,13 +49,21 @@ daira residual remains visible rather than being silently corrected.
 
 ## API and security
 
+- `GET /api/reference/staged?page=1&pageSize=10` returns a bounded directory with
+  page/count/total pages and summary items (ID, claimed UTC capture timestamp,
+  `StagedNotActivated`, declared wilaya/commune/alias counts). `pageSize` is 1–50,
+  page is positive, and offset overflow is refused. Sort is claimed capture time
+  descending, then snapshot ID ascending to break ties deterministically. It
+  projects only version metadata; open full inspection to reconcile stored rows.
+  A genuinely empty database returns an empty directory; an out-of-range page can
+  be empty with a positive total. The UI distinguishes both from failed reads.
 - `GET /api/reference/staged/{snapshotId}` returns provenance claims, declared and
   stored counts, count comparison and version-scoped wilayas.
 - `GET /api/reference/staged/{snapshotId}/communes` accepts `wilayaCode`, `q`,
   `page` (default 1) and `pageSize` (default 50, maximum 100). `q` is at most 100
   characters after trimming; `%`, `_` and backslash are literal search input, not
   SQL wildcard controls. Ordering is source code then stable identity.
-- Both endpoints require authentication and reload the actor from storage on
+- All three endpoints require authentication and reload the actor from storage on
   every request. Only an active System Administrator is permitted; a role with
   audit/project permissions is not sufficient. Authorization precedes snapshot
   and filter validation. Denials are audited, and failed audit persistence fails
@@ -60,6 +76,13 @@ daira residual remains visible rather than being silently corrected.
   Actor/stamp changes remount it; revocation unmounts it. Pending requests are
   aborted and late results ignored. A 401/403 clears all inspected data and shows
   a session/permission message. Language changes do not refetch or discard filters.
+- Directory paging, refresh, close, actor/stamp change or revocation abort pending
+  requests; stale list results cannot appear under new page numbers. Directory
+  401/403 clears the entire inspection panel; inspection 401/403 also unmounts and
+  aborts a pending directory read. Refresh never silently selects another version.
+  Separate HTTP requests are not a pinned database snapshot: a version removed
+  after listing still returns the existing explicit 404 when inspected. Reopen
+  starts a fresh page 1; language changes do not refetch the directory.
 - Only GET endpoints are added; existing canonical CSRF handling is unchanged.
 
 ## Verification and remaining work
@@ -82,6 +105,34 @@ including build, application/integration/PG18 tests, browser/recovery, Windows,
 four-profile HTTPS rehearsal/restart and evidence export. This supersedes the
 inspection slice's pending checkpoint. It does not validate newer capture-adapter
 changes, prove adopted-source import or substitute for manual/legal acceptance.
+
+### Imported-version directory increment
+
+The new directory is implemented across contracts, application authorization,
+SELECT-only EF read repository, controller, API client and AR/FR UI. Application
+coverage adds directory bounds/overflow, denial-before-validation, exact paging
+and active-actor reload. PG18 coverage adds authenticated/no-store discovery,
+metadata-only declared counts, deterministic timestamp ties, pages/empty/out-of-range
+and invalid bounds, deletion/refresh and unchanged public catalogue. These new
+.NET/PG18 cases require the new head's CI; they were not run locally.
+
+Nine new rendered cases cover AR/FR discovery, explicit inspect action/no default
+selection, declared-only labels, failure versus empty, retry, paging/refresh/close
+races, stale-result suppression, language stability, unauthorized no-mount,
+actor/stamp changes and cross-panel 401/403 cleanup. Together with six existing
+inspection cases, all 15 rendered cases passed locally. The full frontend suite
+passed **218/218**, with TypeScript, production build, lint ratchet, docs baseline,
+hygiene and diff checks passing. No local SDK/PostgreSQL or manual visual AR/FR
+acceptance is claimed.
+
+Previous exact head `1f5e638b47b605081e90b9125eb4f2618efc95d5` now completed
+PR CI46174363242, push CI46174355994 and CodeQL46174363239 successfully, including
+.NET/PG18 and production HTTPS evidence export. That supersedes its earlier pending
+status, not the new directory implementation's pending CI or actual-source gates.
+The raw capture journal is absent in this workspace; its 45-chunk aggregate remains
+historical metadata, not a recoverable dataset. See the capture recovery notice.
+This directory enumerates **database-staged versions only**, not missing journal
+chunks or unimported Sheets captures.
 
 P1-02 remains In Progress. Full adopted Sheets capture and verifiable package,
 reviewed retained identity map, actual-source staging/rehearsal, activation design

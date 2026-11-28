@@ -620,6 +620,15 @@
       }
     ]
   },
+  "localCaptureAvailability": {
+    "assessment": "UNAVAILABLE_IN_CURRENT_WORKSPACE",
+    "expectedJournalPath": "storage/p1-02-sheets-capture/",
+    "historicalCheckpointHead": "1f5e638b47b605081e90b9125eb4f2618efc95d5",
+    "historicalJournalSha256": "3d58bf37cc8aa929d1c30bd6ee7013ffe9a05818d05f305e67b5e2b49eb2758b",
+    "rawCellsRecovered": false,
+    "resumeFromHistoricalGapsAllowed": false,
+    "scope": "Recorded chunk hashes, tables, first-pass diagnostics and live-check claims below are historical metadata only. The ignored journal is absent in this workspace; none of its raw cells or envelopes was recovered or revalidated here. Restore retained envelopes and reconcile every hash before resuming, or start a new complete source capture with fresh reads. Never reconstruct cells or envelopes from this aggregate."
+  },
   "readyForPreflight": false,
   "rejectedReads": [
     {
@@ -627,7 +636,7 @@
       "reason": "Combined response truncated; not parsed or stored as a source chunk"
     }
   ],
-  "remaining": "First pass complete. Continue fresh second-pass communes from physical row202 (rows1–201 and1002–1051 already matched; skip both registered intervals) and aliases from row22 (rows1–21 already matched); wilayas second pass complete. Use plan to schedule only missing physical rows. Repeat live profile/count/tail recheck after matching all rows; freeze through unchanged preflight/package, reviewed identities and actual-source PG18 rehearsal before activation.",
+  "remaining": "Recovery prerequisite: ignored raw journal unavailable in the current workspace; restore retained envelopes and reconcile all 45 hashes and the historical digest before resuming, otherwise start a NEW complete capture from fresh source reads. Do not reconstruct source cells from this aggregate. ONLY AFTER exact historical recovery: communes second pass resumes physical202, skipping1002–1051; aliases22; wilayas complete. Then repeat live profile/count/tail checks, freeze through unchanged preflight/package, review retained identities and rehearse actual-source PG18 import before activation.",
   "schemaVersion": 1,
   "sheetsModified": false,
   "sourceContentSha256": null,

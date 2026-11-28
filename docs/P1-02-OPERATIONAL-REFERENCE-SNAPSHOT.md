@@ -54,6 +54,13 @@ JSON ingestion without manual cell unescaping; it neither fetches the files itse
 nor authenticates reconstructed/transcribed wrappers. A live intermediate
 metadata/count/tail/extra-column recheck found no profile expansion; it must be
 repeated before finalization.
+**Recovery prerequisite in the current workspace:** the ignored raw capture journal
+is absent. The 45-chunk figures above describe the last recorded checkpoint only;
+source cells/envelopes were not recovered or revalidated. Restore a retained journal
+and reconcile all hashes before resuming old gaps, otherwise start a new complete
+fresh capture. Do not reconstruct cells from aggregate metadata. See the capture
+protocol's recovery notice and the aggregate's `localCaptureAvailability` field.
+
 The complete 1541/69/151 **two-pass package has not yet been created**; the journal
 digest and provisional first-pass content digest are not sealed source snapshot
 IDs. No actual-source import or activation is claimed. Do not treat hashes of

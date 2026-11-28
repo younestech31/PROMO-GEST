@@ -1,6 +1,15 @@
 namespace PromoGest.Contracts.Reference;
 
 // Operator inspection only. Counts/hash claims are not activation, source or legal approval.
+// Directory counts are declared metadata only; open inspection to reconcile stored rows.
+public sealed record StagedAdministrativeSnapshotSummaryDto(
+    string SnapshotId, DateTimeOffset ClaimedCaptureAtUtc, string PublicationStatus,
+    int DeclaredWilayaCount, int DeclaredCommuneCount, int DeclaredAliasCount);
+
+public sealed record StagedAdministrativeSnapshotPageDto(
+    int Page, int PageSize, int TotalCount, int TotalPages,
+    IReadOnlyList<StagedAdministrativeSnapshotSummaryDto> Items);
+
 public sealed record StagedAdministrativeWilayaDto(
     Guid Id, string Code, string NameAr, string NameFr, string NameArSource,
     int DeclaredCommuneCount, int StoredCommuneCount, int DeclaredDairaCount);

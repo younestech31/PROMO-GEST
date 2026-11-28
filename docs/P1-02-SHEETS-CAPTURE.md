@@ -143,7 +143,21 @@ Google export bytes. Final capture time is the latest claimed read/recording tim
 not a simultaneous workbook revision or legal effective date. Matching passes
 cannot prove there were no intervening source edits or replace source acceptance.
 
-## Current actual-source checkpoint
+## Last recorded actual-source checkpoint — raw-journal recovery required
+
+**Current workspace limitation:** the ignored `storage/p1-02-sheets-capture/`
+directory is absent. The following 45-chunk record is historical metadata, **not a
+claim that those source cells/envelopes are still available or revalidated here**.
+The aggregate now carries `localCaptureAvailability` with recovery/resume disabled.
+No rows, envelopes or request evidence were reconstructed from hashes or fixtures.
+Restore a separately retained journal and reconcile every canonical envelope hash
+and the full historical digest before using its gaps. Otherwise, start a **new**
+complete capture with fresh source reads and preserve this checkpoint as history;
+do not initialize an empty journal and append only the old missing rows. A saved
+code checkout or aggregate JSON is not a raw-source backup. Retain raw captures,
+packages and identity maps in approved durable operator storage outside Git and
+outside ephemeral workspace lifetime. No complete source package/import/activation
+is claimed while these artifacts are unavailable.
 
 The durable aggregate checkpoint is
 [`reference-data/P1-02-CAPTURE-PROGRESS.json`](reference-data/P1-02-CAPTURE-PROGRESS.json).

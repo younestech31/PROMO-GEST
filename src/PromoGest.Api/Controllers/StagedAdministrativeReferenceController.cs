@@ -13,6 +13,11 @@ namespace PromoGest.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class StagedAdministrativeReferenceController(StagedAdministrativeReferenceService service) : ControllerBase
 {
+    [HttpGet]
+    public async Task<ActionResult<StagedAdministrativeSnapshotPageDto>> GetSnapshots(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
+        => Ok(await service.GetSnapshotsAsync(ActorId(), page, pageSize, Metadata(), ct));
+
     [HttpGet("{snapshotId}")]
     public async Task<ActionResult<StagedAdministrativeSnapshotDto>> GetSnapshot(string snapshotId, CancellationToken ct)
         => Ok(await service.GetSnapshotAsync(ActorId(), snapshotId, Metadata(), ct));

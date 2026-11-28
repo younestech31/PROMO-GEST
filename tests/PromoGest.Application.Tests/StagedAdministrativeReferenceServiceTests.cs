@@ -13,6 +13,13 @@ public sealed partial class ApplicationSecurityAndFoundationTests
     {
         public int Reads { get; private set; }
         public (string Snapshot, string? Wilaya, string? Query, int Page, int Size)? LastQuery { get; private set; }
+        public (int Page, int Size)? LastDirectoryQuery { get; private set; }
+        public Task<StagedAdministrativeSnapshotPageDto> GetSnapshotsAsync(int page, int pageSize, CancellationToken ct = default)
+        {
+            Reads++;
+            LastDirectoryQuery = (page, pageSize);
+            return Task.FromResult(new StagedAdministrativeSnapshotPageDto(page, pageSize, 0, 0, []));
+        }
         public Task<StagedAdministrativeSnapshotDto?> GetSnapshotAsync(string snapshotId, CancellationToken ct = default)
         {
             Reads++;
@@ -73,6 +80,46 @@ public sealed partial class ApplicationSecurityAndFoundationTests
         await Assert.ThrowsAsync<DomainException>(() => service.GetCommunesAsync(admin.Id, id, wilaya,
             query == "long" ? new string('a', 101) : query, page, size, new(null, null)));
         Assert.Equal(0, repository.Reads);
+    }
+
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(-1, 10)]
+    [InlineData(1, 0)]
+    [InlineData(1, 51)]
+    [InlineData(int.MaxValue, 50)]
+    public async Task StagedReference_DirectoryValidatesBoundsAfterAuthorization(int page, int size)
+    {
+        var store = new InMemoryStore();
+        var clock = new FakeClock();
+        var admin = User.CreateSystemAdministrator("sysadmin", "System Admin", "admin@example.test", null, "hash", "ar", clock.UtcNow);
+        var employee = User.CreateEmployee("reader", "Reader", "reader@example.test", null, "hash", "fr", clock.UtcNow);
+        store.Users.AddRange([admin, employee]);
+        var repository = new ReferenceReadSpy();
+        var service = new StagedAdministrativeReferenceService(store, repository, store, clock);
+        await Assert.ThrowsAsync<UnauthorizedDomainException>(() => service.GetSnapshotsAsync(Guid.NewGuid(), page, size, new(null, null)));
+        await Assert.ThrowsAsync<ForbiddenDomainException>(() => service.GetSnapshotsAsync(employee.Id, page, size, new(null, null)));
+        var error = await Assert.ThrowsAsync<DomainException>(() => service.GetSnapshotsAsync(admin.Id, page, size, new(null, null)));
+        Assert.Equal("REFERENCE_QUERY_INVALID", error.Code);
+        Assert.Equal(0, repository.Reads);
+        Assert.Single(store.AuditLogs.Where(x => x.EventType == "ACCESS_DENIED" && x.TargetEntityType == "AdministrativeReference"));
+    }
+
+    [Fact]
+    public async Task StagedReference_DirectoryRechecksActorAndPassesExactPagination()
+    {
+        var store = new InMemoryStore();
+        var clock = new FakeClock();
+        var admin = User.CreateSystemAdministrator("sysadmin", "System Admin", "admin@example.test", null, "hash", "ar", clock.UtcNow);
+        store.Users.Add(admin);
+        var repository = new ReferenceReadSpy();
+        var service = new StagedAdministrativeReferenceService(store, repository, store, clock);
+        var result = await service.GetSnapshotsAsync(admin.Id, 2, 50, new(null, null));
+        Assert.Equal((2, 50), repository.LastDirectoryQuery!.Value);
+        Assert.Empty(result.Items);
+        store.Users.Remove(admin); // Simulate a missing actor on a later request, not forbidden admin deactivation.
+        await Assert.ThrowsAsync<UnauthorizedDomainException>(() => service.GetSnapshotsAsync(admin.Id, 1, 10, new(null, null)));
+        Assert.Equal(1, repository.Reads);
     }
 
     [Fact]

@@ -4,6 +4,7 @@ import { apiClient, ApiError } from '@/core/api/apiClient';
 import type { AppLanguage, StagedAdministrativeSnapshotDto, StagedAdministrativeCommunePageDto } from '@/types/erp';
 import { ErrorBanner, LoadingSkeleton } from '@/shared/components/StateViews';
 import { inputBaseClass } from '@/shared/components/FormField';
+import { StagedSnapshotDirectory } from './StagedSnapshotDirectory';
 
 const snapshotPattern = /^sheets-sha256-[0-9a-f]{64}$/;
 const buttonClass = 'rounded border border-slate-300 px-3 py-2 text-sm disabled:opacity-50';
@@ -16,13 +17,23 @@ export function StagedAdministrativeReferencePanel({ language }: { language: App
   const [attempt, setAttempt] = useState(0);
   const [invalid, setInvalid] = useState(false);
   const [denied, setDenied] = useState(false);
-  const onDenied = useCallback(() => setDenied(true), []);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const onDenied = useCallback(() => {
+    setDenied(true); setInput(''); setSelected(''); setDirectoryOpen(false);
+  }, []);
   return <section className="space-y-4 rounded-xl border border-amber-300 bg-white p-5" dir={ar ? 'rtl' : 'ltr'}>
     <h2 className="font-bold">{ar ? 'فحص نسخة مرحلية — مدير النظام فقط' : 'Inspection d’une version préparée — administrateur système uniquement'}</h2>
     <p className="text-sm text-amber-900">{ar
       ? 'قراءة فقط، دون تفعيل. مطابقة الأعداد لا تثبت اعتماد المصدر أو الصلاحية القانونية. النماذج الحالية لا تستخدم هذه النسخة.'
       : 'Lecture seule, sans activation. Des comptes concordants ne prouvent ni la validation de la source ni sa validité juridique. Les formulaires actuels n’utilisent pas cette version.'}</p>
     {denied ? <ErrorBanner message={ar ? 'انتهت الجلسة أو لم تعد لديك صلاحية الفحص.' : 'Session expirée ou autorisation d’inspection retirée.'} /> : <>
+      <button type="button" className={buttonClass} aria-expanded={directoryOpen}
+        onClick={() => setDirectoryOpen(open => !open)}>{directoryOpen
+          ? (ar ? 'إغلاق قائمة النسخ' : 'Fermer la liste des versions')
+          : (ar ? 'استعراض النسخ المستوردة' : 'Parcourir les versions importées')}</button>
+      {directoryOpen && <StagedSnapshotDirectory language={language} onDenied={onDenied} onInspect={value => {
+        setInput(value); setSelected(value); setInvalid(false); setAttempt(n => n + 1);
+      }} />}
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event: FormEvent) => {
         event.preventDefault();
         const value = input.trim();

@@ -8,6 +8,23 @@ namespace PromoGest.Infrastructure.Repositories;
 
 public sealed class EfAdministrativeReferenceReadRepository(AppDbContext db) : IAdministrativeReferenceReadRepository
 {
+    public Task<StagedAdministrativeSnapshotPageDto> GetSnapshotsAsync(
+        int page, int pageSize, CancellationToken ct = default)
+        => ReadConsistentlyAsync(async () =>
+        {
+            var versions = db.AdministrativeReferenceVersions.AsNoTracking();
+            var count = await versions.CountAsync(ct);
+            // Capture time is a claim, not a legal date or import/approval chronology.
+            // ID breaks ties deterministically, without automatically choosing a version.
+            var items = await versions.OrderByDescending(x => x.ClaimedCaptureAtUtc).ThenBy(x => x.Id)
+                .Skip(checked((page - 1) * pageSize)).Take(pageSize)
+                .Select(x => new StagedAdministrativeSnapshotSummaryDto(
+                    x.Id, x.ClaimedCaptureAtUtc, "StagedNotActivated",
+                    x.WilayaCount, x.CommuneCount, x.AliasCount)).ToListAsync(ct);
+            return new StagedAdministrativeSnapshotPageDto(page, pageSize, count,
+                (int)Math.Ceiling((double)count / pageSize), items);
+        }, ct);
+
     public Task<StagedAdministrativeSnapshotDto?> GetSnapshotAsync(string snapshotId, CancellationToken ct = default)
         => ReadConsistentlyAsync<StagedAdministrativeSnapshotDto?>(async () =>
         {

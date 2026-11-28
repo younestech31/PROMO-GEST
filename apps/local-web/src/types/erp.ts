@@ -30,6 +30,16 @@ export interface AdministrativeUnitsReferenceDto {
   wilayas: AdministrativeWilayaDto[];
 }
 
+export interface StagedAdministrativeSnapshotSummaryDto {
+  snapshotId: string; claimedCaptureAtUtc: string; publicationStatus: 'StagedNotActivated';
+  declaredWilayaCount: number; declaredCommuneCount: number; declaredAliasCount: number;
+}
+
+export interface StagedAdministrativeSnapshotPageDto {
+  page: number; pageSize: number; totalCount: number; totalPages: number;
+  items: StagedAdministrativeSnapshotSummaryDto[];
+}
+
 export interface StagedAdministrativeWilayaDto {
   id: string; code: string; nameAr: string; nameFr: string; nameArSource: string;
   declaredCommuneCount: number; storedCommuneCount: number; declaredDairaCount: number;

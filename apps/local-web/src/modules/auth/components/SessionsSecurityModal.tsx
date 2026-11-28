@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Laptop, LoaderCircle, LogOut, Monitor, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { ApiError, apiClient } from '../../../core/api/apiClient';
 import { translateApiError } from '../../../core/localization/translations';
@@ -33,6 +33,18 @@ export function SessionsSecurityModal({
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [confirmCurrent, setConfirmCurrent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [revoked, setRevoked] = useState(false);
+  const lifetime = useRef<object | null>(null);
+  const listRequest = useRef<AbortController | null>(null);
+  const revokeRequest = useRef<object | null>(null);
+  const listReady = useRef(false);
+  const languageRef = useRef(language);
+  languageRef.current = language;
+
+  const requestClose = () => {
+    if (!revokeRequest.current) onClose();
+  };
 
   const copy = {
     title: isArabic ? 'الجلسات النشطة' : 'Sessions actives',
@@ -60,42 +72,75 @@ export function SessionsSecurityModal({
   };
 
   const loadSessions = useCallback(async () => {
+    listRequest.current?.abort();
+    const request = new AbortController();
+    listRequest.current = request;
+    listReady.current = false;
+    setSessions([]);
+    setConfirmCurrent(false);
     setLoading(true);
-    setError(null);
+    setLoadError(null);
     try {
-      setSessions(await apiClient.listOwnSessions());
+      const result = await apiClient.listOwnSessions(request.signal);
+      if (request.signal.aborted || listRequest.current !== request) return;
+      setSessions(result);
+      listReady.current = true;
     } catch (cause) {
-      const message = cause instanceof ApiError
-        ? translateApiError(cause.code, cause.message, language)
-        : (isArabic ? 'تعذر الاتصال بالخادم المحلي.' : 'Impossible de joindre le serveur local.');
-      setError(message);
+      if (request.signal.aborted || listRequest.current !== request) return;
+      const currentLanguage = languageRef.current;
+      setLoadError(cause instanceof ApiError
+        ? translateApiError(cause.code, cause.message, currentLanguage)
+        : (currentLanguage === 'ar' ? 'تعذر الاتصال بالخادم المحلي.' : 'Impossible de joindre le serveur local.'));
     } finally {
-      setLoading(false);
+      if (!request.signal.aborted && listRequest.current === request) setLoading(false);
     }
-  }, [isArabic, language]);
+  }, []);
 
   useEffect(() => {
+    lifetime.current = {};
     void loadSessions();
+    return () => {
+      lifetime.current = null;
+      listReady.current = false;
+      listRequest.current?.abort();
+    };
   }, [loadSessions]);
 
   const revoke = async (session: UserSessionDto, endCurrentSession: boolean) => {
+    if (!lifetime.current || !listReady.current || revokeRequest.current) return;
+    const view = lifetime.current;
+    const request = {};
+    revokeRequest.current = request;
+    listReady.current = false;
     setRevokingId(session.id);
     setError(null);
+    setRevoked(false);
     try {
       await apiClient.revokeOwnSession(session.id, endCurrentSession);
+      if (lifetime.current !== view) return;
       if (session.isCurrentSession) {
         onCurrentSessionRevoked();
         return;
       }
-      setConfirmCurrent(false);
+      setRevoked(true);
       await loadSessions();
     } catch (cause) {
-      const message = cause instanceof ApiError
-        ? translateApiError(cause.code, cause.message, language)
-        : (isArabic ? 'تعذر إنهاء الجلسة. تحقق من الاتصال ثم حاول مجدداً.' : 'Impossible de révoquer la session. Vérifiez la connexion puis réessayez.');
-      setError(message);
+      if (lifetime.current !== view) return;
+      setConfirmCurrent(false);
+      setSessions([]);
+      const currentLanguage = languageRef.current;
+      setError(cause instanceof ApiError
+        ? translateApiError(cause.code, cause.message, currentLanguage)
+        : (currentLanguage === 'ar'
+          ? 'تعذر التحقق من نتيجة إنهاء الجلسة. أعد تحميل القائمة قبل اتخاذ إجراء آخر.'
+          : 'Impossible de vérifier le résultat de la révocation. Rechargez la liste avant toute autre action.'));
+      // A transport failure can follow a successful commit. Refresh reads only;
+      // never repeat a mutation automatically or retain actionable stale rows.
+      if (!(cause instanceof ApiError && (cause.status === 401 || cause.status === 403))) await loadSessions();
+      else setLoadError(currentLanguage === 'ar' ? 'تعذر التحقق من الوصول إلى الجلسات.' : 'Impossible de vérifier l’accès aux sessions.');
     } finally {
-      setRevokingId(null);
+      if (revokeRequest.current === request) revokeRequest.current = null;
+      if (lifetime.current === view) setRevokingId(null);
     }
   };
 
@@ -103,7 +148,7 @@ export function SessionsSecurityModal({
     <Modal
       open
       titleId="sessions-security-title"
-      onClose={onClose}
+      onClose={requestClose}
       closeDisabled={revokingId !== null}
       dir={isArabic ? 'rtl' : 'ltr'}
       overlayClassName="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6"
@@ -118,7 +163,7 @@ export function SessionsSecurityModal({
               <p className="mt-1 text-sm text-slate-500">{copy.subtitle}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} disabled={revokingId !== null} aria-label={copy.close} className="rounded-md p-2 text-slate-500 hover:bg-slate-100">
+          <button type="button" onClick={requestClose} disabled={revokingId !== null} aria-label={copy.close} className="rounded-md p-2 text-slate-500 hover:bg-slate-100">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
@@ -131,11 +176,16 @@ export function SessionsSecurityModal({
 
           {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
+          {revoked && <p role="status" className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-950">
+            {isArabic ? 'تم إنهاء الجلسة المحددة. إعادة تحميل القائمة لا تعيد تنفيذ الإنهاء.' : 'La session sélectionnée a été révoquée. Recharger la liste ne répète pas cette action.'}
+          </p>}
+          {loadError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loadError}</div>}
+
           {loading ? (
             <div role="status" className="flex items-center gap-2 py-8 text-sm text-slate-500">
               <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> {copy.loading}
             </div>
-          ) : sessions.length === 0 ? (
+          ) : loadError ? null : sessions.length === 0 ? (
             <p className="py-8 text-center text-sm text-slate-500">{copy.empty}</p>
           ) : (
             <ul className="space-y-3">
@@ -196,10 +246,10 @@ export function SessionsSecurityModal({
           )}
 
           <footer className="flex justify-between gap-2 border-t border-slate-100 pt-4">
-            <button type="button" onClick={() => void loadSessions()} disabled={loading || revokingId !== null} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
+            <button type="button" onClick={() => { if (!revokeRequest.current) void loadSessions(); }} disabled={loading || revokingId !== null} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
               <RefreshCw className="h-4 w-4" aria-hidden="true" /> {copy.retry}
             </button>
-            <button type="button" onClick={onClose} className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white">{copy.close}</button>
+            <button type="button" onClick={requestClose} disabled={revokingId !== null} className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white">{copy.close}</button>
           </footer>
         </div>
       </div>

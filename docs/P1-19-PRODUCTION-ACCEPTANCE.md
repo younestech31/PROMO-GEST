@@ -2,6 +2,10 @@
 
 Date: 27 November 2026. Status: **isolated Production HTTPS technical acceptance PASS**.
 
+Subsequent client request-safety fixes and component-test evidence are recorded
+[separately](P1-19-SESSION-REQUEST-SAFETY.md). They do not retroactively change the
+source revision or browser evidence accepted in this historical report.
+
 تم التحقق فعليًا من الجلسات بالعربية والفرنسية على الهاتف وسطح المكتب: نجحت
 32 نتيجة تحقق، بما فيها الإبطال الانتقائي ورفض إعادة استخدام الجلسة الملغاة
 والتأكيد الصريح قبل تسجيل الخروج. اللقطات أدناه فعلية، وليست صورًا مولّدة.

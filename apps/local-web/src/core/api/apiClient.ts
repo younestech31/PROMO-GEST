@@ -327,7 +327,7 @@ export const apiClient = {
 
   getSession: () => requestJson<SessionResponse>('/api/auth/me', { method: 'GET' }),
 
-  listOwnSessions: () => requestJson<UserSessionDto[]>('/api/auth/sessions', { method: 'GET', cache: 'no-store' }),
+  listOwnSessions: (signal?: AbortSignal) => requestJson<UserSessionDto[]>('/api/auth/sessions', { method: 'GET', cache: 'no-store', signal }),
 
   revokeOwnSession: (sessionId: string, endCurrentSession: boolean) =>
     requestJson<void>(`/api/auth/sessions/${encodeURIComponent(sessionId)}/revoke`, {

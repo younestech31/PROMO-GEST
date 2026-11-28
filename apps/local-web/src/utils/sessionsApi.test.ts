@@ -25,8 +25,11 @@ test('listOwnSessions reads only the authenticated self-service sessions endpoin
   };
 
   try {
-    const result = await apiClient.listOwnSessions();
+    const controller = new AbortController();
+    const result = await apiClient.listOwnSessions(controller.signal);
     assert.deepEqual(result, sessions);
+    assert.equal(requests[0]?.init?.signal, controller.signal);
+    assert.equal(requests[0]?.init?.cache, 'no-store');
     assert.equal(requests.length, 1);
     assert.equal(requests[0]?.url, '/api/auth/sessions');
     assert.equal(requests[0]?.init?.method, 'GET');

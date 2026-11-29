@@ -146,7 +146,7 @@
   },
   "importBoundary": {
     "existingPreflightInputContract": "Three complete UTF-8 CSVs: communes.csv (7 columns), wilayas.csv (6 columns), aliases.csv (6 columns).",
-    "existingPackageStatus": "No complete, two-pass, importer-compatible source package has been created.",
+    "existingPackageStatus": "No importable package. Source daira readiness is BLOCKED by open critical issue DAIRA-2026.1-001; candidate CSVs must not be packaged or staged.",
     "thisManifestIsImporterInput": false,
     "actualPostgreSql18ImportVerified": false,
     "rollbackVerifiedAgainstAdoptedSource": false,
@@ -158,15 +158,16 @@
   "verificationMethod": {
     "gitBlobSha1": "Pinned Git object identifiers returned for each file at the exact commit.",
     "byteLengths": "Pinned GitHub file response byte lengths.",
-    "rawFileHashes": "No raw-byte SHA-256 is asserted in this manifest; compute and verify with a trusted runtime before adding any such claim.",
+    "rawFileHashes": "No raw-byte SHA-256 is asserted in this manifest. The prior in-session SHA-256 claims were withdrawn. Git blob SHA-1 identifiers and byte lengths are the current pinned file identities.",
     "reproducibleSourceChecks": "Source repository CI regenerates and validates commune exports on the exact merge SHA; wilaya/alias payload conversion requires its own explicit regression checks.",
     "limitation": "This is provenance and payload-discovery evidence, not a publisher signature, legal opinion, Google Sheets capture attestation, importer package, or import authorization."
   },
   "nextRequiredWork": [
-    "Create a deterministic converter from the pinned seven source payload files to the three exact 7/6/6-column CSV inputs, validating every row, preserving codes and blank seat markers, correcting only the omitted wilaya_ar_source header, and refusing drift.",
-    "Reconcile the receiving PROMO-GEST package manifest/import metadata so it truthfully records repository commit/blob provenance instead of claiming a live Google Sheets capture or reusing unverified historical capture hashes.",
-    "Run the existing PROMO-GEST structural preflight, freeze and verify a complete immutable package, and retain its source identity and hashes.",
-    "Only then generate/retain the reviewed UUID identity map and run the actual-source PostgreSQL 18 staging import, exact read-back and reversible removal in an isolated test database.",
+    "Complete independent cell-level review of the 15 visually documented daira conflicts and the 539 JO-sourced assignments; adjudicate the six unresolved identities and 266 automated difference candidates without treating candidate matches as proof.",
+    "Rebuild a reviewed successor daira layer and release with row-level source/coordinate evidence; preserve the 1,002 secondary/community assignments as explicitly non-official and do not promote them by assertion.",
+    "After source owner review and a source status change backed by the successor artifact's checksum, produce the deterministic 7/6/6-column CSVs and run the receiving PROMO-GEST preflight.",
+    "Reconcile PROMO-GEST packaging/import provenance so it records the actual repository commit/blobs and does not claim a Google Sheets read-back or reuse the missing capture journal.",
+    "Only after the exact source is unblocked and packaged, create/retain the reviewed UUID identity map and run actual-source PG18 staging, full read-back and reversible removal in an isolated test database.",
     "Keep activation and shared API/UI publication separate until all remaining acceptance criteria and evidence pass."
   ],
   "operationalImportPayloads": {
@@ -215,6 +216,12 @@
       "wilayaHeaderHasFiveFields": true,
       "missingHeaderField": "wilaya_ar_source",
       "requiredAction": "Write a corrected six-column header while preserving the sixth source value in every wilaya data row; do not edit or silently drop the source payload column."
+    },
+    "converter": {
+      "pullRequest": "https://github.com/younestech31/algeria-municipal-ref/pull/4",
+      "status": "OPEN_CANDIDATE_ONLY_BLOCKED_CI_PENDING",
+      "intendedBehavior": "Deterministic 7/6/6-column structural CSV projection with an explicit SOURCE-STATUS.json marker, requiring --candidate-only; output folder deliberately is not a PROMO-GEST COMPLETE import package.",
+      "limitation": "This adapter cannot close DAIRA-2026.1-001 or authorize packaging/import."
     }
   },
   "sourcePayloadChecks": {
@@ -226,5 +233,65 @@
     "communeAssignments": 1541,
     "aliases": 151,
     "sourceDataQuality": "The source validator confirms the exact 1541 commune seat-flag derivation (504 yes, 46 unresolved, one empty daira record)."
+  },
+  "sourceDairaReadiness": {
+    "sourceRepository": "younestech31/algeria-municipal-ref",
+    "mainCommit": "81c177134cdd71025d9137cf6ca3b79479935c1f",
+    "mainCommitUrl": "https://github.com/younestech31/algeria-municipal-ref/commit/81c177134cdd71025d9137cf6ca3b79479935c1f",
+    "releaseVersion": "2026.1",
+    "releaseStatusPath": "release-status.json",
+    "releaseStatusGitBlobSha1": "9dfe660da6c29ad5e1041404dbd898b1de60c769",
+    "releaseStatusUpdated": "2026-11-28",
+    "productionReadiness": "BLOCKED",
+    "affectedFields": [
+      "daira"
+    ],
+    "criticalIssue": {
+      "id": "DAIRA-2026.1-001",
+      "state": "open",
+      "severity": "critical",
+      "cause": "Legacy seat_match started blocks at the previous search cursor instead of the actual current-seat index, shifting following communes to adjacent daira groups while totals and uniqueness still passed.",
+      "visuallyDocumentedConflictCount": 15,
+      "confirmedCodes": [
+        "0102",
+        "0106",
+        "0113",
+        "0114",
+        "0118",
+        "0119",
+        "0121",
+        "0122",
+        "0126",
+        "0303",
+        "0305",
+        "0308",
+        "0309",
+        "0318",
+        "0323"
+      ],
+      "potentialAuditScope": 539,
+      "scopeNote": "All 539 non-null JO-sourced daira assignments from this extraction pipeline require cell-level re-audit; this is not a claim that all 539 are wrong."
+    },
+    "audit": {
+      "reportPath": "analysis/daira-cell-audit/report.json",
+      "reportGitBlobSha1": "a2f89267faa450684e171b10c86816d6a786b948",
+      "reportMarkdownPath": "analysis/daira-cell-audit/REPORT.md",
+      "reportMarkdownGitBlobSha1": "c4653305a0c854d60d5de22bf6badf1eee8161bc",
+      "assignments": 539,
+      "candidateDiffersFromPublished": 266,
+      "candidateMatchesPublished": 252,
+      "unresolvedIdentity": 6,
+      "visuallyDocumentedConflictsIndependentReviewPending": 15,
+      "interpretation": "The 266 differing cases are automated candidates for visual review, not 266 confirmed errors. The 15 visually documented conflicts also await independent review."
+    },
+    "validationReportPath": "validation/daira-review/REPORT.md",
+    "validationReportGitBlobSha1": "e5cfe8143b69a0afbd1d038fd4a150bec3275d56",
+    "releaseReadinessGatePath": "tools/check_release_readiness.py",
+    "releaseReadinessGateGitBlobSha1": "9d73857f5d9e4a6bb1bda41b6d92092569d28af1",
+    "gateBehavior": "CI asserts the critical advisory remains bound to the immutable 2026.1 reference checksum; the normal readiness command exits 2 while the block is open.",
+    "importantDistinction": "This advisory explicitly covers JO-sourced 2026.1 daira values. The operational v3 export contains 1,002 further secondary/community daira assignments; those are not promoted to Official-Journal facts or blanket legal validation.",
+    "migrationUse": "DO_NOT_PACKAGE_OR_STAGE_DAIRA_FIELDS_FROM_THE_CURRENT_SOURCE_EXPORT. Do not activate or serve them until an independently reviewed successor data release and matching provenance are recorded.",
+    "outputsChangedByAdvisoryCommit": false,
+    "sourceCorrectionRebuiltFrozenOutputs": false
   }
 }

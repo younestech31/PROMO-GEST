@@ -60,6 +60,7 @@ export interface TranslationBundle {
     setupCompletedNotice: string;
     logoutFailed: string;
     retryLogout: string;
+    projectAccessRevokedNotice: string;
     passwordChangeRequiredTitle: string;
     passwordChangeRequiredDescription: string;
     currentPassword: string;
@@ -318,6 +319,7 @@ const AR: TranslationBundle = {
     setupCompletedNotice: 'اكتملت تهيئة المؤسسة وإنشاء حساب مدير النظام. سجّل الدخول الآن ببيانات الحساب الذي أنشأته.',
     logoutFailed: 'تعذّر تأكيد تسجيل الخروج من الخادم. بقيت الجلسة نشطة؛ تحقق من الاتصال ثم أعد المحاولة.',
     retryLogout: 'إعادة المحاولة',
+    projectAccessRevokedNotice: 'تم سحب صلاحية الوصول إلى هذا المشروع من حسابك. أُزيل المشروع من قائمة المشاريع المصرّح بها، وعادت الصفحة إلى مساحة المؤسسة.',
     passwordChangeRequiredTitle: 'يجب تغيير كلمة المرور المؤقتة',
     passwordChangeRequiredDescription: 'هذه كلمة مرور مؤقتة أنشأها مسؤول النظام. يجب تعيين كلمة مرور شخصية قبل الوصول إلى بيانات المؤسسة أو المشاريع. تنتهي صلاحيتها خلال 24 ساعة من إصدارها.',
     currentPassword: 'كلمة المرور الحالية',
@@ -576,6 +578,7 @@ const FR: TranslationBundle = {
     setupCompletedNotice: 'L’organisation est initialisée et le compte Administrateur Système est créé. Connectez-vous avec les identifiants que vous venez de définir.',
     logoutFailed: 'Le serveur n’a pas confirmé la déconnexion. La session reste active ; vérifiez la connexion puis réessayez.',
     retryLogout: 'Réessayer',
+    projectAccessRevokedNotice: 'Votre accès à ce projet a été révoqué. Le projet a été retiré de votre liste de projets autorisés, et la page est revenue à l’espace de l’organisation.',
     passwordChangeRequiredTitle: 'Changement du mot de passe temporaire obligatoire',
     passwordChangeRequiredDescription: 'Ce mot de passe temporaire a été défini par un administrateur. Définissez un mot de passe personnel avant d’accéder aux données de l’organisation ou des projets. Il expire 24 heures après son émission.',
     currentPassword: 'Mot de passe actuel',

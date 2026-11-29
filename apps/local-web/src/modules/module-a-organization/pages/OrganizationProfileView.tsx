@@ -19,6 +19,7 @@ interface OrganizationProfileViewProps {
   onUpdated: (organization: OrganizationSummary) => void;
   onDirtyChange?: (dirty: boolean) => void;
   saveActionRef?: MutableRefObject<(() => Promise<boolean>) | null>;
+  discardActionRef?: MutableRefObject<(() => void) | null>;
 }
 
 function toDraft(organization: OrganizationSummary): OrganizationProfileDraft {
@@ -47,6 +48,7 @@ export function OrganizationProfileView({
   onUpdated,
   onDirtyChange,
   saveActionRef,
+  discardActionRef,
 }: OrganizationProfileViewProps) {
   const t = getTranslations(language);
   const { reference, isLoading: referenceLoading, hasError: referenceError, retry: retryReference } =
@@ -92,8 +94,11 @@ export function OrganizationProfileView({
       if (saveActionRef) {
         saveActionRef.current = null;
       }
+      if (discardActionRef) {
+        discardActionRef.current = null;
+      }
     };
-  }, [onDirtyChange, saveActionRef]);
+  }, [onDirtyChange, saveActionRef, discardActionRef]);
 
   const updateField = <K extends keyof OrganizationProfileDraft>(
     key: K,
@@ -109,10 +114,17 @@ export function OrganizationProfileView({
     setIsEditing(true);
   };
 
-  const handleCancel = () => {
+  // Discarding resets the in-memory draft and exits edit mode without touching the API,
+  // so a failed navigation or logout never leaves the form stuck in edit mode.
+  const discardDraft = useCallback(() => {
     setDraft(toDraft(organization));
     setError(null);
+    setSuccess(false);
     setIsEditing(false);
+  }, [organization]);
+
+  const handleCancel = () => {
+    discardDraft();
   };
 
   const handleWilayaChange = (wilayaCode: string) => {
@@ -165,6 +177,14 @@ export function OrganizationProfileView({
     if (!saveActionRef) return;
     saveActionRef.current = isEditing && isDirty ? saveProfile : null;
   }, [isEditing, isDirty, saveActionRef, saveProfile]);
+
+  useEffect(() => {
+    if (!discardActionRef) return;
+    discardActionRef.current = isEditing && isDirty ? discardDraft : null;
+    return () => {
+      discardActionRef.current = null;
+    };
+  }, [isEditing, isDirty, discardActionRef, discardDraft]);
 
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

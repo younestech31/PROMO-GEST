@@ -160,6 +160,44 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         assert actor_ctx.request.get('/api/auth/me').status == 200
         assert stored_name() != draft
         checks['logout_stay_retains_authenticated_session_and_unsaved_draft'] = True
+
+        # Logout ← Discard with a real failed logout response: the discard must reset
+        # the draft before the logout request fails, the session must stay authenticated,
+        # and the cleared dirty state must release the navigation guard.
+        retry = 'إعادة المحاولة' if lang == 'ar' else 'Réessayer'
+
+        def fail_logout(route):
+            if route.request.method == 'POST' and route.request.url.endswith('/api/auth/logout'):
+                route.abort('failed')
+            else:
+                route.continue_()
+
+        editor.fill(draft)
+        expect_dirty()
+        p06_page.route('**/api/auth/logout', fail_logout)
+        try:
+            request_logout()
+            guard.get_by_role('button', name=discard, exact=True).click()
+            logout_failed_alert = p06_page.get_by_role('alert').filter(has_text=retry)
+            expect(logout_failed_alert).to_be_visible()
+            expect(p06_page).to_have_url(settings_url)
+            expect(editor).to_have_value(original_name)
+            assert actor_ctx.request.get('/api/auth/me').status == 200
+            assert stored_name() == original_name
+            # The dirty state was cleared by the discard: a real navigation is no
+            # longer intercepted by the unsaved-changes guard.
+            sidebar('ملخص المشروع' if lang == 'ar' else 'Synthèse projet')
+            expect(p06_page).to_have_url(overview_url)
+            expect(guard).to_have_count(0)
+            sidebar('الإعدادات والفريق' if lang == 'ar' else 'Paramètres & équipe')
+            expect(editor).to_have_value(original_name)
+            checks['logout_discard_survives_failed_logout_and_releases_dirty_guard'] = True
+        finally:
+            p06_page.unroute('**/api/auth/logout')
+
+        # Re-dirty the settings form so the final Logout ← Save step keeps its fixture.
+        editor.fill(draft)
+        expect_dirty()
         request_logout()
         p06_page.screenshot(path=out / 'p1-06-dirty-logout.png')
         with p06_page.expect_response(lambda response: response.request.method == 'PUT'
@@ -197,6 +235,7 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         'scope': 'P1-06 bounded settings internal/project/logout and native-dismiss navigation',
         'fixture': fixture, 'language': lang, 'device': device, 'checks': checks,
         'limits': 'Native Chromium reload/close dismissed, not OS crash/recovery or custom save prompts. '
-                  'Embedded forms and logout Discard not covered by this helper. '
+                  'Embedded forms not covered by this helper; Logout ← Discard is exercised with a '
+                  'real failed logout response. '
                   'Second synthetic project remains only in the disposable CI database.',
     }, indent=2) + '\n')

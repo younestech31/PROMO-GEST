@@ -34,11 +34,14 @@ class DirtySettingsSafetyTests(unittest.TestCase):
         self.assertIn("actor_credentials=None", helper)
         self.assertIn("usernameOrEmail': actor_credentials[0]", helper)
         self.assertIn("password': actor_credentials[1]", helper)
-        self.assertIn(
-            "p06_page.evaluate('key => { window[key] = true; }', marker)\\n"
-            "        expect(editor).to_have_value(saved_draft)",
-            helper,
+        relogin_position = helper.index("relogin = mutation(actor_ctx.request")
+        sentinel_position = helper.index(
+            "p06_page.evaluate('key => { window[key] = true; }', marker)",
+            relogin_position,
         )
+        draft_position = helper.index("expect(editor).to_have_value(saved_draft)", sentinel_position)
+        self.assertLess(relogin_position, sentinel_position)
+        self.assertLess(sentinel_position, draft_position)
         self.assertIn("with p06_page.expect_response('**/api/auth/logout') as discarded_logout:", helper)
         self.assertIn("assert discarded_logout.value.status == 204", helper)
         self.assertIn("guard.get_by_role('button', name=discard, exact=True).click()", helper)

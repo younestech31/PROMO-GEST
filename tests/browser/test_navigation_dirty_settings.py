@@ -31,10 +31,10 @@ class DirtySettingsSafetyTests(unittest.TestCase):
     def test_uses_canonical_settings_labels(self):
         from pathlib import Path
         root = Path(__file__).resolve().parents[2]
-        registry = (root / 'apps/local-web/src/app/routeRegistry.ts').read_text()
+        project_metadata = (root / 'apps/local-web/src/core/modules/projectRouteMeta.ts').read_text()
         helper = Path(__file__).with_name('navigation_dirty_settings.py').read_text()
         for label in ('الإعدادات والفريق', 'Paramètres & équipe', 'ملخص المشروع', 'Synthèse projet'):
-            self.assertIn(label, registry)
+            self.assertIn(label, project_metadata)
             self.assertIn(label, helper)
 
 

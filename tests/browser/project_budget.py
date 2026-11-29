@@ -87,7 +87,7 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
         assert authenticated.value.status == 200
         assert authenticated.value.json()['user']['mustChangePasswordAtNextLogin'] is False
         expect(actor_page.locator('#login-username')).to_have_count(0)
-        return context, actor_page, user_id
+        return context, actor_page, user_id, (username, personal)
 
     def get_project(request):
         response = request.get(project_url)
@@ -146,8 +146,8 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
         return response.json()
 
     try:
-        director_ctx, director_page, director_id = create_actor('director', 'PROJECT_DIRECTOR')
-        finance_ctx, finance_page, finance_id = create_actor('finance', 'FINANCE_OFFICER')
+        director_ctx, director_page, director_id, director_credentials = create_actor('director', 'PROJECT_DIRECTOR')
+        finance_ctx, finance_page, finance_id, _finance_credentials = create_actor('finance', 'FINANCE_OFFICER')
         project_data = {
             'code': code, 'nameAr': 'مشروع اختبار سرية الميزانية',
             'nameFr': 'Projet QA confidentialité du budget', 'wilayaCode': '16',
@@ -287,7 +287,8 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
                                   out, project_id, finance_id, fixture=fixture)
         from navigation_dirty_settings import run_navigation_dirty_settings
         run_navigation_dirty_settings(admin_ctx, director_ctx, director_page, base, lang, device,
-                                      out, project_id, fixture=fixture)
+                                      out, project_id, fixture=fixture,
+                                      actor_credentials=director_credentials)
         from navigation_embedded import run_navigation_embedded
         run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, fixture=fixture)
         assert not errors, 'P1-06 browser reported an uncaught application error'

@@ -4,6 +4,7 @@ No intercepted API or duplicate router. Native prompts are browser-controlled:
 reload and close are dismissed, never described as custom Save/Discard dialogs.
 """
 import json
+import re
 import traceback
 import uuid
 
@@ -171,6 +172,37 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         assert actor_ctx.request.get('/api/auth/me').status == 401
         assert stored_name() == draft
         checks['logout_save_persists_settings_and_revokes_real_session'] = True
+        # Organization profile has its own discard callback. A failed logout must
+        # leave the session visible but must not leave a stale editing draft behind.
+        admin_page = admin_ctx.new_page()
+        try:
+            admin_page.goto(base + '/organization/profile')
+            edit_button = admin_page.get_by_role(
+                'button', name=re.compile(r'تعديل|Modifier|Edit'), exact=False
+            ).first
+            expect(edit_button).to_be_visible()
+            edit_button.click()
+            organization_name = admin_page.locator('#organization-legalName')
+            original_organization_name = organization_name.input_value()
+            organization_name.fill(original_organization_name + ' QA discard repro')
+            admin_page.route('**/api/auth/logout', lambda route: route.abort())
+            admin_page.get_by_role(
+                'button', name=re.compile(r'تسجيل الخروج|Déconnexion'), exact=False
+            ).click()
+            org_guard = admin_page.get_by_role('dialog', name=dialog_title, exact=True)
+            expect(org_guard).to_be_visible()
+            org_guard.get_by_role('button', name=discard, exact=True).click()
+            expect(organization_name).to_have_count(0)
+            expect(admin_page.get_by_role('alert')).to_be_visible()
+            admin_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
+                'button', name=re.compile(r'دليل المشاريع|Annuaire des Projets'), exact=False
+            ).click()
+            expect(admin_page).to_have_url(base + '/projects')
+            expect(org_guard).to_have_count(0)
+            checks['organization_profile_logout_discard_resets_editor_after_failed_logout'] = True
+        finally:
+            admin_page.close()
+
         assert not errors
         checks['no_uncaught_page_errors'] = True
     except Exception as error:

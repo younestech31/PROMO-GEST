@@ -160,6 +160,97 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         assert actor_ctx.request.get('/api/auth/me').status == 200
         assert stored_name() != draft
         checks['logout_stay_retains_authenticated_session_and_unsaved_draft'] = True
+
+        # Logout ← Discard with a real failed logout response: the discard must reset
+        # the draft before the logout request fails, the session must stay authenticated,
+        # and the cleared dirty state must release the navigation guard.
+        # The production build registers a service worker that intercepts page fetches,
+        # and Playwright routes cannot intercept requests handled by a service worker.
+        # Run the injected-failure step on a fresh page whose first load blocks the
+        # service worker, so the aborted logout is actually honored; p06_page stays
+        # intact for the final real logout that follows.
+        retry = 'إعادة المحاولة' if lang == 'ar' else 'Réessayer'
+        logout_failed_text = (
+            'تعذّر تأكيد تسجيل الخروج' if lang == 'ar' else 'pas confirmé la déconnexion'
+        )
+        # The project already persisted the previous draft during the project-switch
+        # save step, so Discard must restore that persisted value, not the fixture name.
+        persisted_name = stored_name()
+
+        abort_page = p06_page.context.new_page()
+        abort_page.on('pageerror', on_error)
+        abort_page.route('**/sw.js', lambda route: route.abort())
+        abort_page.route('**/api/auth/logout', lambda route: route.abort('internetdisconnected'))
+        abort_page.goto(settings_url)
+        expect(abort_page.locator('#ws-name-fr')).to_be_enabled()
+        abort_page.evaluate('key => { window[key] = true; }', marker)
+        abort_editor = abort_page.locator('#ws-name-fr')
+        abort_editor.fill(draft)
+        abort_guard = abort_page.get_by_role('dialog', name=dialog_title, exact=True)
+
+        def abort_expect_dirty():
+            expect(abort_page).to_have_url(settings_url)
+            expect(abort_editor).to_have_value(draft)
+            assert abort_page.evaluate('key => window[key] === true', marker)
+
+        def abort_sidebar(label):
+            if device == 'mobile':
+                # The menu opened for the logout stays open after the discard (the
+                # logout path performs no route navigation), so close it first.
+                if abort_page.get_by_role('button', name='Close navigation menu').is_visible():
+                    abort_page.get_by_role('button', name='Close navigation menu').click()
+                abort_page.get_by_role('button', name='Open menu', exact=True).click()
+            abort_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
+                'button', name=label, exact=True).click()
+
+        def abort_request_logout():
+            if device == 'mobile' and abort_page.get_by_role('button', name='Open menu', exact=True).count():
+                abort_page.get_by_role('button', name='Open menu', exact=True).click()
+            abort_page.get_by_role('button', name=logout, exact=True).click()
+            expect(abort_guard).to_be_visible()
+            abort_expect_dirty()
+
+        # Diagnostics: the discard must trigger a logout request even though the
+        # aborted fetch never confirms revocation.
+        logout_diag = {'requested': False}
+
+        def note_logout_request(request):
+            if request.url.endswith('/api/auth/logout'):
+                logout_diag['requested'] = True
+
+        abort_page.on('request', note_logout_request)
+        try:
+            abort_request_logout()
+            abort_guard.get_by_role('button', name=discard, exact=True).click()
+            # The discard runs before the logout request, so the guard closes and the
+            # draft resets even though the server never confirms the revocation.
+            expect(abort_guard).to_have_count(0)
+            expect(abort_page.locator('#login-username')).to_have_count(0)
+            assert logout_diag['requested'], 'the discard did not trigger a logout request'
+            # The injected failure took effect client-side: the app must surface the
+            # retry banner (the same outcome phase0.py proves for an aborted logout).
+            logout_failed_button = abort_page.get_by_role('button', name=retry, exact=True)
+            expect(logout_failed_button).to_be_visible()
+            expect(abort_page.get_by_text(logout_failed_text, exact=False)).to_be_visible()
+            expect(abort_page).to_have_url(settings_url)
+            expect(abort_editor).to_have_value(persisted_name)
+            assert actor_ctx.request.get('/api/auth/me').status == 200
+            assert stored_name() == persisted_name
+            # The dirty state was cleared by the discard: a real navigation is no
+            # longer intercepted by the unsaved-changes guard.
+            abort_sidebar('ملخص المشروع' if lang == 'ar' else 'Synthèse projet')
+            expect(abort_page).to_have_url(overview_url)
+            expect(abort_guard).to_have_count(0)
+            abort_sidebar('الإعدادات والفريق' if lang == 'ar' else 'Paramètres & équipe')
+            expect(abort_editor).to_have_value(persisted_name)
+            checks['logout_discard_survives_failed_logout_and_releases_dirty_guard'] = True
+        finally:
+            abort_page.remove_listener('request', note_logout_request)
+            abort_page.close()
+
+        # Re-dirty the settings form so the final Logout ← Save step keeps its fixture.
+        editor.fill(draft)
+        expect_dirty()
         request_logout()
         p06_page.screenshot(path=out / 'p1-06-dirty-logout.png')
         with p06_page.expect_response(lambda response: response.request.method == 'PUT'
@@ -197,6 +288,7 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         'scope': 'P1-06 bounded settings internal/project/logout and native-dismiss navigation',
         'fixture': fixture, 'language': lang, 'device': device, 'checks': checks,
         'limits': 'Native Chromium reload/close dismissed, not OS crash/recovery or custom save prompts. '
-                  'Embedded forms and logout Discard not covered by this helper. '
+                  'Embedded forms not covered by this helper; Logout ← Discard is exercised with a '
+                  'real failed logout response. '
                   'Second synthetic project remains only in the disposable CI database.',
     }, indent=2) + '\n')

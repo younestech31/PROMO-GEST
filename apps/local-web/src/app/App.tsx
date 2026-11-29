@@ -170,6 +170,7 @@ export function AppContentRouter({
           onUpdated={onOrganizationUpdated}
           onDirtyChange={onDirtyChange}
           saveActionRef={saveActionRef}
+          discardActionRef={discardActionRef}
         />
       )}
 
@@ -284,6 +285,7 @@ export function App() {
   const [logoutFailed, setLogoutFailed] = useState(false);
   const [languageSaving, setLanguageSaving] = useState(false);
   const [languageSaveFailed, setLanguageSaveFailed] = useState(false);
+  const [projectAccessRevokedNotice, setProjectAccessRevokedNotice] = useState(false);
 
   const activeRouteRef = useRef(activeRoute);
   const historyIndexRef = useRef(0);
@@ -346,6 +348,7 @@ export function App() {
   const requestNavigation = useCallback((route: AppRouteState) => {
     const current = activeRouteRef.current;
     if (isSameRoute(current, route)) return;
+    setProjectAccessRevokedNotice(false);
 
     if (shouldBlockNavigation(dirtyRef.current, current, route)) {
       setPendingNavigation({ kind: 'route', route });
@@ -441,6 +444,7 @@ export function App() {
       setHasUnsavedChanges(false);
       setPendingNavigation(null);
       setNavigationGuardOpen(false);
+      setProjectAccessRevokedNotice(true);
       commitRoute(DEFAULT_APP_ROUTE);
       if (typeof window !== 'undefined') {
         window.history.replaceState(window.history.state, '', buildAppPath(DEFAULT_APP_ROUTE));
@@ -832,6 +836,11 @@ export function App() {
           message={getTranslations(language).auth.logoutFailed}
           actionLabel={getTranslations(language).auth.retryLogout}
           onAction={() => void performLogout()}
+        />
+      )}
+      {projectAccessRevokedNotice && (
+        <ErrorBanner
+          message={getTranslations(language).auth.projectAccessRevokedNotice}
         />
       )}
 

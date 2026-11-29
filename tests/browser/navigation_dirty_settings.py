@@ -9,10 +9,13 @@ import uuid
 
 
 def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, device,
-                                  out, project_id, *, fixture='phase0'):
+                                  out, project_id, *, fixture='phase0', actor_credentials=None):
     from project_budget import mutation, require_budget_fixture, update_payload
     require_budget_fixture(base, lang, device, fixture)
     project_id = str(uuid.UUID(project_id))
+    if (not isinstance(actor_credentials, (tuple, list)) or len(actor_credentials) != 2
+            or not all(isinstance(value, str) and value for value in actor_credentials)):
+        raise ValueError('P1-06 logout discard requires in-memory CI actor credentials')
     from playwright.sync_api import expect
 
     api = admin_ctx.request
@@ -171,6 +174,33 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         assert actor_ctx.request.get('/api/auth/me').status == 401
         assert stored_name() == draft
         checks['logout_save_persists_settings_and_revokes_real_session'] = True
+
+        # Re-authenticate the same disposable Project Director through a separate
+        # real login so the next action tests Discard, not a still-persisted Save.
+        # The SYSTEM_ADMIN API context remains independent and must stay authenticated.
+        saved_draft = draft
+        relogin = mutation(actor_ctx.request, 'post', '/api/auth/login', {
+            'usernameOrEmail': actor_credentials[0],
+            'password': actor_credentials[1],
+        })
+        assert relogin.status == 200
+        assert relogin.json()['user']['mustChangePasswordAtNextLogin'] is False
+        assert actor_ctx.request.get('/api/auth/me').status == 200
+        p06_page.goto(settings_url)
+        expect(editor).to_have_value(saved_draft)
+
+        draft = saved_draft + ' discard'
+        editor.fill(draft)
+        request_logout()
+        p06_page.screenshot(path=out / 'p1-06-dirty-logout-discard.png')
+        guard.get_by_role('button', name=discard, exact=True).click()
+        expect(guard).to_have_count(0)
+        expect(p06_page.locator('#login-username')).to_be_visible()
+        assert actor_ctx.request.get('/api/auth/me').status == 401
+        assert stored_name() == saved_draft
+        assert admin_ctx.request.get('/api/auth/me').status == 200
+        checks['logout_discard_drops_draft_and_revokes_only_actor_session'] = True
+
         assert not errors
         checks['no_uncaught_page_errors'] = True
     except Exception as error:
@@ -197,6 +227,8 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         'scope': 'P1-06 bounded settings internal/project/logout and native-dismiss navigation',
         'fixture': fixture, 'language': lang, 'device': device, 'checks': checks,
         'limits': 'Native Chromium reload/close dismissed, not OS crash/recovery or custom save prompts. '
-                  'Embedded forms and logout Discard not covered by this helper. '
+                  'Embedded forms are covered by navigation_embedded.py. '
+                  'Logout Discard is tested after a fresh real login in the same disposable actor context; '
+                  'the independent SYSTEM_ADMIN context remains authenticated. '
                   'Second synthetic project remains only in the disposable CI database.',
     }, indent=2) + '\n')

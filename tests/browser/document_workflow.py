@@ -67,7 +67,8 @@ def run_document_workflow(admin_ctx, reader_ctx, base, lang, device, out, projec
         sensitivity.select_option('general')
         # Categorized as Financial so the finance reader (files.read, no canManageDocuments)
         # keeps read/download access under the P1-08 category-narrowing policy.
-        form_category = page.get_by_label('تصنيف الوثيقة' if lang == 'ar' else 'Catégorie', exact=True)
+        form_category = page.locator('form:has(#project-document-file) select') \
+            .filter(has=page.locator('option[value="Financial"]'))
         form_category.select_option('Financial')
         draft.fill(description)
         page.locator('#project-document-file').set_input_files({

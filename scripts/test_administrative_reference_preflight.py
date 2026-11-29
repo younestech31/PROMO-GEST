@@ -242,6 +242,31 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(InvalidSnapshot, "symbolic"):
             verify(self.output)
 
+    def test_candidate_only_source_status_blocks_cli_packaging(self):
+        candidate = Path(self.temp.name) / "candidate"
+        candidate.mkdir()
+        paths = {}
+        for kind, raw in self.inputs.items():
+            path = candidate / f"{kind}.csv"
+            path.write_bytes(raw)
+            paths[kind] = path
+        (candidate / "SOURCE-STATUS.json").write_text(json.dumps({
+            "status": "CANDIDATE_ONLY_BLOCKED",
+            "productionReadiness": "blocked",
+            "criticalIssue": {"id": "DAIRA-2026.1-001", "state": "open"},
+        }), encoding="utf-8")
+
+        command = [sys.executable, str(Path(__file__).resolve().parent / "package_administrative_reference.py"), "create"]
+        for kind, path in paths.items():
+            command.extend([f"--{kind}", str(path)])
+        command.extend(["--captured-at-utc", "2026-11-27T12:00:00Z", "--output", str(self.output)])
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stderr)["assessment"], "INVALID_SNAPSHOT")
+        self.assertIn("candidate-only SOURCE-STATUS.json marker", result.stderr)
+        self.assertFalse(self.output.exists())
+
     def test_real_cli_create_verify_and_invalid_exit(self):
         scripts = Path(__file__).resolve().parent
         paths = {}

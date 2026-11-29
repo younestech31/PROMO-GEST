@@ -30,7 +30,7 @@ class DirtySettingsSafetyTests(unittest.TestCase):
 
     def test_logout_discard_is_a_distinct_no_write_session_revocation_branch(self):
         from pathlib import Path
-        helper = (Path(__file__).resolve().parents[1] / 'navigation_dirty_settings.py').read_text()
+        helper = Path(__file__).with_name('navigation_dirty_settings.py').read_text()
         self.assertIn("actor_credentials=None", helper)
         self.assertIn("usernameOrEmail': actor_credentials[0]", helper)
         self.assertIn("password': actor_credentials[1]", helper)
@@ -39,6 +39,15 @@ class DirtySettingsSafetyTests(unittest.TestCase):
         self.assertIn("assert stored_name() == saved_draft", helper)
         self.assertIn("assert admin_ctx.request.get('/api/auth/me').status == 200", helper)
         self.assertIn("p1-06-dirty-logout-discard.png", helper)
+
+    def test_requires_ephemeral_actor_credentials_before_browser_or_api_io(self):
+        from uuid import uuid4
+        valid = {'GITHUB_ACTIONS': 'true', 'PGHOST': '127.0.0.1', 'PGDATABASE': 'p0_ar_desktop'}
+        with patch.dict(os.environ, valid, clear=True):
+            with self.assertRaisesRegex(ValueError, 'in-memory CI actor credentials'):
+                run_navigation_dirty_settings(None, None, None, 'http://127.0.0.1:5173',
+                                              'ar', 'desktop', None, str(uuid4()))
+
 
     def test_uses_canonical_settings_labels(self):
         from pathlib import Path

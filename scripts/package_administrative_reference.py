@@ -28,6 +28,17 @@ TAB_IDENTITIES = {
 def json_bytes(value: object) -> bytes:
     return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
+def reject_candidate_only_inputs(paths: dict[str, Path]) -> None:
+    """Do not turn the source adapter's candidate directory into a COMPLETE snapshot."""
+    for path in paths.values():
+        marker = path.parent / "SOURCE-STATUS.json"
+        # is_symlink also catches a dangling marker; any marker is reserved for
+        # candidate-only adapter output and requires a reviewed successor workflow.
+        if marker.is_symlink() or marker.exists():
+            raise InvalidSnapshot(
+                "candidate-only SOURCE-STATUS.json marker blocks operational packaging"
+            )
+
 
 def validate_timestamp(value: str) -> str:
     try:
@@ -157,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
             paths = {kind: getattr(args, kind) for kind in HEADERS}
             if len({path.resolve() for path in paths.values()}) != 3:
                 raise InvalidSnapshot("expected three distinct input files")
+            reject_candidate_only_inputs(paths)
             inputs = {}
             for kind, path in paths.items():
                 with path.open("rb") as handle:

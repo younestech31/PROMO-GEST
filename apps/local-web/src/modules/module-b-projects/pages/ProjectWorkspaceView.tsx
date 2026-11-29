@@ -26,6 +26,7 @@ import type {
   UserDto,
 } from '@/types/erp';
 import type { ProjectWorkspaceSection } from '@/core/modules/routeTypes';
+import { PROJECT_ROUTE_META } from '@/core/modules/projectRouteMeta';
 import { getModuleStateLabel } from '@/core/modules/moduleCodes';
 import { apiClient, ApiError } from '@/core/api/apiClient';
 import { getTranslations, translateApiError } from '@/core/localization/translations';
@@ -101,29 +102,6 @@ const PROJECT_STATUSES = [
   { code: 'Commercialization', ar: 'قيد التسويق والبيع', fr: 'En commercialisation' },
   { code: 'Delivered', ar: 'مسلّم', fr: 'Livré' },
   { code: 'Suspended', ar: 'معلّق', fr: 'Suspendu' },
-];
-
-interface WorkspaceTabMeta {
-  id: ProjectWorkspaceSection;
-  ar: string;
-  fr: string;
-  moduleCode: string;
-  planned?: boolean;
-}
-
-const WORKSPACE_TABS: WorkspaceTabMeta[] = [
-  { id: 'overview', ar: 'نظرة المشروع', fr: 'Aperçu projet', moduleCode: 'B' },
-  { id: 'structure', ar: 'الهيكل والوحدات', fr: 'Structure & Lots', moduleCode: 'C' },
-  { id: 'customers', ar: 'الزبائن والمهتمون', fr: 'Clients & CRM', moduleCode: 'D' },
-  { id: 'reservations', ar: 'الحجوزات الداخلية', fr: 'Réservations', moduleCode: 'E' },
-  { id: 'contracts', ar: 'العقود', fr: 'Contrats', moduleCode: 'F', planned: true },
-  { id: 'finance', ar: 'التحصيل والأقساط', fr: 'Finances', moduleCode: 'G', planned: true },
-  { id: 'construction', ar: 'الأشغال والورشة', fr: 'Chantier', moduleCode: 'H', planned: true },
-  { id: 'procurement', ar: 'المشتريات والمخزون', fr: 'Achats & Stocks', moduleCode: 'I', planned: true },
-  { id: 'accounting', ar: 'المحاسبة SCF', fr: 'Comptabilité SCF', moduleCode: 'J', planned: true },
-  { id: 'documents', ar: 'الوثائق', fr: 'Documents', moduleCode: 'K' },
-  { id: 'reports', ar: 'التقارير', fr: 'Rapports', moduleCode: 'L' },
-  { id: 'settings', ar: 'الإعدادات والفريق', fr: 'Paramètres & Équipe', moduleCode: 'B' },
 ];
 
 export function ProjectWorkspaceView({
@@ -457,7 +435,7 @@ export function ProjectWorkspaceView({
     );
   }
 
-  const activeTabMeta = WORKSPACE_TABS.find((tab) => tab.id === section) ?? WORKSPACE_TABS[0];
+  const activeTabMeta = PROJECT_ROUTE_META.find((tab) => tab.section === section) ?? PROJECT_ROUTE_META[0];
   const canReadCustomers = canReadProjectCustomers(currentUser, project);
   const canReadReservations = canReadProjectSalesReservations(currentUser, project);
   const canReadDocs = canReadProjectDocuments(currentUser, project);
@@ -476,7 +454,7 @@ export function ProjectWorkspaceView({
       {/* Section PageHeader */}
       {section !== 'reports' && (
         <PageHeader
-          title={isArabic ? activeTabMeta.ar : activeTabMeta.fr}
+          title={isArabic ? activeTabMeta.label.ar : activeTabMeta.label.fr}
           subtitle={`${project.code} · ${isArabic ? project.nameAr : project.nameFr}`}
           language={language}
           moduleCode={activeTabMeta.moduleCode}
@@ -485,7 +463,7 @@ export function ProjectWorkspaceView({
             { label: isArabic ? 'المؤسسة' : 'Organisation', onClick: onNavigateOrgHome },
             { label: isArabic ? 'المشاريع' : 'Projets', onClick: onNavigateProjectsDirectory },
             { label: project.code, onClick: () => onNavigateSection('overview') },
-            { label: isArabic ? activeTabMeta.ar : activeTabMeta.fr },
+            { label: isArabic ? activeTabMeta.label.ar : activeTabMeta.label.fr },
           ]}
         />
       )}

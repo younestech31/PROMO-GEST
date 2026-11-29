@@ -128,6 +128,38 @@ The second synthetic project remains only in the disposable CI database. Native
 Leave/actual close acceptance, logout Discard and embedded forms are not claimed.
 Full P1-06 remains In Review / Pending, including final protected-view mapping.
 
+## Bounded slice: logout Discard after a real re-authentication — exact-head CI pending
+
+The existing `navigation_dirty_settings.py` exercised logout Stay and logout Save,
+but not logout Discard. The new regression closes that single action branch without
+reusing a revoked session or logging out the independent SYSTEM_ADMIN context.
+
+Execution sequence on the already allowlisted disposable four-profile runner:
+
+1. Complete the existing settings logout Stay and Save checks; require the real
+   settings PUT 200, logout 204, actor `/api/auth/me` 401 and independent persisted
+   read of the saved project name.
+2. Re-authenticate the same synthetic PROJECT_DIRECTOR in its own BrowserContext
+   using its generated credentials held only in memory. No credential is written
+   to CI artifacts, logs, screenshots or repository files.
+3. Open the same project settings, enter a second unsaved draft and request logout.
+   Require the real App dirty guard, then choose the actual localized Discard action.
+4. Require logout 204, actor `/api/auth/me` 401, and the saved name (not the second
+   draft) from an independent API read. Verify the separate SYSTEM_ADMIN session
+   still returns 200. The final fixture restoration continues through the admin
+   API using a fresh concurrency stamp and null hidden budget field.
+5. Emit a dedicated screenshot and a boolean result marker; do not capture form
+   values, credentials, cookies or response bodies.
+
+This is a regression for the settings editor/logout branch, not the full Cartesian
+product across all C/D/E/K embedded forms. The existing embedded helper remains
+unchanged and separately covers project-switch Stay/Discard, internal Stay,
+logout Stay, Back Stay/Discard, native reload and tab-close Leave. It does not claim
+embedded-form logout Discard. Exact-head CI/CodeQL are still required before
+accepting this automated result; manual RTL/LTR visual / keyboard / operator
+acceptance remains separate. No runtime, permission, API, database, migration,
+security policy, deployment or Production changes are in scope.
+
 ## Bounded slice: embedded C/D/E/K drafts — prior source PASS, newer native-close failure
 
 `tests/browser/navigation_embedded.py` follows the existing helper flows on the

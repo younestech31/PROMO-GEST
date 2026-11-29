@@ -165,24 +165,25 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         # the draft before the logout request fails, the session must stay authenticated,
         # and the cleared dirty state must release the navigation guard.
         retry = 'إعادة المحاولة' if lang == 'ar' else 'Réessayer'
+        logout_failed_text = (
+            'تعذّر تأكيد تسجيل الخروج' if lang == 'ar' else 'pas confirmé la déconnexion'
+        )
         # The project already persisted the previous draft during the project-switch
         # save step, so Discard must restore that persisted value, not the fixture name.
         persisted_name = stored_name()
 
-        def fail_logout(route):
-            if route.request.method == 'POST' and route.request.url.endswith('/api/auth/logout'):
-                route.abort('failed')
-            else:
-                route.continue_()
-
         editor.fill(draft)
         expect_dirty()
-        p06_page.route('**/api/auth/logout', fail_logout)
+        p06_page.route('**/api/auth/logout', lambda route: route.abort('internetdisconnected'))
         try:
             request_logout()
             guard.get_by_role('button', name=discard, exact=True).click()
-            logout_failed_alert = p06_page.get_by_role('alert').filter(has_text=retry)
-            expect(logout_failed_alert).to_be_visible()
+            # The discard runs before the logout request, so the guard closes and the
+            # draft resets even though the server never confirms the revocation.
+            expect(guard).to_have_count(0)
+            logout_failed_button = p06_page.get_by_role('button', name=retry, exact=True)
+            expect(logout_failed_button).to_be_visible()
+            expect(p06_page.get_by_text(logout_failed_text, exact=False)).to_be_visible()
             expect(p06_page).to_have_url(settings_url)
             expect(editor).to_have_value(persisted_name)
             assert actor_ctx.request.get('/api/auth/me').status == 200

@@ -195,6 +195,10 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
 
         def abort_sidebar(label):
             if device == 'mobile':
+                # The menu opened for the logout stays open after the discard (the
+                # logout path performs no route navigation), so close it first.
+                if abort_page.get_by_role('button', name='Close navigation menu').is_visible():
+                    abort_page.get_by_role('button', name='Close navigation menu').click()
                 abort_page.get_by_role('button', name='Open menu', exact=True).click()
             abort_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
                 'button', name=label, exact=True).click()

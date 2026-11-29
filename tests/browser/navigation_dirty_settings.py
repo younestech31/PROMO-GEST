@@ -187,6 +187,9 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         assert relogin.json()['user']['mustChangePasswordAtNextLogin'] is False
         assert actor_ctx.request.get('/api/auth/me').status == 200
         p06_page.goto(settings_url)
+        # This is a new document after login; re-arm the test-only sentinel
+        # used by expect_dirty() to detect unintended document replacement.
+        p06_page.evaluate('key => { window[key] = true; }', marker)
         expect(editor).to_have_value(saved_draft)
 
         draft = saved_draft + ' discard'

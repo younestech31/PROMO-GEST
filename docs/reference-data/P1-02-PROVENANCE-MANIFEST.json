@@ -1,0 +1,148 @@
+{
+  "manifestSchema": "promo-gest.p1-02.provenance.v1",
+  "recordedOn": "2026-11-29",
+  "purpose": "Bind the exact owner-provided workbook artifact to the corrected, reproducible municipal-reference export and its provenance without claiming recovery of the missing Sheets capture journal.",
+  "status": "PROVENANCE_ONLY_NOT_IMPORTABLE",
+  "ownerDecision": {
+    "record": "Owner operational-reference acceptance",
+    "acceptedOn": "2026-11-28",
+    "scope": {
+      "communes": 1541,
+      "wilayas": 69,
+      "declaredDairas": 550
+    },
+    "note": "This acceptance permits implementation import of the adopted operational reference. It does not authorize execution against a production or real organization database."
+  },
+  "ownerProvidedWorkbook": {
+    "repository": "younestech31/PROMO-GEST",
+    "commit": "d47fc96c08a42ccb9bbe89ec9751d695e71bbb8d",
+    "commitUrl": "https://github.com/younestech31/PROMO-GEST/commit/d47fc96c08a42ccb9bbe89ec9751d695e71bbb8d",
+    "path": ".tmp-joradp/المرجع الوطني للبلديات الجزائرية 1985→2026 (ثنائي اللغة).xlsx",
+    "gitBlobSha1": "5c114ee7e4d8a77d399076f8a5e12fcc5f0e43bd",
+    "rawBytesSha256": "4d5c367d30f1bc496bb683d747612b6cb54b89996d684f381d9214975f9a841b",
+    "bytes": 98914,
+    "sheetEvidence": {
+      "tabs": [
+        {"name": "المرجع الوطني", "dataRows": 1541},
+        {"name": "الولايات", "dataRows": 69},
+        {"name": "أسماء 2026 الموحدة (ألياس)", "dataRows": 151}
+      ],
+      "comparison": {
+        "communeCodesMatchingInSameOrder": 1541,
+        "communeCodeMismatches": 0,
+        "unchangedFields": ["code", "wilaya_code", "commune_fr", "commune_ar", "daira_fr", "daira_ar"],
+        "differencesInUnchangedFields": 0,
+        "seatFlagDifferences": 58,
+        "seatFlagsBlankToYes": 51,
+        "seatFlagsYesToBlank": 7,
+        "workbookSeatFlagsYes": 460,
+        "correctedExportSeatFlagsYes": 504
+      },
+      "note": "Read-only comparison against the corrected CSV. The committed workbook is preserved unchanged."
+    },
+    "identitySemantics": {
+      "gitBlobSha1": "Git object identifier; not a raw-file SHA-256.",
+      "rawBytesSha256": "SHA-256 computed over the exact decoded workbook bytes retrieved at the pinned commit."
+    }
+  },
+  "correctedSource": {
+    "repository": "younestech31/algeria-municipal-ref",
+    "commit": "211bb53ff1329de6ac187051a7e9e57e466d1f00",
+    "commitUrl": "https://github.com/younestech31/algeria-municipal-ref/commit/211bb53ff1329de6ac187051a7e9e57e466d1f00",
+    "pullRequest": "https://github.com/younestech31/algeria-municipal-ref/pull/1",
+    "mergeCommit": "211bb53ff1329de6ac187051a7e9e57e466d1f00",
+    "ci": {
+      "pullRequestRun": "https://github.com/younestech31/algeria-municipal-ref/actions/runs/46202580952",
+      "postMergeRun": "https://github.com/younestech31/algeria-municipal-ref/actions/runs/46202665468",
+      "postMergeRunConclusion": "success"
+    },
+    "artifacts": [
+      {
+        "path": "output/reference_national_v3.csv",
+        "gitBlobSha1": "a10af1da1caea4fba00152bc2e17012629de02dc",
+        "rawBytesSha256": "c10b5e7628322d002cc1754315f6dadf0aa58d599367e75864fecce8428cd505",
+        "bytes": 476497,
+        "role": "16-column canonical derived export; not directly accepted by the existing three-CSV Sheets importer preflight."
+      },
+      {
+        "path": "validation/seat_assignment_report.json",
+        "gitBlobSha1": "84eb03bc672245dda4b3adff3eff445176c4b749",
+        "rawBytesSha256": "a275b0e07b9eeb119ecd06f9b509b2faf819239651913d2945364c0106805fcd",
+        "bytes": 15495,
+        "role": "Corrected seat-assignment validation report."
+      },
+      {
+        "path": "extraction/dairas_layer.json",
+        "gitBlobSha1": "f0815b9884ca694d731165f14034172603cd6b0b",
+        "rawBytesSha256": "eed2c539a09fc571eeffcbcd2f6c5baf2d59aaf568d05cec000ed9489ac36931",
+        "bytes": 146634,
+        "role": "Daira-layer source and membership records."
+      },
+      {
+        "path": "validation/dairas_diff.json",
+        "gitBlobSha1": "99bdfb5e5bb1f3e46bbcfdd5730bb3c11a1481ca",
+        "rawBytesSha256": "6ca0cff6e7782eacc1ee6c9b9731a8fb6e0ddf38c0df98928dd502861200539b",
+        "bytes": 8492,
+        "role": "Recorded source discrepancies; unresolved values must not be inferred."
+      }
+    ],
+    "exporterCorrection": {
+      "defect": "The previous exporter compared a declared seat name to daira_fr instead of seat_fr.",
+      "replacementRule": "Exact unique normalized seat_fr match to a member commune's historical French name or alias_fr_2026; no fuzzy matching or inference.",
+      "reconciledCounts": {
+        "communes": 1541,
+        "uniqueCommuneCodes": 1541,
+        "wilayas": 69,
+        "declaredDairas": 550,
+        "dairasWithMembers": 549,
+        "observedDairaGroups": 549,
+        "dairasWithoutMembers": 1,
+        "emptyDairaRecord": "Silet Abalessa, Wilaya 11",
+        "uniqueCommuneAssignments": 1541,
+        "seatFlagsYes": 504,
+        "seatFlagsMatchedHistoricalNames": 471,
+        "seatFlagsMatched2026Aliases": 33,
+        "unresolvedDairaSeats": 46,
+        "unresolvedNonblankSeatNames": 44,
+        "blankSeatNames": 2,
+        "explicitSourceNotesNonmember": 6,
+        "ambiguousSeatMatches": 0
+      }
+    },
+    "dairaSourceComposition": [
+      {"records": 142, "origin": "Executive Decree 26-253 / Official Journal 52-2026"},
+      {"records": 68, "origin": "Executive Decree 21-198 / Official Journal 38-2021"},
+      {"records": 340, "origin": "Secondary/community source algerie-decoupage"}
+    ],
+    "sourceQualification": "The 340 secondary/community records are not an Official Journal publication. The combined 550-record layer must not be described as wholly official or as independently legally reviewed."
+  },
+  "captureRecovery": {
+    "originalSheetsCaptureJournal": "UNAVAILABLE_IN_CURRENT_WORKSPACE",
+    "historicalEnvelopeCount": 45,
+    "historicalEnvelopeHashesRevalidated": false,
+    "historicalSourceContentSha256": null,
+    "liveGoogleSheetsReadback": "BLOCKED_BY_SIGN_IN",
+    "warning": "Do not reconstruct the absent raw envelopes/cells from aggregate progress, derived CSVs or outgoing requests. The workbook raw-byte SHA-256 above identifies the committed XLSX only; it is not the missing Sheets source-content digest."
+  },
+  "importBoundary": {
+    "existingPreflightInputContract": "Three complete UTF-8 CSVs: communes.csv (7 columns), wilayas.csv (6 columns), aliases.csv (6 columns).",
+    "existingPackageStatus": "No complete, two-pass, importer-compatible source package has been created.",
+    "thisManifestIsImporterInput": false,
+    "actualPostgreSql18ImportVerified": false,
+    "rollbackVerifiedAgainstAdoptedSource": false,
+    "referenceActivated": false,
+    "sharedApiConsumptionVerified": false,
+    "productionOrOrganizationDatabaseMutated": false
+  },
+  "verificationMethod": {
+    "rawFileHashes": "SHA-256 computed over exact file bytes returned by GitHub at the pinned commit; distinct from Git blob SHA-1 identifiers.",
+    "reproducibleSourceChecks": "The source repository CI regenerates the exports, independently validates them, and checks committed outputs on the exact merge SHA.",
+    "limitation": "This manifest records inspected artifacts and results; it is not a publisher signature, legal opinion, source capture attestation or import authorization."
+  },
+  "nextRequiredWork": [
+    "Determine and implement a deterministic, reviewed conversion from the pinned workbook/source artifacts to the existing three-CSV importer contract, preserving unresolved and secondary-source provenance.",
+    "Recompute and verify all three CSV byte hashes and preflight from the actual adopted source inputs; freeze a new immutable COMPLETE package and retain it.",
+    "Only then generate/retain the reviewed UUID identity map and run actual-source PostgreSQL 18 staging import, full row/metadata read-back and reversible removal in an isolated test database.",
+    "Keep activation and shared API/UI publication separate until all remaining acceptance criteria and evidence pass."
+  ]
+}

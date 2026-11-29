@@ -65,6 +65,10 @@ def run_document_workflow(admin_ctx, reader_ctx, base, lang, device, out, projec
         expect(sensitivity).to_have_value('identity')
         # This synthetic note is explicitly general so the finance reader can access it.
         sensitivity.select_option('general')
+        # Categorized as Financial so the finance reader (files.read, no canManageDocuments)
+        # keeps read/download access under the P1-08 category-narrowing policy.
+        form_category = page.get_by_label('تصنيف الوثيقة' if lang == 'ar' else 'Catégorie', exact=True)
+        form_category.select_option('Financial')
         draft.fill(description)
         page.locator('#project-document-file').set_input_files({
             'name': filename, 'mimeType': 'text/plain', 'buffer': content,
@@ -99,7 +103,8 @@ def run_document_workflow(admin_ctx, reader_ctx, base, lang, device, out, projec
 
         search.fill(description)
         expect(row).to_have_count(1)
-        category.select_option('Financial')
+        # The uploaded note is Financial; filter by a non-matching category to assert no results.
+        category.select_option('Correspondence')
         expect(row).to_have_count(0)
         expect(page.get_by_text('لا توجد وثائق تطابق البحث والتصفية.' if lang == 'ar'
                                 else 'Aucun document ne correspond aux filtres.', exact=True)).to_be_visible()
@@ -119,7 +124,8 @@ def run_document_workflow(admin_ctx, reader_ctx, base, lang, device, out, projec
         checks['document_view_no_horizontal_overflow'] = True
 
         # Finance actor has files.read membership but no canManageDocuments. This
-        # exercises existing Other access, not a new P1-08 policy decision.
+        # exercises read access to the Financial category the actor is entitled to,
+        # while the upload form stays hidden (no canManageDocuments).
         reader.on('request', lambda r: writes.append(True) if '/api/' in r.url
                   and r.method not in ('GET', 'HEAD', 'OPTIONS') else None)
         reader.goto(base + '/projects/' + project_id + '/documents')

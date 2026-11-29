@@ -19,6 +19,7 @@ interface OrganizationProfileViewProps {
   onUpdated: (organization: OrganizationSummary) => void;
   onDirtyChange?: (dirty: boolean) => void;
   saveActionRef?: MutableRefObject<(() => Promise<boolean>) | null>;
+  discardActionRef?: MutableRefObject<(() => void) | null>;
 }
 
 function toDraft(organization: OrganizationSummary): OrganizationProfileDraft {
@@ -47,6 +48,7 @@ export function OrganizationProfileView({
   onUpdated,
   onDirtyChange,
   saveActionRef,
+  discardActionRef,
 }: OrganizationProfileViewProps) {
   const t = getTranslations(language);
   const { reference, isLoading: referenceLoading, hasError: referenceError, retry: retryReference } =
@@ -109,11 +111,19 @@ export function OrganizationProfileView({
     setIsEditing(true);
   };
 
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     setDraft(toDraft(organization));
     setError(null);
     setIsEditing(false);
-  };
+  }, [organization]);
+
+  useEffect(() => {
+    if (!discardActionRef) return;
+    discardActionRef.current = handleCancel;
+    return () => {
+      if (discardActionRef.current === handleCancel) discardActionRef.current = null;
+    };
+  }, [discardActionRef, handleCancel]);
 
   const handleWilayaChange = (wilayaCode: string) => {
     const wilaya = wilayas.find((item) => item.code === wilayaCode);

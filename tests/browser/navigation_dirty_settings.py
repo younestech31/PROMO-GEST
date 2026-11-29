@@ -174,6 +174,25 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
 
         editor.fill(draft)
         expect_dirty()
+        # Diagnostics for the injected logout failure: record whether the request was
+        # made, aborted, or answered, so a failed assertion names the actual outcome.
+        logout_diag = {'requested': False, 'aborted': False, 'responded': False}
+
+        def note_logout_request(request):
+            if request.url.endswith('/api/auth/logout'):
+                logout_diag['requested'] = True
+
+        def note_logout_aborted(request):
+            if request.url.endswith('/api/auth/logout'):
+                logout_diag['aborted'] = True
+
+        def note_logout_response(response):
+            if response.url.endswith('/api/auth/logout'):
+                logout_diag['responded'] = True
+
+        p06_page.on('request', note_logout_request)
+        p06_page.on('requestfailed', note_logout_aborted)
+        p06_page.on('response', note_logout_response)
         p06_page.route('**/api/auth/logout', lambda route: route.abort('internetdisconnected'))
         try:
             request_logout()
@@ -181,6 +200,11 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
             # The discard runs before the logout request, so the guard closes and the
             # draft resets even though the server never confirms the revocation.
             expect(guard).to_have_count(0)
+            expect(p06_page.locator('#login-username')).to_have_count(0)
+            assert logout_diag['requested'], 'the discard did not trigger a logout request'
+            assert logout_diag['aborted'] and not logout_diag['responded'], (
+                'the injected logout failure did not take effect: ' + repr(logout_diag)
+            )
             logout_failed_button = p06_page.get_by_role('button', name=retry, exact=True)
             expect(logout_failed_button).to_be_visible()
             expect(p06_page.get_by_text(logout_failed_text, exact=False)).to_be_visible()
@@ -198,6 +222,9 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
             checks['logout_discard_survives_failed_logout_and_releases_dirty_guard'] = True
         finally:
             p06_page.unroute('**/api/auth/logout')
+            p06_page.remove_listener('request', note_logout_request)
+            p06_page.remove_listener('requestfailed', note_logout_aborted)
+            p06_page.remove_listener('response', note_logout_response)
 
         # Re-dirty the settings form so the final Logout ← Save step keeps its fixture.
         editor.fill(draft)

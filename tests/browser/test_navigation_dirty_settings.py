@@ -34,6 +34,8 @@ class DirtySettingsSafetyTests(unittest.TestCase):
         self.assertIn("actor_credentials=None", helper)
         self.assertIn("usernameOrEmail': actor_credentials[0]", helper)
         self.assertIn("password': actor_credentials[1]", helper)
+        self.assertIn("with p06_page.expect_response('**/api/auth/logout') as discarded_logout:", helper)
+        self.assertIn("assert discarded_logout.value.status == 204", helper)
         self.assertIn("guard.get_by_role('button', name=discard, exact=True).click()", helper)
         self.assertIn("checks['logout_discard_drops_draft_and_revokes_only_actor_session'] = True", helper)
         self.assertIn("assert stored_name() == saved_draft", helper)

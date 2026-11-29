@@ -193,7 +193,9 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         editor.fill(draft)
         request_logout()
         p06_page.screenshot(path=out / 'p1-06-dirty-logout-discard.png')
-        guard.get_by_role('button', name=discard, exact=True).click()
+        with p06_page.expect_response('**/api/auth/logout') as discarded_logout:
+            guard.get_by_role('button', name=discard, exact=True).click()
+        assert discarded_logout.value.status == 204
         expect(guard).to_have_count(0)
         expect(p06_page.locator('#login-username')).to_be_visible()
         assert actor_ctx.request.get('/api/auth/me').status == 401
@@ -224,7 +226,7 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
 
     checks['original_fixture_name_restored_with_fresh_stamp_and_null_budget'] = True
     (out / 'navigation-dirty-settings.json').write_text(json.dumps({
-        'scope': 'P1-06 bounded settings internal/project/logout and native-dismiss navigation',
+        'scope': 'P1-06 bounded settings internal/project/logout Stay/Save/Discard and native-dismiss navigation',
         'fixture': fixture, 'language': lang, 'device': device, 'checks': checks,
         'limits': 'Native Chromium reload/close dismissed, not OS crash/recovery or custom save prompts. '
                   'Embedded forms are covered by navigation_embedded.py. '

@@ -19,18 +19,33 @@
     "commitUrl": "https://github.com/younestech31/PROMO-GEST/commit/d47fc96c08a42ccb9bbe89ec9751d695e71bbb8d",
     "path": ".tmp-joradp/المرجع الوطني للبلديات الجزائرية 1985→2026 (ثنائي اللغة).xlsx",
     "gitBlobSha1": "5c114ee7e4d8a77d399076f8a5e12fcc5f0e43bd",
-    "rawBytesSha256": "4d5c367d30f1bc496bb683d747612b6cb54b89996d684f381d9214975f9a841b",
     "bytes": 98914,
     "sheetEvidence": {
       "tabs": [
-        {"name": "المرجع الوطني", "dataRows": 1541},
-        {"name": "الولايات", "dataRows": 69},
-        {"name": "أسماء 2026 الموحدة (ألياس)", "dataRows": 151}
+        {
+          "name": "المرجع الوطني",
+          "dataRows": 1541
+        },
+        {
+          "name": "الولايات",
+          "dataRows": 69
+        },
+        {
+          "name": "أسماء 2026 الموحدة (ألياس)",
+          "dataRows": 151
+        }
       ],
       "comparison": {
         "communeCodesMatchingInSameOrder": 1541,
         "communeCodeMismatches": 0,
-        "unchangedFields": ["code", "wilaya_code", "commune_fr", "commune_ar", "daira_fr", "daira_ar"],
+        "unchangedFields": [
+          "code",
+          "wilaya_code",
+          "commune_fr",
+          "commune_ar",
+          "daira_fr",
+          "daira_ar"
+        ],
         "differencesInUnchangedFields": 0,
         "seatFlagDifferences": 58,
         "seatFlagsBlankToYes": 51,
@@ -42,7 +57,7 @@
     },
     "identitySemantics": {
       "gitBlobSha1": "Git object identifier; not a raw-file SHA-256.",
-      "rawBytesSha256": "SHA-256 computed over the exact decoded workbook bytes retrieved at the pinned commit."
+      "rawBytesSha256": "NOT_ASSERTED — a prior in-session SHA-256 calculation was invalid and has been withdrawn. Git blob SHA-1 and byte length remain the pinned identifiers."
     }
   },
   "correctedSource": {
@@ -60,28 +75,24 @@
       {
         "path": "output/reference_national_v3.csv",
         "gitBlobSha1": "a10af1da1caea4fba00152bc2e17012629de02dc",
-        "rawBytesSha256": "c10b5e7628322d002cc1754315f6dadf0aa58d599367e75864fecce8428cd505",
         "bytes": 476497,
         "role": "16-column canonical derived export; not directly accepted by the existing three-CSV Sheets importer preflight."
       },
       {
         "path": "validation/seat_assignment_report.json",
         "gitBlobSha1": "84eb03bc672245dda4b3adff3eff445176c4b749",
-        "rawBytesSha256": "a275b0e07b9eeb119ecd06f9b509b2faf819239651913d2945364c0106805fcd",
         "bytes": 15495,
         "role": "Corrected seat-assignment validation report."
       },
       {
         "path": "extraction/dairas_layer.json",
         "gitBlobSha1": "f0815b9884ca694d731165f14034172603cd6b0b",
-        "rawBytesSha256": "eed2c539a09fc571eeffcbcd2f6c5baf2d59aaf568d05cec000ed9489ac36931",
         "bytes": 146634,
         "role": "Daira-layer source and membership records."
       },
       {
         "path": "validation/dairas_diff.json",
         "gitBlobSha1": "99bdfb5e5bb1f3e46bbcfdd5730bb3c11a1481ca",
-        "rawBytesSha256": "6ca0cff6e7782eacc1ee6c9b9731a8fb6e0ddf38c0df98928dd502861200539b",
         "bytes": 8492,
         "role": "Recorded source discrepancies; unresolved values must not be inferred."
       }
@@ -110,9 +121,18 @@
       }
     },
     "dairaSourceComposition": [
-      {"records": 142, "origin": "Executive Decree 26-253 / Official Journal 52-2026"},
-      {"records": 68, "origin": "Executive Decree 21-198 / Official Journal 38-2021"},
-      {"records": 340, "origin": "Secondary/community source algerie-decoupage"}
+      {
+        "records": 142,
+        "origin": "Executive Decree 26-253 / Official Journal 52-2026"
+      },
+      {
+        "records": 68,
+        "origin": "Executive Decree 21-198 / Official Journal 38-2021"
+      },
+      {
+        "records": 340,
+        "origin": "Secondary/community source algerie-decoupage"
+      }
     ],
     "sourceQualification": "The 340 secondary/community records are not an Official Journal publication. The combined 550-record layer must not be described as wholly official or as independently legally reviewed."
   },
@@ -122,7 +142,7 @@
     "historicalEnvelopeHashesRevalidated": false,
     "historicalSourceContentSha256": null,
     "liveGoogleSheetsReadback": "BLOCKED_BY_SIGN_IN",
-    "warning": "Do not reconstruct the absent raw envelopes/cells from aggregate progress, derived CSVs or outgoing requests. The workbook raw-byte SHA-256 above identifies the committed XLSX only; it is not the missing Sheets source-content digest."
+    "warning": "The missing historical Sheets envelopes/cells are not reconstructed. The workbook Git blob SHA-1 and size identify the committed XLSX only; a previous rawBytesSha256 assertion was invalid and has been removed. The Google Sheet sourceContentSha256 remains null."
   },
   "importBoundary": {
     "existingPreflightInputContract": "Three complete UTF-8 CSVs: communes.csv (7 columns), wilayas.csv (6 columns), aliases.csv (6 columns).",
@@ -132,17 +152,79 @@
     "rollbackVerifiedAgainstAdoptedSource": false,
     "referenceActivated": false,
     "sharedApiConsumptionVerified": false,
-    "productionOrOrganizationDatabaseMutated": false
+    "productionOrOrganizationDatabaseMutated": false,
+    "existingSourceFilesFound": "The source repository contains the four exact 7-column commune push chunks, a six-value-per-row wilaya payload (its header omits wilaya_ar_source), and a six-column alias payload. A deterministic converter and the receiving PROMO-GEST preflight/package provenance contract still need verification."
   },
   "verificationMethod": {
-    "rawFileHashes": "SHA-256 computed over exact file bytes returned by GitHub at the pinned commit; distinct from Git blob SHA-1 identifiers.",
-    "reproducibleSourceChecks": "The source repository CI regenerates the exports, independently validates them, and checks committed outputs on the exact merge SHA.",
-    "limitation": "This manifest records inspected artifacts and results; it is not a publisher signature, legal opinion, source capture attestation or import authorization."
+    "gitBlobSha1": "Pinned Git object identifiers returned for each file at the exact commit.",
+    "byteLengths": "Pinned GitHub file response byte lengths.",
+    "rawFileHashes": "No raw-byte SHA-256 is asserted in this manifest; compute and verify with a trusted runtime before adding any such claim.",
+    "reproducibleSourceChecks": "Source repository CI regenerates and validates commune exports on the exact merge SHA; wilaya/alias payload conversion requires its own explicit regression checks.",
+    "limitation": "This is provenance and payload-discovery evidence, not a publisher signature, legal opinion, Google Sheets capture attestation, importer package, or import authorization."
   },
   "nextRequiredWork": [
-    "Determine and implement a deterministic, reviewed conversion from the pinned workbook/source artifacts to the existing three-CSV importer contract, preserving unresolved and secondary-source provenance.",
-    "Recompute and verify all three CSV byte hashes and preflight from the actual adopted source inputs; freeze a new immutable COMPLETE package and retain it.",
-    "Only then generate/retain the reviewed UUID identity map and run actual-source PostgreSQL 18 staging import, full row/metadata read-back and reversible removal in an isolated test database.",
+    "Create a deterministic converter from the pinned seven source payload files to the three exact 7/6/6-column CSV inputs, validating every row, preserving codes and blank seat markers, correcting only the omitted wilaya_ar_source header, and refusing drift.",
+    "Reconcile the receiving PROMO-GEST package manifest/import metadata so it truthfully records repository commit/blob provenance instead of claiming a live Google Sheets capture or reusing unverified historical capture hashes.",
+    "Run the existing PROMO-GEST structural preflight, freeze and verify a complete immutable package, and retain its source identity and hashes.",
+    "Only then generate/retain the reviewed UUID identity map and run the actual-source PostgreSQL 18 staging import, exact read-back and reversible removal in an isolated test database.",
     "Keep activation and shared API/UI publication separate until all remaining acceptance criteria and evidence pass."
-  ]
+  ],
+  "operationalImportPayloads": {
+    "repository": "younestech31/algeria-municipal-ref",
+    "commit": "211bb53ff1329de6ac187051a7e9e57e466d1f00",
+    "note": "These payloads are repository-generated artifacts, not a Google Sheets read-back. Git blob SHA-1 and byte lengths are recorded; no raw-byte SHA-256 is asserted here.",
+    "communeChunks": [
+      {
+        "path": "output/push_chunk_0.json",
+        "gitBlobSha1": "27668ab3fc1b41abba6c045021c99248d28f93de",
+        "bytes": 42845
+      },
+      {
+        "path": "output/push_chunk_1.json",
+        "gitBlobSha1": "72bad92bcb06bfd7948d4dc62986695f23da15ea",
+        "bytes": 44019
+      },
+      {
+        "path": "output/push_chunk_2.json",
+        "gitBlobSha1": "c7184f57301df41ffa2598e9e215d8d8e9da753e",
+        "bytes": 43687
+      },
+      {
+        "path": "output/push_chunk_3.json",
+        "gitBlobSha1": "984b70b39ec658206708b353a161094b04115c62",
+        "bytes": 3768
+      }
+    ],
+    "wilayas": {
+      "path": "output/push_wilayas.json",
+      "gitBlobSha1": "5599562ee20ce6fbff2232f7910aa4918ad20b1b",
+      "bytes": 5533
+    },
+    "aliases": {
+      "path": "output/push_aliases.json",
+      "gitBlobSha1": "21efcf226f858fd6b2baadef0600d3ee1a1ef672",
+      "bytes": 18880
+    },
+    "converterFinding": {
+      "communeChunksAgainstCanonicalProjection": "EXACT_ROW_MATCH_1541",
+      "aliasRows": 151,
+      "aliasUniqueCommuneCodes": 151,
+      "aliasTargetsMatchCanonicalHistoricalFrenchAndArabicNames": true,
+      "wilayaRows": 69,
+      "wilayaDataRowsEachHaveSixFields": true,
+      "wilayaHeaderHasFiveFields": true,
+      "missingHeaderField": "wilaya_ar_source",
+      "requiredAction": "Write a corrected six-column header while preserving the sixth source value in every wilaya data row; do not edit or silently drop the source payload column."
+    }
+  },
+  "sourcePayloadChecks": {
+    "canonicalRows": 1541,
+    "uniqueCommuneCodes": 1541,
+    "wilayas": 69,
+    "declaredDairas": 550,
+    "observedDairaNamePairs": 549,
+    "communeAssignments": 1541,
+    "aliases": 151,
+    "sourceDataQuality": "The source validator confirms the exact 1541 commune seat-flag derivation (504 yes, 46 unresolved, one empty daira record)."
+  }
 }

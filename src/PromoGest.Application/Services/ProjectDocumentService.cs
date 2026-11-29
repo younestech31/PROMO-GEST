@@ -445,10 +445,28 @@ public sealed class ProjectDocumentService
         if (membership is null)
             return false;
 
-        // Financial reads require the explicit capability, including for ProjectManagers.
+        // P1-08 owner decision: reading is narrowed separately from management.
+        // These read restrictions apply to every member, including ProjectManagers,
+        // and are evaluated before the ProjectManager bypass below.
+        //   - Financial reads require the explicit financial capability.
+        //   - Permits reads require construction or document management.
+        //   - Correspondence and Other reads require document management.
         // Upload behavior remains unchanged.
-        if (!forUpload && string.Equals(category, "Financial", StringComparison.Ordinal))
-            return membership.CanViewFinancials;
+        if (!forUpload)
+        {
+            switch (category)
+            {
+                case "Financial":
+                    return membership.CanViewFinancials;
+                case "Permits":
+                    return membership.CanManageConstruction || membership.CanManageDocuments;
+                case "Correspondence":
+                case "Other":
+                    return membership.CanManageDocuments;
+                default:
+                    break;
+            }
+        }
 
         if (membership.RoleInProject == ProjectRole.ProjectManager)
             return true;

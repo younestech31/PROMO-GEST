@@ -2131,6 +2131,8 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             var engineeringDoc = await UploadTextAsync(init.SystemAdminUserId, "plan.txt", "Engineering");
             var legalDoc = await UploadTextAsync(init.SystemAdminUserId, "title.txt", "Legal");
             var generalDoc = await UploadTextAsync(init.SystemAdminUserId, "note.txt", "Other");
+            var permitsDoc = await UploadTextAsync(init.SystemAdminUserId, "permit.txt", "Permits");
+            var correspondenceDoc = await UploadTextAsync(init.SystemAdminUserId, "letter.txt", "Correspondence");
             var customerIdDoc = await UploadTextAsync(init.SystemAdminUserId, "cni-client.txt", "Commercial", true);
 
             var party = Party.Create(Guid.NewGuid(), PartyKind.Person, "Amine Client", clock.UtcNow);
@@ -2210,6 +2212,19 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             await using var commContent = commDownload.Content;
             Assert.Equal("passport-other.txt", commDownload.FileName);
 
+            // P1-08 owner decision: reading is narrowed separately from management.
+            // Actors holding CanManageDocuments read Permits (construction_or_documents)
+            // and Correspondence/Other (documents_only).
+            var financeSeesNarrowed = await docSvc.ListAsync(financeUser.Id, project.Id, meta);
+            Assert.Contains(financeSeesNarrowed, d => d.Id == permitsDoc.Id);
+            Assert.Contains(financeSeesNarrowed, d => d.Id == correspondenceDoc.Id);
+            var siteSeesNarrowed = await docSvc.ListAsync(siteUser.Id, project.Id, meta);
+            Assert.Contains(siteSeesNarrowed, d => d.Id == permitsDoc.Id);
+            Assert.Contains(siteSeesNarrowed, d => d.Id == correspondenceDoc.Id);
+            var commSeesNarrowed = await docSvc.ListAsync(commUser.Id, project.Id, meta);
+            Assert.Contains(commSeesNarrowed, d => d.Id == permitsDoc.Id);
+            Assert.Contains(commSeesNarrowed, d => d.Id == correspondenceDoc.Id);
+
             // A ProjectManager does not inherit Financial read access from the role alone.
             await projectSvc.AssignMemberAsync(
                 init.SystemAdminUserId,
@@ -2244,6 +2259,26 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             var managerFinancialDownloadAllowed = await docSvc.GetDownloadAsync(siteUser.Id, project.Id, financialDoc.Id, meta);
             await using var managerFinancialContent = managerFinancialDownloadAllowed.Content;
             Assert.Equal("budget.txt", managerFinancialDownloadAllowed.FileName);
+
+            // P1-08: a ProjectManager without the required capabilities is denied
+            // Permits (construction_or_documents), Correspondence and Other
+            // (documents_only) reads — reading is no longer granted by the role alone.
+            var pmNoCap = await userSvc.CreateEmployeeAsync(
+                init.SystemAdminUserId,
+                new CreateEmployeeRequest("pm.nocap", "PM No Capabilities", "pm.nocap@elbahdja.dz", null, "StrongPass123", "fr", new[] { Role.SiteEngineerCode }),
+                meta);
+            await projectSvc.AssignMemberAsync(
+                init.SystemAdminUserId,
+                project.Id,
+                new AssignProjectMemberRequest(pmNoCap.Id, nameof(ProjectRole.ProjectManager), false, false, false, false),
+                meta);
+            var pmNoCapList = await docSvc.ListAsync(pmNoCap.Id, project.Id, meta);
+            Assert.DoesNotContain(pmNoCapList, d => d.Id == permitsDoc.Id);
+            Assert.DoesNotContain(pmNoCapList, d => d.Id == correspondenceDoc.Id);
+            Assert.DoesNotContain(pmNoCapList, d => d.Id == generalDoc.Id);
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.GetDownloadAsync(pmNoCap.Id, project.Id, permitsDoc.Id, meta));
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.GetDownloadAsync(pmNoCap.Id, project.Id, correspondenceDoc.Id, meta));
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.GetDownloadAsync(pmNoCap.Id, project.Id, generalDoc.Id, meta));
 
             // A user with files.read but without membership cannot list or download these documents.
             var outsiderUser = await userSvc.CreateEmployeeAsync(

@@ -170,6 +170,7 @@ export function AppContentRouter({
           onUpdated={onOrganizationUpdated}
           onDirtyChange={onDirtyChange}
           saveActionRef={saveActionRef}
+          discardActionRef={discardActionRef}
         />
       )}
 
@@ -282,6 +283,7 @@ export function App() {
   const [navigationGuardOpen, setNavigationGuardOpen] = useState(false);
   const [savingNavigation, setSavingNavigation] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+  const [projectAccessRevokedNotice, setProjectAccessRevokedNotice] = useState(false);
   const [languageSaving, setLanguageSaving] = useState(false);
   const [languageSaveFailed, setLanguageSaveFailed] = useState(false);
 
@@ -347,6 +349,7 @@ export function App() {
     const current = activeRouteRef.current;
     if (isSameRoute(current, route)) return;
 
+    if (!isSameRoute(current, route)) setProjectAccessRevokedNotice(false);
     if (shouldBlockNavigation(dirtyRef.current, current, route)) {
       setPendingNavigation({ kind: 'route', route });
       setNavigationGuardOpen(true);
@@ -436,6 +439,7 @@ export function App() {
       activeRouteRef.current.kind === 'project' &&
       activeRouteRef.current.projectId === projectId
     ) {
+      setProjectAccessRevokedNotice(true);
       discardActionRef.current?.();
       dirtyRef.current = false;
       setHasUnsavedChanges(false);
@@ -826,6 +830,15 @@ export function App() {
       )}
       {languageSaveFailed && (
         <ErrorBanner message={getTranslations(language).auth.languageSaveFailed} />
+      )}
+      {projectAccessRevokedNotice && (
+        <ErrorBanner
+          message={isArabic
+            ? 'تم سحب صلاحيتك لهذا المشروع. أزلناه من قائمتك، ويمكنك متابعة العمل على مشروع آخر مصرح به.'
+            : 'Votre accès à ce projet a été révoqué. Il a été retiré de votre liste ; vous pouvez continuer avec un autre projet autorisé.'}
+          actionLabel={isArabic ? 'إخفاء' : 'Masquer'}
+          onAction={() => setProjectAccessRevokedNotice(false)}
+        />
       )}
       {logoutFailed && (
         <ErrorBanner

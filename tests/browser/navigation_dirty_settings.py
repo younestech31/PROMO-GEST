@@ -165,6 +165,9 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         # the draft before the logout request fails, the session must stay authenticated,
         # and the cleared dirty state must release the navigation guard.
         retry = 'إعادة المحاولة' if lang == 'ar' else 'Réessayer'
+        # The project already persisted the previous draft during the project-switch
+        # save step, so Discard must restore that persisted value, not the fixture name.
+        persisted_name = stored_name()
 
         def fail_logout(route):
             if route.request.method == 'POST' and route.request.url.endswith('/api/auth/logout'):
@@ -181,16 +184,16 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
             logout_failed_alert = p06_page.get_by_role('alert').filter(has_text=retry)
             expect(logout_failed_alert).to_be_visible()
             expect(p06_page).to_have_url(settings_url)
-            expect(editor).to_have_value(original_name)
+            expect(editor).to_have_value(persisted_name)
             assert actor_ctx.request.get('/api/auth/me').status == 200
-            assert stored_name() == original_name
+            assert stored_name() == persisted_name
             # The dirty state was cleared by the discard: a real navigation is no
             # longer intercepted by the unsaved-changes guard.
             sidebar('ملخص المشروع' if lang == 'ar' else 'Synthèse projet')
             expect(p06_page).to_have_url(overview_url)
             expect(guard).to_have_count(0)
             sidebar('الإعدادات والفريق' if lang == 'ar' else 'Paramètres & équipe')
-            expect(editor).to_have_value(original_name)
+            expect(editor).to_have_value(persisted_name)
             checks['logout_discard_survives_failed_logout_and_releases_dirty_guard'] = True
         finally:
             p06_page.unroute('**/api/auth/logout')

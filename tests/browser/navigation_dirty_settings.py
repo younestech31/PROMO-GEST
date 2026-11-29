@@ -229,6 +229,6 @@ def run_navigation_dirty_settings(admin_ctx, actor_ctx, p06_page, base, lang, de
         'scope': 'P1-06 bounded settings internal/project/logout and native-dismiss navigation',
         'fixture': fixture, 'language': lang, 'device': device, 'checks': checks,
         'limits': 'Native Chromium reload/close dismissed, not OS crash/recovery or custom save prompts. '
-                  'Embedded forms and logout Discard not covered by this helper. '
+                  'Embedded forms and project-settings logout Discard are not covered by this helper; organization-profile logout Discard is covered separately. '
                   'Second synthetic project remains only in the disposable CI database.',
     }, indent=2) + '\n')

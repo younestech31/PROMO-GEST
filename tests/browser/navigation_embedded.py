@@ -93,12 +93,16 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             switcher = p06_page.get_by_role('dialog')
             switcher.get_by_role('searchbox').fill(code)
             # Project buttons expose a composed accessible name (code, project
-            # name, wilaya, municipality and status), not the code alone. The same
-            # project can also appear in Recent and All; filter its visible text and
-            # choose one real row without bypassing Playwright actionability.
+            # name, wilaya, municipality and status), not the code alone. Typing a
+            # query hides the Current/Pinned/Recent groups and renders a single
+            # server-filtered "Results" group, so the code matches exactly one row.
+            # Assert a single deterministic match (same pattern as
+            # navigation_dirty_settings.switch_to) and click that row, instead of
+            # relying on the order-dependent `.first` match which raced when the
+            # same project surfaced in more than one group.
             row = switcher.get_by_role('button').filter(has_text=code)
-            expect(row.first).to_be_visible()
-            row.first.click()
+            expect(row).to_have_count(1)
+            row.click()
 
         def editor(page=p06_page):
             if section == 'structure':

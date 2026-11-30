@@ -1944,16 +1944,35 @@ export function createPromoGestDevMiddleware(): (
           category: string,
           isUpload: boolean
         ): boolean => {
+          // Reject anything outside the nine-category contract before role bypasses.
+          if (!ALLOWED_DOCUMENT_CATEGORIES.has(category)) {
+            return false;
+          }
           if (currentUser.isSystemAdministrator) {
-            return ALLOWED_DOCUMENT_CATEGORIES.has(category);
+            return true;
           }
-          // Financial reads always require the explicit capability, even for a ProjectManager.
-          // Preserve the current ProjectManager upload rule.
-          if (category === 'Financial' && !isUpload) {
-            return Boolean(member?.canViewFinancials);
+
+          // P1-08 owner policy: these read checks apply to every project member,
+          // including ProjectManagers. They do not grant file mutation rights.
+          if (!isUpload) {
+            switch (category) {
+              case 'Financial':
+                return Boolean(member?.canViewFinancials);
+              case 'Permits':
+                return Boolean(member?.canManageConstruction || member?.canManageDocuments);
+              case 'Correspondence':
+              case 'Other':
+                return Boolean(member?.canManageDocuments);
+              default:
+                break;
+            }
           }
+
+          // Preserve the existing ProjectManager behavior for the other categories
+          // and for uploads; the outer upload scope still requires files.write and
+          // CanManageDocuments.
           if (member?.roleInProject === 'ProjectManager') {
-            return ALLOWED_DOCUMENT_CATEGORIES.has(category);
+            return true;
           }
           switch (category) {
             case 'Financial':
@@ -1971,7 +1990,7 @@ export function createPromoGestDevMiddleware(): (
             case 'Permits':
             case 'Correspondence':
             case 'Other':
-              return true;
+              return isUpload;
             default:
               return false;
           }

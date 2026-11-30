@@ -439,6 +439,9 @@ public sealed class ProjectDocumentService
         bool forUpload,
         string category)
     {
+        if (!AllowedCategories.Contains(category))
+            return false;
+
         if (isSystemAdministrator)
             return true;
 
@@ -479,7 +482,8 @@ public sealed class ProjectDocumentService
                 ? membership.CanManageConstruction
                 : membership.CanManageConstruction || membership.CanManageDocuments,
             "Legal" or "LandAndTitle" => membership.CanManageDocuments,
-            _ => true
+            "Permits" or "Correspondence" or "Other" => forUpload,
+            _ => false
         };
     }
 

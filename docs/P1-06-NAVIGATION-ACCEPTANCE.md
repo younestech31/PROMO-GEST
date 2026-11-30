@@ -211,22 +211,31 @@ institutional/manual operator signature or screenshot visual-review claim.
 
 ## Bounded next slice: embedded Logout → Discard
 
-The remaining automated option/action gap is Logout → Discard from each embedded
-C/D/E/K editor. Add a dedicated fresh page per editor, inject failure only for that
-page's `POST /api/auth/logout`, and prove:
+The focused branch `test/p1-06-embedded-logout-discard-20261130` now adds
+Logout → Discard coverage to each embedded C/D/E/K editor:
 
-1. The real App dirty guard appears and offers Stay/Discard but no shell Save.
-2. Discard clears the local embedded draft before the logout request completes.
-3. The injected transport failure is surfaced truthfully with retry; the shared
-   session remains valid because the server did not confirm logout.
-4. The page can navigate away and reopen the editor with the persisted value.
-5. Structure, customers, reservations and documents API snapshots remain unchanged;
-   no page business-data mutation is issued.
-6. The test is executed in AR/FR × desktop/mobile in Development and Production
-   disposable fixtures. This tests failure recovery, not a claim of manual acceptance.
+1. A separate authenticated BrowserContext is created from the existing cookie state
+   with `service_workers='block'`, avoiding an already-installed worker intercepting
+   the injected request. Only `POST /api/auth/logout` is aborted.
+2. The real App dirty guard must appear, with Stay/Discard and no shell Save.
+3. Discard must clear the local embedded draft before logout confirmation; the request
+   and browser `requestfailed` event are asserted independently.
+4. The user-facing retry/error state must appear, the page stays on the editor with
+   the persisted value restored, and the shared session remains valid because the
+   server did not confirm logout.
+5. The page must navigate away and reopen a clean editor; structure, customers,
+   reservations and documents API snapshots remain unchanged, with no business-data
+   mutation issued by the page.
+6. The helper is invoked in AR/FR × desktop/mobile on both Development and Production
+   disposable fixtures. This is injected failure-recovery evidence, not manual
+   acceptance or proof of successful session revocation.
 
-This slice changes no application runtime, API authorization, roles, database schema,
-production data, Cloud SQL, or deployment.
+**Verification state:** implementation is on the focused branch; exact-head CI and
+CodeQL are pending. Do not promote P1-06 or claim the new Logout → Discard scenario
+passed until those checks complete.
+
+No application runtime, API authorization, roles, database schema, production data,
+Cloud SQL or deployment change is included.
 
 ## Nine-criterion evidence inventory (not promotion)
 

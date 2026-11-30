@@ -78,7 +78,11 @@ class EmbeddedNavigationSafetyTests(unittest.TestCase):
         ):
             self.assertIn(contract, helper)
         self.assertNotIn("force=True", helper)
-        self.assertNotIn("page.route(", helper)
+        # The primary embedded page never intercepts navigation or API requests.
+        # Permit only the one explicit logout failure route on the isolated page.
+        self.assertNotIn("p06_page.route(", helper)
+        self.assertEqual(helper.count("abort_page.route('**/api/auth/logout'"), 1)
+        self.assertNotIn("abort_page.route('**/*", helper)
 
     def test_uses_canonical_embedded_route_labels(self):
         registry = (Path(__file__).resolve().parents[2] / 'apps/local-web/src/app/routeRegistry.ts').read_text()

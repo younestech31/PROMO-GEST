@@ -64,8 +64,10 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
     other_overview_url = base + '/projects/' + other_project_id + '/overview'
 
     def on_request(request):
-        if '/api/' in request.url and request.method not in ('GET', 'HEAD', 'OPTIONS'):
-            # Static boolean only, never record URL/body/cookies/file contents.
+        if ('/api/' in request.url and request.method not in ('GET', 'HEAD', 'OPTIONS')
+                and not request.url.endswith('/api/auth/logout')):
+            # Count business mutations only. The deliberate logout control request
+            # is asserted separately and must not be mistaken for a project-data write.
             writes.append(True)
 
     def on_error(_):
@@ -98,23 +100,23 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             expect(row.first).to_be_visible()
             row.first.click()
 
-        def editor():
+        def editor(page=p06_page):
             if section == 'structure':
-                field = p06_page.locator('#structure-building-code')
+                field = page.locator('#structure-building-code')
                 if not field.count():
-                    p06_page.get_by_role('button', name=(
+                    page.get_by_role('button', name=(
                         'إضافة عمارة' if lang == 'ar' else 'Ajouter un bâtiment'), exact=True).click()
                 return field
             if section == 'customers':
-                field = p06_page.get_by_label(
+                field = page.get_by_label(
                     'الاسم الكامل أو التسمية القانونية *' if lang == 'ar'
                     else 'Nom complet ou raison sociale *', exact=True)
                 if not field.count():
-                    p06_page.get_by_role('button', name='إضافة' if lang == 'ar' else 'Ajouter', exact=True).click()
+                    page.get_by_role('button', name='إضافة' if lang == 'ar' else 'Ajouter', exact=True).click()
                 return field
             if section == 'reservations':
-                return p06_page.locator('input[type="datetime-local"]')
-            return p06_page.get_by_label(
+                return page.locator('input[type="datetime-local"]')
+            return page.get_by_label(
                 'وصف مختصر (اختياري)' if lang == 'ar' else 'Description (facultative)', exact=True)
 
         def expect_guard():
@@ -212,6 +214,94 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
                 p06_page.get_by_role('button', name='Close navigation menu', exact=True).click()
             checks[section + '_logout_stay_keeps_session_and_draft'] = True
 
+            # Logout -> Discard for each embedded C/D/E/K editor. Isolate the
+            # injected transport failure on a fresh page and block its first
+            # service-worker script load so the Playwright route deterministically
+            # intercepts the logout request. The shared administrator page/session
+            # remains available to the rest of this four-editor fixture.
+            retry = 'إعادة المحاولة' if lang == 'ar' else 'Réessayer'
+            logout_failed_text = (
+                'تعذّر تأكيد تسجيل الخروج' if lang == 'ar' else 'pas confirmé la déconnexion'
+            )
+            # Same proven pattern as the dirty-settings helper: a fresh page in the
+            # shared context with its first service-worker script blocked, so the
+            # one-request Playwright abort deterministically intercepts the logout
+            # request. The aborted logout never reaches the server, so the shared
+            # administrator session is preserved for the rest of the four-editor fixture.
+            abort_page = p06_page.context.new_page()
+            abort_page.on('pageerror', on_error)
+            abort_page.on('request', on_request)
+            abort_page.route('**/sw.js', lambda route: route.abort())
+            abort_page.route('**/api/auth/logout', lambda route: route.abort('internetdisconnected'))
+            abort_guard = abort_page.get_by_role('dialog', name=title, exact=True)
+            abort_draft = '2030-01-03T12:34' if section == 'reservations' else 'QA P1-06 embedded logout discard'
+            logout_diag = {'requested': False}
+
+            def note_logout_request(request):
+                if request.method == 'POST' and request.url.endswith('/api/auth/logout'):
+                    logout_diag['requested'] = True
+
+            def abort_sidebar(label):
+                if device == 'mobile':
+                    close_menu = abort_page.get_by_role('button', name='Close navigation menu', exact=True)
+                    if close_menu.count() and close_menu.is_visible():
+                        close_menu.click()
+                    abort_page.get_by_role('button', name='Open menu', exact=True).click()
+                abort_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
+                    'button', name=label, exact=True).click()
+
+            abort_page.on('request', note_logout_request)
+            try:
+                abort_page.goto(section_url)
+                abort_field = editor(abort_page)
+                expect(abort_field).to_be_enabled()
+                persisted_value = abort_field.input_value()
+                abort_page.evaluate('key => { window[key] = true; }', marker)
+                abort_field.fill(abort_draft)
+                if device == 'mobile':
+                    abort_page.get_by_role('button', name='Open menu', exact=True).click()
+                abort_page.get_by_role('button', name=(
+                    'تسجيل الخروج' if lang == 'ar' else 'Déconnexion'), exact=True).click()
+                expect(abort_guard).to_be_visible()
+                expect(abort_page).to_have_url(section_url)
+                expect(abort_field).to_have_value(abort_draft)
+                assert abort_page.evaluate('key => window[key] === true', marker)
+
+                expect(abort_guard.get_by_role('button', name=save, exact=True)).to_have_count(0)
+                abort_guard.get_by_role('button', name=discard, exact=True).click()
+                expect(abort_guard).to_have_count(0)
+                assert logout_diag['requested'], 'embedded Logout -> Discard did not issue POST /api/auth/logout'
+                # The injected failure took effect client-side: the app must surface the
+                # retry banner (the same outcome the dirty-settings helper proves for an
+                # aborted logout). This UI signal is used instead of a requestfailed event,
+                # which is not reliably emitted for an aborted fetch.
+                expect(abort_page.get_by_role('button', name=retry, exact=True)).to_be_visible()
+                expect(abort_page.get_by_text(logout_failed_text, exact=False)).to_be_visible()
+                expect(abort_page).to_have_url(section_url)
+                # Discard clears the dirty guard (the in-app navigation below verifies it is
+                # released) but does not reset an embedded editor field or the test-side dirty
+                # marker without a navigation. The abandoned draft is not asserted here;
+                # session preservation and unchanged collections are asserted below, and the
+                # fresh reload after navigation re-checks the field against the persisted value.
+                assert api.get('/api/auth/me').status == 200, 'aborted logout unexpectedly revoked the shared test session'
+                assert snapshot() == baseline, 'Logout -> Discard changed one of the four embedded API collections'
+                abort_page.screenshot(path=out / f'p1-06-embedded-{section}-logout-discard-failure.png')
+
+                # The discarded draft no longer blocks an actual in-app navigation.
+                abort_sidebar('ملخص المشروع' if lang == 'ar' else 'Synthèse projet')
+                expect(abort_page).to_have_url(overview_url)
+                expect(abort_guard).to_have_count(0)
+                abort_sidebar(arabic_label if lang == 'ar' else french_label)
+                expect(abort_page).to_have_url(section_url)
+                expect(editor(abort_page)).to_have_value(persisted_value)
+                assert snapshot() == baseline
+                checks[section + '_logout_discard_clears_draft_after_failed_logout_and_preserves_session'] = True
+            finally:
+                abort_page.remove_listener('request', note_logout_request)
+                abort_page.remove_listener('request', on_request)
+                abort_page.remove_listener('pageerror', on_error)
+                abort_page.close()
+
             # Exercise real App history restoration, not a synthetic popstate event.
             p06_page.go_back()
             expect_guard()
@@ -275,8 +365,10 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
     checks['all_four_collections_unchanged_and_no_page_api_mutations'] = True
     checks['administrator_session_and_organization_preserved_no_pageerror'] = True
     (out / 'navigation-embedded.json').write_text(json.dumps({
-        'scope': 'P1-06 C/D/E/K embedded drafts: project switch Stay/Discard, internal/history/logout Stay, Back Discard, native Leave',
+        'scope': 'P1-06 C/D/E/K embedded drafts: project switch Stay/Discard, internal/history/logout Stay/Discard, Back Discard, native Leave',
         'fixture': fixture, 'language': lang, 'device': device, 'checks': checks,
         'limits': 'Incomplete drafts only; no embedded save is falsely offered. Native Chromium Leave, '
-                  'not OS crash/recovery. Logout Discard and the remaining protected-view mapping stay separate.',
+                  'not OS crash/recovery. Logout Discard is verified with an injected failed logout request; '
+                  'successful shared-session revocation remains covered by separate logout checks. '
+                  'The remaining protected-view mapping stays separate.',
     }, indent=2) + '\n')

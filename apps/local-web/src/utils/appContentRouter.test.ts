@@ -4,7 +4,7 @@ import { act, createElement, Suspense } from 'react';
 import { AppContentRouter } from '../app/App';
 import { apiClient } from '../core/api/apiClient';
 import { getTranslations } from '../core/localization/translations';
-import { DEFAULT_APP_ROUTE, getDeniedRouteNotice, type AppRouteState } from '../app/routeRegistry';
+import { canAccessRoute, DEFAULT_APP_ROUTE, getDeniedRouteNotice, type AppRouteState } from '../app/routeRegistry';
 import type { AppLanguage, AuditLogDto, AuthenticatedUser, SessionResponse } from '../types/erp';
 import { deferred, renderReact } from './testSupport/renderReact';
 
@@ -20,6 +20,33 @@ const protectedRoutes: AppRouteState[] = [
   { kind: 'admin', section: 'diagnostics' },
   { kind: 'org', section: 'parties' },
 ];
+test('route registry enforces the explicit capability matrix for every protected route', () => {
+  const cases: Array<{ label: string; user: AuthenticatedUser; allowed: readonly string[] }> = [
+    { label: 'ordinary finance reader', user: actor, allowed: [] },
+    { label: 'legacy users.read without users.manage', user: { ...actor, permissions: ['users.read'] }, allowed: [] },
+    { label: 'users.manage only', user: { ...actor, permissions: ['users.manage'] }, allowed: ['users', 'diagnostics'] },
+    { label: 'audit.read only', user: { ...actor, permissions: ['audit.read'] }, allowed: ['audit', 'diagnostics'] },
+    { label: 'parties directory read only', user: { ...actor, permissions: ['parties.directory.read'] }, allowed: ['parties'] },
+    { label: 'party identity management does not imply directory read', user: { ...actor, permissions: ['parties.identity.manage'] }, allowed: [] },
+    { label: 'active SYSTEM_ADMIN', user: { ...actor, isSystemAdministrator: true }, allowed: ['users', 'audit', 'diagnostics', 'parties'] },
+    { label: 'inactive SYSTEM_ADMIN', user: { ...actor, isSystemAdministrator: true, isActive: false }, allowed: [] },
+  ];
+
+  for (const { label, user, allowed } of cases) {
+    for (const route of protectedRoutes) {
+      assert.equal(
+        canAccessRoute(user, route),
+        allowed.includes(route.section),
+        `${label} must ${allowed.includes(route.section) ? 'access' : 'not access'} ${route.kind}/${route.section}`
+      );
+    }
+  }
+
+  for (const route of protectedRoutes) {
+    assert.equal(canAccessRoute(null, route), false, `anonymous user must not access ${route.kind}/${route.section}`);
+  }
+});
+
 
 for (const language of ['ar', 'fr'] as AppLanguage[]) {
   test(`actual AppContentRouter (${language}): denied routes stay visible without protected content or requests`, async () => {

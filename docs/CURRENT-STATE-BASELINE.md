@@ -1,4 +1,15 @@
-## Current operating checkpoint — PR #316 integrated; P1-08 preview parity in review — 30 November 2026
+## Current verified reconciliation — main before docs-only update — 30 November 2026
+
+- **Exact main:** `8e565c71b056655701f566fe0bc3618cc97f362c`; CI #46413834195 PASS 5/5; CodeQL #46413834223 PASS 2/2.
+- **Closed / do not reopen:** P1-01, P1-03, P1-04, P1-05 budget/CanViewFinancials, P1-07–P1-10, P1-12–P1-13, P1-15, P1-17–P1-19, P1-21–P1-24, P1-26–P1-33, P1-35, P1-37, P1-39–P1-48, P1-50–P1-52 are Done/Verified in the live Execution Backlog. This statement is scoped to each task's own acceptance criteria, not Phase 1 closure or production approval.
+- **Owner withdrawal:** P1-02 is Deferred permanently as of 29 November 2026; its previously merged scaffolding and historical documentation do not authorize further reference-data work, import, migration, or activation. P1-01/P1-35 remain Done/Verified by the owner's operational acceptance.
+- **P1-08:** Done/Verified after the owner's read policy decision and PR #318. Permits read = `construction_or_documents`; Correspondence and Other read = `documents_only`. No broader access grant is implied.
+- **Still open:** P1-06, P1-11, P1-14, P1-20, P1-25, P1-36, P1-38 and P1-49 retain their task-specific In Review/Blocked/Pending states; P1-05 Phase 1 closure remains Blocked. Phase 1 stays IN_PROGRESS and Phases 2–5 remain gated.
+- This is the latest verified repository/backlog reconciliation before this documentation-only PR. It makes no runtime, API, schema, migration, permission, security-policy, production, Cloud SQL or deployment change.
+
+---
+
+## Historical checkpoint — PR #316 integrated; superseded by reconciliation at 30 November 2026
 
 - **Verified live source:** GitHub `main` = `503c150cb6e2eeeea112e4e68ecf9fe912d854de`, merge of [PR #316](https://github.com/younestech31/PROMO-GEST/pull/316), integrated on 30 November 2026. This is the exact main commit on which the P1-08 preview-parity follow-up branch was based.
 - **P1-02 implementation:** [transactional staging/removal](P1-02-REFERENCE-IMPORT.md), [read-only admin inspection](P1-02-STAGED-REFERENCE-INSPECTION.md) and [bounded resumable source capture](P1-02-SHEETS-CAPTURE.md) remain in OPEN PR307, not merged or activated. Earlier progress head `94f1626` passed all reported checks (PR CI46168332800 / push CI46168328595 / CodeQL46168332756). New combined-head CI is required after main integration. No independent actual-source import or local PG18 success is inferred from synthetic CI.

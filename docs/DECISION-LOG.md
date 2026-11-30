@@ -1,3 +1,14 @@
+## Owner decision — P1-08 category reads separated from document management — 29 November 2026
+
+- **Policy:** document reading is independent of file management. `Permits` read requires `CanManageConstruction || CanManageDocuments`; `Correspondence` and `Other` read require `CanManageDocuments`. These checks apply to all project members, including `ProjectManager`, before the role's existing category bypass.
+- **Scope preserved:** the other document categories retain their existing role/capability behavior. The API and Vite development preview enforce the same nine-category allowlist and category-read policy; unknown categories fail closed.
+- **Mutation boundary:** the read matrix does not grant upload, edit, archive, or delete. Upload continues to require project `files.read` + `files.write` and `CanManageDocuments`; the existing upload-category policy remains unchanged.
+- **Privacy boundary:** customer identity documents continue to require the separate `customers.read` capability in addition to category access. No seeded role, schema, existing document, organization data, production database, or Cloud SQL data is changed.
+- **Release boundary (P1-05):** the owner authorized technical-scope acceptance only. It is not institutional/legal acceptance, production authorization, or Phase 1 closure; the distinct Phase 1 closure task remains blocked until its full gates are met.
+- **Implementation record:** [P1-08 decision reconciliation](DECISIONS-RECONCILIATION-2026-11-29.ar.md). The preview-parity regression and its own CI evidence are tracked separately from the first API PR.
+
+---
+
 ## Current operating checkpoint — PR #308 integrated; P1-02 source capture — 27 November 2026
 
 - **Verified live source:** GitHub `main` = `d6ffe62b62340dfa8cd41cfde4b85c1ee5b35b59`, merge of [PR #308](https://github.com/younestech31/PROMO-GEST/pull/308), integrated on the mandated branch without conflicts. Exact-main CI46169183934 and CodeQL46169183946 both SUCCESS. This is not a claim that the combined PR307 head has passed its own checks.

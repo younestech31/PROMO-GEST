@@ -1,4 +1,13 @@
-## Current operating checkpoint — PR #316 integrated; P1-08 preview parity in review — 30 November 2026
+## Current operating checkpoint — PR #321 integrated; Phase 1 task reconciliation — 30 November 2026
+
+- **Verified live source:** GitHub `main` = `8e565c71b056655701f566fe0bc3618cc97f362c`, merge of [PR #321](https://github.com/younestech31/PROMO-GEST/pull/321), integrated on 30 November 2026. Exact-main CI #46413834195 PASS 5/5; CodeQL #46413834223 PASS 2/2.
+- **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is permanently Deferred by the owner's 29 November decision; P1-08 is Done/Verified under the approved category-read matrix; P1-05 Phase 1 closure remains Blocked. Phases 2–5 remain gated.
+- **Closure rule:** task-level Done/Verified decisions remain closed unless a documented regression or a new owner decision changes their acceptance basis.
+- This checkpoint supersedes the PR #316 current-state snapshot below; that snapshot is preserved as historical context, not as the current backlog or implementation baseline.
+
+---
+
+## Historical checkpoint — PR #316 integrated; pre-reconciliation P1-08 preview parity snapshot — 30 November 2026
 
 - **Verified live source:** GitHub `main` = `503c150cb6e2eeeea112e4e68ecf9fe912d854de`, merge of [PR #316](https://github.com/younestech31/PROMO-GEST/pull/316), integrated on 30 November 2026. This is the exact main commit on which the P1-08 preview-parity follow-up branch was based.
 - **P1-02 implementation:** [transactional staging/removal](P1-02-REFERENCE-IMPORT.md), [read-only admin inspection](P1-02-STAGED-REFERENCE-INSPECTION.md) and [bounded resumable source capture](P1-02-SHEETS-CAPTURE.md) remain in OPEN PR307, not merged or activated. Earlier progress head `94f1626` passed all reported checks (PR CI46168332800 / push CI46168328595 / CodeQL46168332756). New combined-head CI is required after main integration. No independent actual-source import or local PG18 success is inferred from synthetic CI.

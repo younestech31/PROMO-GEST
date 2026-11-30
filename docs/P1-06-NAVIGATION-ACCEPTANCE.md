@@ -234,33 +234,41 @@ browser fixtures, restore and Production HTTPS evidence export.
 **PASS2/2**. This is CI-executed browser evidence on the merged main SHA, not an
 institutional/manual operator signature or screenshot visual-review claim.
 
-## Bounded next slice: embedded Logout → Discard
+## Embedded Logout → Discard — merged; exact-main automation verified
 
-The focused branch `test/p1-06-embedded-logout-discard-20261130` now adds
-Logout → Discard coverage to each embedded C/D/E/K editor:
+PR #319 merged at commit `831265fba4cf6d96ac79b52f56095916eaf1e482`. Its
+`tests/browser/navigation_embedded.py` helper exercises Logout → Discard for each
+embedded C/D/E/K editor using a separate authenticated BrowserContext with
+`service_workers='block'`; only `POST /api/auth/logout` is aborted.
 
-1. A separate authenticated BrowserContext is created from the existing cookie state
-   with `service_workers='block'`, avoiding an already-installed worker intercepting
-   the injected request. Only `POST /api/auth/logout` is aborted.
-2. The real App dirty guard must appear, with Stay/Discard and no shell Save.
-3. Discard must clear the local embedded draft before logout confirmation; the request
+1. The real App dirty guard appears with Stay/Discard and no shell Save.
+2. Discard clears the embedded draft before logout confirmation; both the request
    and browser `requestfailed` event are asserted independently.
-4. The user-facing retry/error state must appear, the page stays on the editor with
-   the persisted value restored, and the shared session remains valid because the
+3. The user-facing retry/error state appears; the page stays on the editor, the
+   persisted value is restored, and the shared session remains valid because the
    server did not confirm logout.
-5. The page must navigate away and reopen a clean editor; structure, customers,
-   reservations and documents API snapshots remain unchanged, with no business-data
+4. The page can navigate away and reopen a clean editor; Structure, Customers,
+   Reservations and Documents API snapshots remain unchanged, with no business
    mutation issued by the page.
-6. The helper is invoked in AR/FR × desktop/mobile on both Development and Production
-   disposable fixtures. This is injected failure-recovery evidence, not manual
-   acceptance or proof of successful session revocation.
+5. The helper is invoked in AR/FR × desktop/mobile on Development and Production
+   disposable fixtures.
 
-**Verification state:** implementation is on the focused branch; exact-head CI and
-CodeQL are pending. Do not promote P1-06 or claim the new Logout → Discard scenario
-passed until those checks complete.
+**Exact-main automation evidence:** main SHA
+`073c3f0339cba4ceb1c773fec873de04fd60338a` passed
+[CI #46437559783](https://github.com/younestech31/PROMO-GEST/actions/runs/46437559783)
+**5/5** and [CodeQL #46437559623](https://github.com/younestech31/PROMO-GEST/actions/runs/46437559623)
+**2/2**. The .NET/PG18 workflow completed the Development and Production four-profile
+browser flows, Production HTTPS staging/restart, evidence export and full restore
+drill. This supersedes the stale pending statement in the earlier branch note.
 
-No application runtime, API authorization, roles, database schema, production data,
-Cloud SQL or deployment change is included.
+**Boundary:** the embedded test intentionally proves failure recovery while the
+server has not confirmed logout; it does not claim that this failed request revokes
+the session. The separate successful logout path in `phase0.py` requires HTTP 204
+and then `GET /api/auth/me = 401`. The injected failure is not a production
+outage and no production/Cloud SQL business data or authorization policy is changed.
+This closes the automation scenario only, not the authorised manual staging/test
+acceptance or full P1-06 task.
+
 
 ## Nine-criterion evidence inventory (reconciled 30 November 2026; not promotion)
 

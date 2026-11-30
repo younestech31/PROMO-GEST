@@ -77,9 +77,21 @@ PR #276 merged as `f3d675d13372acb5805d04a5ae9bf6bc869fbdbc` after final PR-head
 46014381828 passed 4/4 and CodeQL 46014381535 passed 2/2. Exact-main CI 46034527006
 passed 4/4 and CodeQL 46034527163 passed 2/2 on that exact merged SHA.
 
-P1-15 remains In Review / Pending in existing tracking. Existing owner-policy,
-institution-local/operator requirements, P1-10 dependency and phase gates remain
-unchanged. No Notion state, institutional signature or deployment is changed.
+## Final task closure — 30 November 2026
+
+**P1-15 task acceptance is Done / Verified.** The task-specific manual browser
+acceptance is preserved in
+[the four-profile real API/PostgreSQL 18 evidence](evidence/manual/2026-11-26/P1-15/README.md):
+AR/FR desktop/mobile, localized 409 refusal for sole-manager removal/demotion,
+successful replacement-manager flow, persisted membership and audit readback.
+The additional isolated Production HTTPS matrix above records 32 PASS results
+and reviewed screenshots. PostgreSQL 18 integration tests separately cover
+concurrent demotion/removal and atomic audit.
+
+Older Pending statements in this document describe intermediate checkpoints and
+are superseded for this task's acceptance criteria. The closure does **not** claim
+institutional deployment approval, a customer-host rollout, or release readiness;
+those are separate gates and do not reopen P1-15.
 
 ## Initial execution correction
 

@@ -54,7 +54,7 @@
 | 5 | API/CSRF/registry/routes/localization موحّدة | `core/api/apiClient.ts`، `app/routeRegistry.ts`، `core/modules/registry.ts`، `core/localization/translations.ts`؛ `frontendArchitecture.test.ts` | لا تنفيذ موازٍ في هذه الشريحة؛ تثبيت نتيجة CI النهائية |
 | 6 | F–J planned بوضوح وإزالة no-op مع مراجعة قانونية | `createPlannedEndpointRejection` يرفض صراحةً بـ`501 MODULE_PLANNED`؛ `frontendArchitecture.test.ts` يستدعي Reporting وF/G/H/I/J ويتحقق من الرفض، ويفحص فصل workflow metadata عن `api/`. `moduleCatalog.test.ts` يثبت أن F–J حالات `PLANNED` ولكل sub-screen أعمدة وأفعال معطلة صريحة، ورفض أي معدلات ضريبية غير معتمدة. اختبار Frontend ضمن PR-head/main CI ناجح | المراجعة القانونية/الضريبية المؤهلة تظل مانع تفعيل مستقل؛ لا تعتبر وحدات F–J منفذة أو قابلة للاستخدام التشغيلي |
 | 7 | إزالة أدوات الإصلاح العرضية | فحص Git tree الكامل عند `main @ 4743715fd946ba53f75c23d5a45b6fc621ddcc21` شمل 1,346 مساراً (`truncated=false`): لا توجد مسارات سكربت بأسماء repair/fix/hotfix؛ المطابقة الوحيدة هي ملف دليل `docs/evidence/p1-10-atomic-2026-11-27/repair-checks.json` وليس سكربتاً. يتسق ذلك مع baseline الذي يسجل إزالة أربعة Applet repair scripts | هذا جرد للملفات المتتبعة في هذا SHA، ولا يدّعي فحص ملفات غير متتبعة أو بيئات تشغيل خارج المستودع |
-| 8 | npm/static-host/الفحوص/PR | commit الأدلة `7daeb6b` كشف regression منفصلاً في `package-lock.json` فقط، مع بقاء `package.json` دون تغيير؛ CI الحالي فشل في `npm ci` وrepository hygiene، بينما CodeQL نجح. PR #324 يستعيد lockfile السابق الذي اجتاز CI، ولا يغير manifest أو التطبيق. يُثبت هذا الصف فقط بعد نجاح CI وCodeQL على PR #324 ثم push checks على exact merge SHA؛ تُضاف أرقام التشغيل في تحديث لاحق | لا نعلن تحقق البوابة من تشغيل قديم أو نجاح CodeQL وحده؛ نجاح exact-main CI/CodeQL مطلوب |
+| 8 | npm/static-host/الفحوص/PR | PR #324 يستعيد `package-lock.json` السابق دون تغيير `package.json`. [Push CI #46450806989](https://github.com/younestech31/PROMO-GEST/actions/runs/46450806989) نجح بكل الوظائف على الرأس الدقيق `8584fe7…`، بما فيها Production HTTPS لأربعة profiles وrestore drill؛ [CodeQL #46450819416](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819416) نجح 2/2. محاولة PR-event الأولى #46450819402 فشلت مرة واحدة في Production AR/Desktop عند embedded Reservations return؛ أُعيدت وظيفة .NET/PG18 وحدها وما زالت قيد التنفيذ. ننتظر نجاح rerun ثم الدمج وفحوص exact-main | لا نعلن اكتمال البوابة قبل نجاح PR-event rerun والدمج وCI/CodeQL على exact main SHA |
 | 9 | وثائق صادقة وD-013 والمرحلة قيد الإنجاز | هذه المطابقة تسجل الدليل الفعلي على SHA النهائي، وتُبقي D-013 قرار تصميم لا قبولاً مؤسسياً؛ Phase 1 remains `IN_PROGRESS` وP1-05 closure stays Blocked | اعتماد نطاق الإصدار، الأدلة التشغيلية، والاعتمادات القانونية/المهنية لا يحلها CI أو تحديث الوثيقة |
 
 ## P1-20 — مطابقة المعايير الثمانية
@@ -96,6 +96,20 @@
 - M-30..M-32: اتجاه AR RTL وFR LTR على desktop/mobile وقياسات عدم التمرير الأفقي.
 
 بصمة التقرير Git blob هي `33831e3a87cb2ad2edb677af3d3e295738b2f1b2`. المرجع البرمجي المسجل `8e565c71b056655701f566fe0bc3618cc97f362c`، ولا توجد تغييرات في `apps/` أو `src/` من هذا المرجع حتى commit إيداع الدليل `7daeb6bdbbf667a95c944f270411291336350d20`. التقرير نفسه يصرح أن التنفيذ آلي وليس توقيع قبول بشري. كما توجد صورتان مكررتان بالبصمة: M-01 users مع M-02، وM-10 مع M-30 AR desktop؛ لا تستخدم اللقطات المكررة كإثبات بصري مستقل، وتظل نتيجة no-fetch مستندة إلى telemetry.
+
+### تحقق Production HTTPS على الرأس نفسه — CI push #46450806989
+
+اكتمل [تشغيل push CI #46450806989](https://github.com/younestech31/PROMO-GEST/actions/runs/46450806989) بنجاح على `8584fe7e3740018eae19e54bd06098bd409b2ae7`. وظيفة .NET/PG18 نفذت Production HTTPS staging/restart للأربعة profiles، رفعت الأدلة، ثم نجح full database/storage/Data Protection restore drill. Artifact `staging-https-evidence` ID `15395175636`.
+
+تم فحص ملفات JSON الأربعة داخل Artifact:
+- كل `result.json` يسجل `status=PASS`.
+- لكل profile: `navigation-dirty-settings` = 11/11، و`navigation-revocation` = 8/8، و`navigation-embedded` = 38/38؛ كل القيم true.
+- المجموع عبر AR/FR × Desktop/Mobile = 228 نتيجة تحقق آلي ناجحة (44 إعدادات + 32 سحب عضوية + 152 محررات مضمنة).
+- شملت بقية نتيجة Production HTTPS ترويسات HSTS/CSP/nosniff/no-store، تعطيل preview، حماية bootstrap، CSRF 403، cookies الآمنة، رفع الوثيقة والتحقق من بقاء bytes بعد restart، حماية Data Protection، وقيد مؤسسة/مدير واحد.
+
+[CodeQL #46450819416](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819416) نجح 2/2 على SHA نفسه. تشغيل PR-event الأول [CI #46450819402](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819402) تعثر مرة واحدة عند عودة embedded Reservations في AR/Desktop؛ ملفات helper مطابقة تماماً للنسخة السابقة التي اجتازت CI. أُعيد تشغيل وظيفة .NET/PG18 وحدها دون تعديل المصدر، وما زال rerun قيد التنفيذ. لا يُعلن PR CI نهائياً قبل نجاحه.
+
+هذه محاكاة HTTPS يقودها التطوير على PG18 disposable وبيانات اصطناعية؛ ليست اعتماد تشغيل من مؤسسة محلية أو توقيع المختبر المخوّل.
 
 **الحالة:** P1-06 تبقى `In Review / Pending` و`IMPLEMENTED_NOT_VERIFIED`. الدليل الجديد يغلق حدود التحقق الآلي السابقة ولا يزيل شرط مختبر الواجهة المخوّل على متصفح حقيقي في staging/test كما هو مسجل في Manual Verification Register. لم تُغلق أي مهمة أخرى من هذا المجلد، لأنه لا يحتوي أدلة مهام أخرى. Phase 1 تبقى `IN_PROGRESS` وP1-05 إغلاق المرحلة `Blocked`.
 

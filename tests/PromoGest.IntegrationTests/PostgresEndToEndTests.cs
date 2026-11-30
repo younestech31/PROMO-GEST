@@ -2756,7 +2756,9 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
                 updateCustomerRequest with { Status = "Customer", ConcurrencyStamp = updatedCustomer!.ConcurrencyStamp });
             Assert.Equal(HttpStatusCode.Forbidden, readOnlyCustomerUpdate.StatusCode);
 
-            // Removing the per-project document-management flag preserves document read access but blocks further uploads.
+            // Removing the per-project document-management flag preserves document read
+            // access for entitled categories, blocks further uploads, and narrows reads
+            // of categories that require construction/document management (P1-08).
             var readOnlyDocumentList = await employeeClient.GetAsync(
                 $"/api/projects/{createdProject.Id}/documents");
             Assert.Equal(HttpStatusCode.OK, readOnlyDocumentList.StatusCode);
@@ -2769,9 +2771,26 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
                     readOnlyDocumentUpload);
                 Assert.Equal(HttpStatusCode.Forbidden, readOnlyUploadResponse.StatusCode);
             }
-            var readOnlyDocumentDownload = await employeeClient.GetAsync(
+            // The uploaded Permits document requires construction_or_documents for reads;
+            // the employee now holds neither, so the download is denied under P1-08.
+            var readOnlyPermitsDownload = await employeeClient.GetAsync(
                 $"/api/projects/{createdProject.Id}/documents/{uploadedDocumentId}/download");
-            Assert.Equal(HttpStatusCode.OK, readOnlyDocumentDownload.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, readOnlyPermitsDownload.StatusCode);
+            // Read access is preserved for the category the employee is entitled to: Financial.
+            Guid financialDocId;
+            using (var financialUpload = new MultipartFormDataContent())
+            {
+                financialUpload.Add(new ByteArrayContent(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D, 0x32 }), "file", "finance.pdf");
+                financialUpload.Add(new StringContent("Financial"), "category");
+                var financialUploadResponse = await adminClient.PostAsync(
+                    $"/api/projects/{createdProject.Id}/documents",
+                    financialUpload);
+                Assert.Equal(HttpStatusCode.Created, financialUploadResponse.StatusCode);
+                financialDocId = (await financialUploadResponse.Content.ReadFromJsonAsync<ProjectDocumentDto>())!.Id;
+            }
+            var readOnlyFinancialDownload = await employeeClient.GetAsync(
+                $"/api/projects/{createdProject.Id}/documents/{financialDocId}/download");
+            Assert.Equal(HttpStatusCode.OK, readOnlyFinancialDownload.StatusCode);
 
             var allowedAttempt = await employeeClient.GetAsync($"/api/projects/{createdProject.Id}");
             Assert.Equal(HttpStatusCode.OK, allowedAttempt.StatusCode);

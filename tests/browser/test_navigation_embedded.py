@@ -70,8 +70,7 @@ class EmbeddedNavigationSafetyTests(unittest.TestCase):
             "p06_page.locator('header button').filter(has=p06_page.locator('kbd')).click()",
             "switcher.get_by_role('searchbox').fill(code)",
             "switcher.get_by_role('button').filter(has_text=code)",
-            "expect(row).to_have_count(1)",
-            "row.click()",
+            "switcher.get_by_role('button').filter(has_text=code).click()",
             "section + '_embedded_project_switch_stay_preserves_draft'",
             "section + '_embedded_project_switch_discard_navigates_without_write'",
             "assert snapshot() == baseline",
@@ -79,6 +78,9 @@ class EmbeddedNavigationSafetyTests(unittest.TestCase):
         ):
             self.assertIn(contract, helper)
         self.assertNotIn("force=True", helper)
+        # Deterministic single-row switch: no order-dependent first-match click.
+        self.assertNotIn("row.first", helper)
+        self.assertNotIn(".first.click", helper)
         # The primary embedded page never intercepts navigation or API requests.
         # Permit only the one explicit logout failure route on the isolated page.
         self.assertNotIn("p06_page.route(", helper)

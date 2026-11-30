@@ -1,22 +1,60 @@
 # P1-06 — Navigation acceptance reconciliation
 
-27 November 2026 — **In Review / Pending; not full acceptance**.
+30 November 2026 — **In Review / Pending; AI Studio evidence reconciled, authorised manual acceptance remains open**.
 
 Live Notion task: `41b13e9e-d368-8138-b03c-c58a16acc25b`, reread on this date,
 including all nine acceptance criteria and non-goals. Phase 1 only; no backend,
 schema, policy, deployment or F–J business implementation changes.
 
+## Google AI Studio run — 30 November 2026 (reconciled evidence, not promotion)
+
+Permanent evidence: [run report](evidence/manual/2026-11-30/P1-06/ai-studio/ai-studio-run-report.md) and the 29 PNG files in the same directory. The report's blob SHA is `33831e3a87cb2ad2edb677af3d3e295738b2f1b2`.
+
+- Run `p106-aistudio-20261130T1505Z`, 15:05–15:16 UTC. Real ASP.NET Core 10 API on loopback, isolated Vite UI, PostgreSQL 18 disposable database `promogest_p106_20261130`, synthetic QA data only; the temporary database and processes were removed after the run.
+- Chromium/Playwright, four profiles: Arabic RTL desktop (1440×900), Arabic RTL mobile (390×844), French LTR desktop (1440×900), French LTR mobile (390×844). Result: 20 cases, 19 PASS, 0 FAIL, one inconclusive (`M-04`).
+- `M-01..M-05`: denied protected routes for Finance/Viewer; bilingual refusal; authorized Director/SYSTEM_ADMIN positive controls. `M-02` no-fetch assertion is based on Playwright request events and Performance resource entries, not the screenshot.
+- `M-10..M-17`: dirty guard Save/Discard/Stay, retained draft on Stay, zero writes on Discard, Back/Forward, project switch, embedded Structure/Customers/Reservations/Documents, native `beforeunload`, and injected transport failure followed by one successful `PUT 200` retry.
+- `M-20..M-23`: actual membership deletion (`200`), next project read denied (`403`), same-document stale card/pin/recent cleanup, return to organization workspace, and no restored project after full reload.
+- `M-30..M-32`: AR RTL/FR LTR desktop/mobile and measured absence of horizontal overflow.
+
+**Boundaries and evidence quality.** The report pins application source to `8e565c71b056655701f566fe0bc3618cc97f362c`; the Git comparison to evidence deposit `7daeb6bdbbf667a95c944f270411291336350d20` shows no intervening `apps/` or `src/` changes. The AI Studio checkout did not contain `.git`, so this is the report's recorded source pin, corroborated by the repository diff, not a locally derived checkout SHA. This is automated browser integration evidence in Development against disposable PostgreSQL 18, not human operator sign-off on an institutional installation.
+
+`M-04` remains inconclusive for a live browser session: the real API correctly prevents login for `isActive=false`. Independently, `apps/local-web/src/utils/appContentRouter.test.ts` renders the actual router for an inactive SYSTEM_ADMIN in both AR/FR and asserts that all protected routes show the denial without protected content or any fetch. Do not turn the impossible live-login setup into a fabricated PASS or a product defect.
+
+The image ledger contains two byte-identical pairs: `M-01_users-unauthorized.png` = `M-02_audit-unauthorized-no-fetch.png`, and `M-10_dirty-guard-dialog.png` = `M-30_ar-rtl-desktop.png`. Therefore the M-02 network claim rests on the report's Playwright telemetry, not an independent screenshot; M-30 desktop is not an independent image capture. The remaining screenshots and the report's separate measurements remain as recorded.
+
+## Production HTTPS browser matrix — exact push-run evidence on 30 November 2026
+
+The push-triggered workflow [CI #46450806989](https://github.com/younestech31/PROMO-GEST/actions/runs/46450806989) completed SUCCESS on the exact code/lockfile-fix SHA `8584fe7e3740018eae19e54bd06098bd409b2ae7`. Its .NET/PG18 job completed the isolated Production HTTPS staging/restart test for all four profiles, published evidence, then completed the full database/storage/Data Protection restore drill. The evidence artifact is `staging-https-evidence` (artifact ID `15395175636`).
+
+I inspected all four profiles' JSON results in the artifact. Each `result.json` records `status=PASS`, and each `navigation-dirty-settings.json`, `navigation-revocation.json`, and `navigation-embedded.json` has every check true:
+- Per profile: dirty settings 11/11; membership revocation/cache cleanup 8/8; embedded C/D/E/K navigation 38/38.
+- Aggregate across AR/FR × Desktop/Mobile: 228 true automation check flags (44 + 32 + 152), with no false/missing check flags.
+- Each profile also confirms HTTPS headers, no Development preview endpoint, protected bootstrap, CSRF rejection, secure session cookie, document upload and integrity after restart, encrypted Data Protection keys, single-org/admin constraints, budget access regression and logout/session revocation.
+
+The same SHA's [CodeQL #46450819416](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819416) passed 2/2. The separate PR-event workflow's first attempt [CI #46450819402](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819402) failed once in the Production AR/Desktop Reservations embedded-project-return stage; the same helper files are byte-identical to the prior green baseline. The exact failed .NET/PG18 job was rerun without source modification and is currently pending; do not mark PR-head CI complete until that run ends successfully.
+
+This is a developer-led isolated HTTPS rehearsal using disposable PostgreSQL 18 and synthetic identities, not an institutional on-premises operator acceptance. It materially strengthens the automated P1-06 evidence but does not replace the authorized human UI tester's Manual Verification Register sign-off.
+
+This run materially closes the previously unproven automated scenarios for routes, dirty navigation, embedded forms, revocation and AR/FR responsive behavior. It does **not** close the authorised UI tester's manual staging/test acceptance recorded in the Manual Verification Register. Keep `P1-06` at `In Review / Pending`, capability `IMPLEMENTED_NOT_VERIFIED`; do not mark it Done/Verified or close Phase 1 from this run alone.
+
 ## Current reconciliation (supersedes pending statements below)
 
 [Criterion-by-criterion reconciliation](PHASE-1-ACCEPTANCE-RECONCILIATION.ar.md)
-records delivered embedded switching, remaining option/action/manual gates, and
-live owner operational acceptance of P1-01/P1-35 (P1-02 is now In Progress).
-`appContentRouter.test.ts` adds four actual-router rendered AR/FR checks for
-pre-render denial without fetch, inactive administrator denial, explicit home
-acknowledgement, and permitted audit mount/revocation/late result/restoration.
-These are React/JSDOM component checks, not new browser or visual acceptance.
-Local frontend199/199 and TypeScript/build/lint guard PASS; own head CI pending.
-Historical per-slice source results below are not current-head acceptance.
+maps the nine live criteria. P1-01/P1-35 remain owner-accepted; P1-02 is
+Deferred by final owner decision, not In Progress.
+
+`apps/local-web/src/utils/appContentRouter.test.ts` exercises the actual
+`AppContentRouter` in AR/FR: protected routes do not mount for unauthorized or
+inactive SYSTEM_ADMIN actors and issue no fetch; permitted audit access mounts
+the reader, then revocation removes it and ignores a late result. The Google AI
+Studio report linked above adds real API/PG18 browser evidence for the same
+source baseline, including the actual revocation and dirty-navigation paths.
+
+The browser report is 19/20 PASS with M-04 inconclusive, not a human sign-off.
+The two duplicate image pairs are explicitly identified above. The remaining
+task gate is the authorised UI tester's manual staging/test acceptance; do not
+reopen already-verified task scopes or infer Phase 1 closure from this evidence.
 
 ## Bounded next slice: failed Save & Continue
 
@@ -209,48 +247,55 @@ browser fixtures, restore and Production HTTPS evidence export.
 **PASS2/2**. This is CI-executed browser evidence on the merged main SHA, not an
 institutional/manual operator signature or screenshot visual-review claim.
 
-## Bounded next slice: embedded Logout → Discard
+## Embedded Logout → Discard — merged; exact-main automation verified
 
-The focused branch `test/p1-06-embedded-logout-discard-20261130` now adds
-Logout → Discard coverage to each embedded C/D/E/K editor:
+PR #319 merged at commit `831265fba4cf6d96ac79b52f56095916eaf1e482`. Its
+`tests/browser/navigation_embedded.py` helper exercises Logout → Discard for each
+embedded C/D/E/K editor using a separate authenticated BrowserContext with
+`service_workers='block'`; only `POST /api/auth/logout` is aborted.
 
-1. A separate authenticated BrowserContext is created from the existing cookie state
-   with `service_workers='block'`, avoiding an already-installed worker intercepting
-   the injected request. Only `POST /api/auth/logout` is aborted.
-2. The real App dirty guard must appear, with Stay/Discard and no shell Save.
-3. Discard must clear the local embedded draft before logout confirmation; the request
+1. The real App dirty guard appears with Stay/Discard and no shell Save.
+2. Discard clears the embedded draft before logout confirmation; both the request
    and browser `requestfailed` event are asserted independently.
-4. The user-facing retry/error state must appear, the page stays on the editor with
-   the persisted value restored, and the shared session remains valid because the
+3. The user-facing retry/error state appears; the page stays on the editor, the
+   persisted value is restored, and the shared session remains valid because the
    server did not confirm logout.
-5. The page must navigate away and reopen a clean editor; structure, customers,
-   reservations and documents API snapshots remain unchanged, with no business-data
+4. The page can navigate away and reopen a clean editor; Structure, Customers,
+   Reservations and Documents API snapshots remain unchanged, with no business
    mutation issued by the page.
-6. The helper is invoked in AR/FR × desktop/mobile on both Development and Production
-   disposable fixtures. This is injected failure-recovery evidence, not manual
-   acceptance or proof of successful session revocation.
+5. The helper is invoked in AR/FR × desktop/mobile on Development and Production
+   disposable fixtures.
 
-**Verification state:** implementation is on the focused branch; exact-head CI and
-CodeQL are pending. Do not promote P1-06 or claim the new Logout → Discard scenario
-passed until those checks complete.
+**Exact-main automation evidence:** main SHA
+`073c3f0339cba4ceb1c773fec873de04fd60338a` passed
+[CI #46437559783](https://github.com/younestech31/PROMO-GEST/actions/runs/46437559783)
+**5/5** and [CodeQL #46437559623](https://github.com/younestech31/PROMO-GEST/actions/runs/46437559623)
+**2/2**. The .NET/PG18 workflow completed the Development and Production four-profile
+browser flows, Production HTTPS staging/restart, evidence export and full restore
+drill. This supersedes the stale pending statement in the earlier branch note.
 
-No application runtime, API authorization, roles, database schema, production data,
-Cloud SQL or deployment change is included.
+**Boundary:** the embedded test intentionally proves failure recovery while the
+server has not confirmed logout; it does not claim that this failed request revokes
+the session. The separate successful logout path in `phase0.py` requires HTTP 204
+and then `GET /api/auth/me = 401`. The injected failure is not a production
+outage and no production/Cloud SQL business data or authorization policy is changed.
+This closes the automation scenario only, not the authorised manual staging/test
+acceptance or full P1-06 task.
 
-## Nine-criterion evidence inventory (not promotion)
 
-| Live criterion | Existing implementation / evidence | Remaining acceptance work |
+## Nine-criterion evidence inventory (reconciled 30 November 2026; not promotion)
+
+| Live criterion | Current implementation / evidence | Remaining acceptance work |
 |---|---|---|
-| Complete ProjectWorkspaceView contract / strict TS | `AppContentRouter` in `src/app/App.tsx`; frontend CI and TypeScript | Pin source/checks in final closure mapping |
-| Protected views never mount for unauthorized routes | `canAccessRoute` pre-render guard; routeRegistry/workspaceGuards tests | Independently exercise actual router self/cross-role cases, not helper-only assertions |
-| Dirty form propagation; Back/Forward/internal/project/logout/reload/close | `useUnsavedGuard`, App callbacks, embedded settings refs; existing browser history flow and original 26-Nov report | Source da6068b settings internal Stay/Discard, project-switch Stay/Save, logout Stay/Save and native reload/close dismiss PASS in four Development/Production profiles. Source895db76 C/D/E/K embedded internal/logout Stay, Back Stay/Discard+clean Forward, no false Save and native reload/tab-close Leave PASS in all four Development/Production profiles. Remaining option/action combinations and final-head/main reconciliation remain; native prompts are browser-controlled. Prior history/failed-save regression independently green |
-| Revoked access removes cache/pinned/recent and returns home | `handleProjectVerificationFailed`, `revokeProjectAccessFromState`, preferences storage | Source0f514c8 actual API revocation and same-document cached-card/pin/recent cleanup PASS in all four Development/Production profiles; eventual final-head/main reconciliation; no claim of immediate push invalidation before server verification |
-| One API/CSRF/registry/route/localization implementation | `frontendArchitecture.test.ts` dependency/boundary tests | Final exact-source execution references |
-| F–J planned APIs explicit; no-op actions removed; legal review | planned API rejection and metadata boundary tests | Keep qualified Algerian legal review independent; do not mark F–J implemented |
-| Incidental repair scripts removed | architecture/hygiene checks | Scope-specific tracked-file audit |
-| npm/static-host/automated/PR checks pass | Existing baseline CI | Final125483e CI/CodeQL PASS; merged-main independent checks pending |
-| Truthful docs; D-013 design; Phase 1 in progress | This inventory and canonical checkpoints | Preserve independent closure dependencies |
-
+| Complete ProjectWorkspaceView contract / strict TS | `AppContentRouter` and `ProjectWorkspaceView` in `apps/local-web/src/app/App.tsx`; frontend TypeScript/check/build and static-host checks in CI | No identified source defect in this criterion; retain final exact-main CI evidence and the authorised manual staging/test pass |
+| Protected views never mount for unauthorized routes | `canAccessRoute` runs before protected view rendering; `appContentRouter.test.ts` exercises the actual router in AR/FR for finance/unauthorized and inactive SYSTEM_ADMIN, no protected DOM and no fetch. AI Studio `M-01..M-05` adds Finance/Viewer denials, Playwright no-fetch telemetry and authorized positive controls | `M-04` live inactive login is not testable because AuthService rejects inactive login; route behavior is independently tested. Authorised manual staging/test acceptance remains |
+| Dirty state; Back/Forward/internal/project/logout/reload/close | AI Studio `M-10..M-17` proves Stay/Discard/Save, Back/Forward, project switch, embedded C/D/E/K Stay/Discard, native `beforeunload`, and one failed-save/one successful retry. Existing `navigation_dirty_settings.py`, `navigation_embedded.py`, and `phase0.py` browser helpers cover settings and embedded logout flows in CI; embedded editors do not falsely offer a global Save | No claim that every option/action Cartesian combination ran in one script. Native prompts are browser-controlled. Authorised manual staging/test acceptance remains |
+| Revoked access removes cache/pinned/recent and returns home | AI Studio `M-20..M-23` exercises real membership DELETE 200, subsequent project GET 403, same-document stale card and preferences cleanup, home return and reload. `navigation_revocation.py` is also covered by the four-profile browser fixture | This is server revalidation, not immediate push invalidation. Authorised manual staging/test acceptance remains |
+| One API/CSRF/registry/route/localization implementation | `core/api/apiClient.ts`, `app/routeRegistry.ts`, `core/modules/registry.ts`, `core/localization/translations.ts`; `frontendArchitecture.test.ts` and actual router tests enforce the boundaries | No parallel implementation is proposed; preserve regression tests |
+| F–J planned APIs explicit; no-op actions removed; legal review | `createPlannedEndpointRejection` returns `501 MODULE_PLANNED`; architecture/catalog tests keep F–J `PLANNED` and unenabled | Qualified Algerian legal/tax review remains independent; do not enable operational rules |
+| Incidental repair scripts removed | Prior complete tracked-tree inventory at `4743715fd946ba53f75c23d5a45b6fc621ddcc21` covered 1,346 paths. No application source changes were introduced between the pinned 8e565 source and this evidence deposit | Inventory scope remains tracked files at that SHA; no claim about untracked or external runtime files |
+| npm/static-host/automated/PR checks pass | PR #324 restores the exact prior `package-lock.json` with unchanged `package.json`. Push-triggered CI #46450806989 passed all jobs on exact head `8584fe7…`, including the four-profile Production HTTPS/restart and full restore drill; CodeQL #46450819416 passed 2/2. The first PR-event CI #46450819402 attempt failed once during the Production AR/Desktop embedded Reservations return path; the .NET/PG18 job-only rerun is still pending. Exact-main checks will be recorded after merge | Do not call this criterion complete until the PR-event rerun, merge, and post-merge CI/CodeQL on exact main SHA succeed |
+| Truthful docs; D-013 design; Phase 1 in progress | This run report, the evidence index above and the Arabic acceptance reconciliation record both results and limits. D-013 remains a design decision; Phase 1 remains `IN_PROGRESS` | P1-06 manual sign-off and independent Phase 1 closure gates remain separate |
 ## Original image provenance reconciled (not a new run)
 
 The [26-Nov report](evidence/manual/2026-11-26/P1-06/README.md) now explicitly

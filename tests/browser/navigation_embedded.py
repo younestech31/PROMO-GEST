@@ -87,7 +87,7 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             p06_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
                 'button', name=label, exact=True).click()
 
-        def switch_project(code):
+        def switch_project(code, *, strict=False):
             # Use the real shell project switcher and server-filtered result.
             p06_page.locator('header button').filter(has=p06_page.locator('kbd')).click()
             switcher = p06_page.get_by_role('dialog')
@@ -96,11 +96,18 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             # name, wilaya, municipality and status), not the code alone. Typing a
             # query hides the Current/Pinned/Recent groups and renders a single
             # server-filtered "Results" group, so the code matches exactly one row.
-            # Click that single deterministic match directly (strict mode rejects
-            # ambiguity) instead of relying on an order-dependent first-match
-            # click, which raced when the same project surfaced in more than one
-            # group. Mirrors the proven navigation_dirty_settings return pattern.
-            switcher.get_by_role('button').filter(has_text=code).click()
+            # Use only the two patterns proven by navigation_dirty_settings in this
+            # same real-browser job: for a switch (other project) assert a single
+            # deterministic match and click it (to_have_count waits out the
+            # Recent/All -> Results transition); for the return (current project)
+            # click the single match directly (strict mode rejects ambiguity).
+            # No order-dependent first-match click, no force, no sleep.
+            row = switcher.get_by_role('button').filter(has_text=code)
+            if strict:
+                row.click()
+            else:
+                expect(row).to_have_count(1)
+                row.click()
 
         def editor(page=p06_page):
             if section == 'structure':
@@ -178,7 +185,7 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             checks[section + '_embedded_project_switch_discard_navigates_without_write'] = True
 
             native_phase = 'embedded_project_switch_return'
-            switch_project(original_code)
+            switch_project(original_code, strict=True)
             expect(p06_page).to_have_url(overview_url)
             sidebar(arabic_label if lang == 'ar' else french_label)
             expect(p06_page).to_have_url(section_url)

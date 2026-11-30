@@ -417,6 +417,105 @@ test('dev preview enforces document upload integrity, category scoping, and KYC 
     assert.equal(managerDownloadAllowed.status, 200);
     assert.deepEqual(managerDownloadAllowed.buffer, finPayload);
 
+    // P1-08 owner policy: category reads are separate from management and
+    // remain enforced for ProjectManagers instead of being bypassed by the role.
+    const categoryDocuments: Array<{ category: string; id: string; payload: Buffer }> = [];
+    for (const category of ['Permits', 'Correspondence', 'Other']) {
+      const payload = Buffer.from(`P1-08-${category}-preview-fixture`);
+      const uploaded = await adminClient.request(
+        'POST',
+        `/api/projects/${projectId}/documents`,
+        makeMultipart(`${category.toLowerCase()}-fixture.txt`, payload, category, 'P1-08 preview parity', false),
+        true
+      );
+      assert.equal(uploaded.status, 201, `System Admin fixture upload for ${category}`);
+      categoryDocuments.push({ category, id: uploaded.data.id as string, payload });
+    }
+
+    const setProjectManagerCapabilities = async (
+      canManageConstruction: boolean,
+      canManageDocuments: boolean
+    ) => {
+      const updated = await adminClient.request('PUT', `/api/projects/${projectId}/members`, {
+        userId: projectManager.user.id,
+        roleInProject: 'ProjectManager',
+        canViewFinancials: false,
+        canManageSales: true,
+        canManageConstruction,
+        canManageDocuments,
+      });
+      assert.equal(updated.status, 200);
+    };
+
+    // ProjectManager with neither read capability cannot list or download any of the three categories.
+    await setProjectManagerCapabilities(false, false);
+    const noCategoryRead = await projectManager.client.request('GET', `/api/projects/${projectId}/documents`);
+    assert.equal(noCategoryRead.status, 200);
+    for (const item of categoryDocuments) {
+      assert.equal(
+        noCategoryRead.data.some((doc: any) => doc.id === item.id),
+        false,
+        `ProjectManager without capabilities must not list ${item.category}`
+      );
+      const denied = await projectManager.client.request(
+        'GET',
+        `/api/projects/${projectId}/documents/${item.id}/download`
+      );
+      assert.equal(denied.status, 403, `ProjectManager without capabilities must not download ${item.category}`);
+      assert.equal(denied.data.code, 'PROJECT_DOCUMENT_ACCESS_DENIED');
+    }
+
+    // Construction authority alone reads Permits, but not Correspondence or Other.
+    await setProjectManagerCapabilities(true, false);
+    const constructionOnlyDocs = await projectManager.client.request('GET', `/api/projects/${projectId}/documents`);
+    assert.equal(constructionOnlyDocs.status, 200);
+    for (const item of categoryDocuments) {
+      const expected = item.category === 'Permits';
+      assert.equal(
+        constructionOnlyDocs.data.some((doc: any) => doc.id === item.id),
+        expected,
+        `construction-only ProjectManager read matrix for ${item.category}`
+      );
+      const downloaded = await projectManager.client.request(
+        'GET',
+        `/api/projects/${projectId}/documents/${item.id}/download`
+      );
+      assert.equal(downloaded.status, expected ? 200 : 403);
+      if (expected) {
+        assert.deepEqual(downloaded.buffer, item.payload);
+      } else {
+        assert.equal(downloaded.data.code, 'PROJECT_DOCUMENT_ACCESS_DENIED');
+      }
+    }
+
+    // Read authority alone must not grant upload: files.write + CanManageDocuments remain required.
+    const constructionOnlyUpload = await projectManager.client.request(
+      'POST',
+      `/api/projects/${projectId}/documents`,
+      makeMultipart('construction-only-upload.txt', Buffer.from('must not upload'), 'Permits', '', false),
+      true
+    );
+    assert.equal(constructionOnlyUpload.status, 403);
+    assert.equal(constructionOnlyUpload.data.code, 'PROJECT_DOCUMENT_UPLOAD_DENIED');
+
+    // Document authority alone reads all three categories.
+    await setProjectManagerCapabilities(false, true);
+    const documentsOnlyDocs = await projectManager.client.request('GET', `/api/projects/${projectId}/documents`);
+    assert.equal(documentsOnlyDocs.status, 200);
+    for (const item of categoryDocuments) {
+      assert.equal(
+        documentsOnlyDocs.data.some((doc: any) => doc.id === item.id),
+        true,
+        `documents-only ProjectManager must read ${item.category}`
+      );
+      const downloaded = await projectManager.client.request(
+        'GET',
+        `/api/projects/${projectId}/documents/${item.id}/download`
+      );
+      assert.equal(downloaded.status, 200);
+      assert.deepEqual(downloaded.buffer, item.payload);
+    }
+
     // Commercial uploads Legal KYC scan (Legal requires canManageDocuments=true) and attaches to customer
     const kycBytes = Buffer.from('CNI-SCAN-BYTES-12345');
     const kycUpload = await commercial.client.request(

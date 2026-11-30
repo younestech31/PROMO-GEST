@@ -23,6 +23,19 @@ Permanent evidence: [run report](evidence/manual/2026-11-30/P1-06/ai-studio/ai-s
 
 The image ledger contains two byte-identical pairs: `M-01_users-unauthorized.png` = `M-02_audit-unauthorized-no-fetch.png`, and `M-10_dirty-guard-dialog.png` = `M-30_ar-rtl-desktop.png`. Therefore the M-02 network claim rests on the report's Playwright telemetry, not an independent screenshot; M-30 desktop is not an independent image capture. The remaining screenshots and the report's separate measurements remain as recorded.
 
+## Production HTTPS browser matrix — exact push-run evidence on 30 November 2026
+
+The push-triggered workflow [CI #46450806989](https://github.com/younestech31/PROMO-GEST/actions/runs/46450806989) completed SUCCESS on the exact code/lockfile-fix SHA `8584fe7e3740018eae19e54bd06098bd409b2ae7`. Its .NET/PG18 job completed the isolated Production HTTPS staging/restart test for all four profiles, published evidence, then completed the full database/storage/Data Protection restore drill. The evidence artifact is `staging-https-evidence` (artifact ID `15395175636`).
+
+I inspected all four profiles' JSON results in the artifact. Each `result.json` records `status=PASS`, and each `navigation-dirty-settings.json`, `navigation-revocation.json`, and `navigation-embedded.json` has every check true:
+- Per profile: dirty settings 11/11; membership revocation/cache cleanup 8/8; embedded C/D/E/K navigation 38/38.
+- Aggregate across AR/FR × Desktop/Mobile: 228 true automation check flags (44 + 32 + 152), with no false/missing check flags.
+- Each profile also confirms HTTPS headers, no Development preview endpoint, protected bootstrap, CSRF rejection, secure session cookie, document upload and integrity after restart, encrypted Data Protection keys, single-org/admin constraints, budget access regression and logout/session revocation.
+
+The same SHA's [CodeQL #46450819416](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819416) passed 2/2. The separate PR-event workflow's first attempt [CI #46450819402](https://github.com/younestech31/PROMO-GEST/actions/runs/46450819402) failed once in the Production AR/Desktop Reservations embedded-project-return stage; the same helper files are byte-identical to the prior green baseline. The exact failed .NET/PG18 job was rerun without source modification and is currently pending; do not mark PR-head CI complete until that run ends successfully.
+
+This is a developer-led isolated HTTPS rehearsal using disposable PostgreSQL 18 and synthetic identities, not an institutional on-premises operator acceptance. It materially strengthens the automated P1-06 evidence but does not replace the authorized human UI tester's Manual Verification Register sign-off.
+
 This run materially closes the previously unproven automated scenarios for routes, dirty navigation, embedded forms, revocation and AR/FR responsive behavior. It does **not** close the authorised UI tester's manual staging/test acceptance recorded in the Manual Verification Register. Keep `P1-06` at `In Review / Pending`, capability `IMPLEMENTED_NOT_VERIFIED`; do not mark it Done/Verified or close Phase 1 from this run alone.
 
 ## Current reconciliation (supersedes pending statements below)
@@ -281,7 +294,7 @@ acceptance or full P1-06 task.
 | One API/CSRF/registry/route/localization implementation | `core/api/apiClient.ts`, `app/routeRegistry.ts`, `core/modules/registry.ts`, `core/localization/translations.ts`; `frontendArchitecture.test.ts` and actual router tests enforce the boundaries | No parallel implementation is proposed; preserve regression tests |
 | F–J planned APIs explicit; no-op actions removed; legal review | `createPlannedEndpointRejection` returns `501 MODULE_PLANNED`; architecture/catalog tests keep F–J `PLANNED` and unenabled | Qualified Algerian legal/tax review remains independent; do not enable operational rules |
 | Incidental repair scripts removed | Prior complete tracked-tree inventory at `4743715fd946ba53f75c23d5a45b6fc621ddcc21` covered 1,346 paths. No application source changes were introduced between the pinned 8e565 source and this evidence deposit | Inventory scope remains tracked files at that SHA; no claim about untracked or external runtime files |
-| npm/static-host/automated/PR checks pass | Lockfile inconsistency on deposit `7daeb6b` is isolated to `package-lock.json` only, while `package.json` is unchanged. PR #324 restores the exact lockfile previously green with the unchanged manifest. Its PR CI/CodeQL and exact-main checks are recorded in the Arabic reconciliation after they finish | Do not call this criterion verified until PR #324, post-merge CI and CodeQL succeed on exact SHAs |
+| npm/static-host/automated/PR checks pass | PR #324 restores the exact prior `package-lock.json` with unchanged `package.json`. Push-triggered CI #46450806989 passed all jobs on exact head `8584fe7…`, including the four-profile Production HTTPS/restart and full restore drill; CodeQL #46450819416 passed 2/2. The first PR-event CI #46450819402 attempt failed once during the Production AR/Desktop embedded Reservations return path; the .NET/PG18 job-only rerun is still pending. Exact-main checks will be recorded after merge | Do not call this criterion complete until the PR-event rerun, merge, and post-merge CI/CodeQL on exact main SHA succeed |
 | Truthful docs; D-013 design; Phase 1 in progress | This run report, the evidence index above and the Arabic acceptance reconciliation record both results and limits. D-013 remains a design decision; Phase 1 remains `IN_PROGRESS` | P1-06 manual sign-off and independent Phase 1 closure gates remain separate |
 ## Original image provenance reconciled (not a new run)
 

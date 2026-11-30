@@ -1,6 +1,6 @@
-## Current verified checkpoint — main before docs-only update — 30 November 2026
+## Current operating checkpoint — PR #321 integrated; Phase 1 task reconciliation — 30 November 2026
 
-- **Verified live source:** GitHub `main` = `8e565c71b056655701f566fe0bc3618cc97f362c`; CI #46413834195 PASS 5/5; CodeQL #46413834223 PASS 2/2.
+- **Verified live source:** GitHub `main` = `8e565c71b056655701f566fe0bc3618cc97f362c`, merge of [PR #321](https://github.com/younestech31/PROMO-GEST/pull/321), integrated on 30 November 2026. Exact-main CI #46413834195 PASS 5/5; CodeQL #46413834223 PASS 2/2.
 - **Closed / do not reopen:** P1-01, P1-03, P1-04, P1-05 budget/CanViewFinancials, P1-07–P1-10, P1-12–P1-13, P1-15, P1-17–P1-19, P1-21–P1-24, P1-26–P1-33, P1-35, P1-37, P1-39–P1-48, P1-50–P1-52 are Done/Verified in the live Execution Backlog. This statement is scoped to each task's own acceptance criteria, not Phase 1 closure or production approval.
 - **Owner withdrawal:** P1-02 is Deferred permanently as of 29 November 2026; its previously merged scaffolding and historical documentation do not authorize further reference-data work, import, migration, or activation. P1-01/P1-35 remain Done/Verified by the owner's operational acceptance.
 - **P1-08:** Done/Verified after the owner's read policy decision and PR #318. Permits read = `construction_or_documents`; Correspondence and Other read = `documents_only`. No broader access grant is implied.

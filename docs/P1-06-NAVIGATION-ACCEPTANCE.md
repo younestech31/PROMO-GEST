@@ -193,28 +193,40 @@ but artifact binary download redirects to a host unavailable from this workspace
 and returned EOF. No screenshot import/review is claimed; no signed redirect URL
 or credentials are stored in evidence. This does not change the executed CI results.
 
-## Bounded slice: embedded project switching — exact-head CI pending
+## Embedded project switching — exact-main CI PASS
 
-The current branch extends the actual C/D/E/K Playwright helper in the same disposable
-Development and Production HTTPS four-profile loops. The preceding dirty-settings
-helper creates one second project through the real ProjectManager API; this helper
-discovers it from the server-filtered project list and uses the visible shell
-ProjectSwitcherModal, not a constructed route or a mocked callback.
+The actual C/D/E/K Playwright helper in `tests/browser/navigation_embedded.py` runs inside
+`project_budget.py`, invoked by both the Development `phase0.py` flow and Production
+HTTPS `staging.py` flow. On every embedded editor it selects the second project through
+the visible shell switcher and checks Stay, Discard, return to the original project,
+fresh editor state, unchanged source API collections, and no page business writes.
 
-For each embedded editor, the test:
-1. Creates a real incomplete draft and selects the second project in the switcher.
-2. Requires the App guard, absent shell Save action, and a real Stay that preserves
-   the original route/draft and all four source API collections.
-3. Repeats the real project selection and chooses Discard; requires navigation to the
-   second project's overview, unchanged API collections, an intact authenticated
-   session, and zero page API writes.
-4. Switches back to the original project and reopens the same editor, proving the
-   discarded draft was not restored.
+**Executed on exact main SHA `5add2fecc6b0c0079cb7d02ae6f8b7f3bea0b479`:**
+[Main CI 46378436149](https://github.com/younestech31/PROMO-GEST/actions/runs/46378436149)
+**PASS5/5**, including .NET 10/PostgreSQL 18, Development/Production four-profile
+browser fixtures, restore and Production HTTPS evidence export.
+[Main CodeQL 46378436198](https://github.com/younestech31/PROMO-GEST/actions/runs/46378436198)
+**PASS2/2**. This is CI-executed browser evidence on the merged main SHA, not an
+institutional/manual operator signature or screenshot visual-review claim.
 
-This is automated evidence only. No production data, permission grant, business
-mutation, schema, application runtime, or deployment change is included. The new
-exact-head CI/CodeQL result is pending; no pass is claimed until the four-profile
-Development and Production HTTPS runs, PostgreSQL 18 and restore gates complete.
+## Bounded next slice: embedded Logout → Discard
+
+The remaining automated option/action gap is Logout → Discard from each embedded
+C/D/E/K editor. Add a dedicated fresh page per editor, inject failure only for that
+page's `POST /api/auth/logout`, and prove:
+
+1. The real App dirty guard appears and offers Stay/Discard but no shell Save.
+2. Discard clears the local embedded draft before the logout request completes.
+3. The injected transport failure is surfaced truthfully with retry; the shared
+   session remains valid because the server did not confirm logout.
+4. The page can navigate away and reopen the editor with the persisted value.
+5. Structure, customers, reservations and documents API snapshots remain unchanged;
+   no page business-data mutation is issued.
+6. The test is executed in AR/FR × desktop/mobile in Development and Production
+   disposable fixtures. This tests failure recovery, not a claim of manual acceptance.
+
+This slice changes no application runtime, API authorization, roles, database schema,
+production data, Cloud SQL, or deployment.
 
 ## Nine-criterion evidence inventory (not promotion)
 
@@ -253,5 +265,5 @@ No full P1-06 promotion or new browser execution is inferred from reconciliation
 P1-11 still requires actual authorized local data preflight/migration evidence;
 a synthetic rehearsal cannot stand in for that. P1-14 still requires actual
 Google AI Studio hostname/Origin/ingress evidence, not an Arena preview substitute.
-P1-08 needs owner policy. Distinct phase-closure P1-05 stays blocked. Municipality,
+P1-08 owner policy is resolved and implemented on main by PR #314/#317; phase-closure P1-05 stays blocked. Municipality,
 legal/accounting/institution/release approvals and Phases 2–5 gates are unchanged.

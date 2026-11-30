@@ -20,15 +20,22 @@
 ```
 docs/evidence/manual/2026-11-30/
 ├── README.md                              # هذا الملف (شرح المرحلة وهيكل الأدلة)
+├── AI-STUDIO-EXECUTION-RUNBOOK.md         # التسلسل الدقيق للتنفيذ (سلطة التنفيذ)
 ├── P1-06/
 │   ├── manual-acceptance-register.md      # سجل قبول P1-06 (بنود M-xx)
 │   ├── ai-studio-acceptance-prompt.md     # برومبت AI Studio لتنفيذ بنود P1-06
-│   └── ai-studio/                         # لقطات شاشة حقيقية لـ P1-06 (تُحفظ هنا)
+│   └── ai-studio/                         # لقطات شاشة حقيقية لـ P1-06
+│       ├── AR-desktop/  AR-mobile/  FR-desktop/  FR-mobile/
 └── P1-20/
     ├── manual-acceptance-register.md      # سجل قبول P1-20 (بنود N-xx)
     ├── ai-studio-acceptance-prompt.md     # برومبت AI Studio لتنفيذ بنود P1-20
-    └── ai-studio/                         # لقطات شاشة حقيقية لـ P1-20 (تُحفظ هنا)
+    └── ai-studio/                         # لقطات شاشة حقيقية لـ P1-20
+        ├── AR-desktop/  AR-mobile/  FR-desktop/  FR-mobile/
 ```
+
+> **سلطة التنفيذ:** `AI-STUDIO-EXECUTION-RUNBOOK.md` هو التسلسل الدقيق
+> خطوة-بخطوة (الإجراء + اسم اللقطة + مسار الحفظ) لكل بنود P1-06 و P1-20 على
+> الأربعة profiles. البرومبتات هما نسخة جاهزة للصق في AI Studio.
 
 ## مصادر اللقطات الحقيقية
 

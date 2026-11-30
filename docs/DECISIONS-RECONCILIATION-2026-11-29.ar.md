@@ -36,6 +36,22 @@ Legal, LandAndTitle, Permits, Plans, Engineering, Commercial, Financial, Corresp
 
 **3. إبقاء KYC/المالي منفصلين:** وثائق هوية العملاء (`IsCustomerIdentitySensitive`) لا تُقرأ إلا عند امتلاك قدرة منفصلة `customers.read` (`CanReadCustomerIdentityDocuments`)، وهي قدرة مستقلة عن `CanViewFinancials`. يظل قسم KYC وقسم المالي منفصلين منطقيًا وعلى مستوى القدرات.
 
+### التحقق بعد الدمج — P1-08 (30 نوفمبر 2026)
+
+تم دمج الشريحة على مرحلتين، ثم التحقق المستقل على commit الدمج:
+
+| المسار | PR | Merge SHA |
+|---|---|---|
+| ASP.NET Core API — تضييق قراءة الفئات | [#314](https://github.com/younestech31/PROMO-GEST/pull/314) | `cb0ebeb1d4e91cddf672bf22336a603d4371facc` |
+| Vite Preview — تكافؤ السياسة ورفض default allow | [#317](https://github.com/younestech31/PROMO-GEST/pull/317) | `5add2fecc6b0c0079cb7d02ae6f8b7f3bea0b479` |
+
+على `main` عند `5add2fecc6b0c0079cb7d02ae6f8b7f3bea0b479`:
+- CI [46378436149](https://github.com/younestech31/PROMO-GEST/actions/runs/46378436149) نجح **5/5**، بما فيها .NET 10/PostgreSQL 18 وProduction HTTPS evidence export.
+- CodeQL [46378436198](https://github.com/younestech31/PROMO-GEST/actions/runs/46378436198) نجح **2/2**.
+- أثبتت اختبارات API وPreview منع تجاوز ProjectManager، وفصل القراءة عن الرفع، وحفظ عزل KYC.
+
+استكمال تغطية API: يضيف PR متابعة مستقلاً اختبار عضو يملك `CanManageConstruction` فقط؛ يجب أن يسمح له بقراءة وتنزيل `Permits`، ويحجب `Correspondence` و`Other`، ويرفض الرفع دون `CanManageDocuments`. لا تُعتبر هذه التغطية الإضافية مقبولة حتى ينجح PR المتابعة وتحقق دمجه على `main`.
+
 ### قرار المالك (مستوفى — 29 نوفمبر 2026)
 
 **قرار المالك الصريح: فصل القراءة عن الإدارة.** اعتمد المالك المصفوفة التالية لقراءة الفئات:

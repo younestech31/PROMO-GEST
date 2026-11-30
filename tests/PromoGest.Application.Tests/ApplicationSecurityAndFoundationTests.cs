@@ -2225,6 +2225,34 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             Assert.Contains(commSeesNarrowed, d => d.Id == permitsDoc.Id);
             Assert.Contains(commSeesNarrowed, d => d.Id == correspondenceDoc.Id);
 
+            // P1-08: the API must honor the construction branch of the Permits OR rule
+            // without allowing Correspondence/Other or file upload without document authority.
+            var constructionOnlyUser = await userSvc.CreateEmployeeAsync(
+                init.SystemAdminUserId,
+                new CreateEmployeeRequest("site.permits.only", "Construction Only", "site.permits.only@elbahdja.dz", null, "StrongPass123", "fr", new[] { Role.SiteEngineerCode }),
+                meta);
+            await projectSvc.AssignMemberAsync(
+                init.SystemAdminUserId,
+                project.Id,
+                new AssignProjectMemberRequest(constructionOnlyUser.Id, nameof(ProjectRole.SiteSupervisor), false, false, true, false),
+                meta);
+
+            var constructionOnlyList = await docSvc.ListAsync(constructionOnlyUser.Id, project.Id, meta);
+            Assert.Contains(constructionOnlyList, d => d.Id == permitsDoc.Id);
+            Assert.DoesNotContain(constructionOnlyList, d => d.Id == correspondenceDoc.Id);
+            Assert.DoesNotContain(constructionOnlyList, d => d.Id == generalDoc.Id);
+
+            var constructionOnlyPermitDownload = await docSvc.GetDownloadAsync(
+                constructionOnlyUser.Id, project.Id, permitsDoc.Id, meta);
+            await using var constructionOnlyPermitContent = constructionOnlyPermitDownload.Content;
+            Assert.Equal("permit.txt", constructionOnlyPermitDownload.FileName);
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() =>
+                docSvc.GetDownloadAsync(constructionOnlyUser.Id, project.Id, correspondenceDoc.Id, meta));
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() =>
+                docSvc.GetDownloadAsync(constructionOnlyUser.Id, project.Id, generalDoc.Id, meta));
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() =>
+                UploadTextAsync(constructionOnlyUser.Id, "construction-only-upload.txt", "Permits"));
+
             // A ProjectManager does not inherit Financial read access from the role alone.
             await projectSvc.AssignMemberAsync(
                 init.SystemAdminUserId,

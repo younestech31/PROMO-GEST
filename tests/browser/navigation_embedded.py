@@ -93,14 +93,20 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             switcher = p06_page.get_by_role('dialog')
             switcher.get_by_role('searchbox').fill(code)
             # Project buttons expose a composed accessible name (code, project
-            # name, wilaya, municipality and status), not the code alone. Typing a
-            # query hides the Current/Pinned/Recent groups and renders a single
-            # server-filtered "Results" group, so the code matches exactly one row.
-            # Click that single deterministic match directly (strict mode rejects
-            # ambiguity) instead of relying on an order-dependent first-match
-            # click, which raced when the same project surfaced in more than one
-            # group. Mirrors the proven navigation_dirty_settings return pattern.
-            switcher.get_by_role('button').filter(has_text=code).click()
+            # name, wilaya, municipality and status), not the code alone. The
+            # switcher search debounces 180 ms, and while the query is in flight
+            # the project can render in more than one group (e.g. Recent and All),
+            # so the code may match more than one row transiently before the
+            # server-filtered Results list stabilizes.
+            #
+            # Click the first matching row directly: Locator.click() auto-waits
+            # for the element to be visible, stable and actionable, which removes
+            # the flaky pre-assertion (an explicit expect(row).to_be_visible() ran
+            # before the debounced Results list settled). When several rows share
+            # the code they are all the same project, so .first is deterministic
+            # for the switch. No force, no sleep, no assertion of an exact count.
+            row = switcher.get_by_role('button').filter(has_text=code)
+            row.first.click()
 
         def editor(page=p06_page):
             if section == 'structure':

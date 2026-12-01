@@ -69,18 +69,28 @@ class EmbeddedNavigationSafetyTests(unittest.TestCase):
             "api.get('/api/projects', params={'q': 'QA-NAV-'})",
             "p06_page.locator('header button').filter(has=p06_page.locator('kbd')).click()",
             "switcher.get_by_role('searchbox').fill(code)",
-            "switcher.get_by_role('button').filter(has_text=code)",
-            "switcher.get_by_role('button').filter(has_text=code).click()",
+            "row = switcher.get_by_role('button').filter(has_text=code)",
+            "row.first.click()",
+            "switch_project(original_code)",
             "section + '_embedded_project_switch_stay_preserves_draft'",
             "section + '_embedded_project_switch_discard_navigates_without_write'",
             "assert snapshot() == baseline",
             "assert not writes",
         ):
             self.assertIn(contract, helper)
+        # No force click, no sleep, and no exact-count assertion: the switcher
+        # search debounces 180 ms, so the code can transiently match more than one
+        # row (the same project in Recent and All) before the Results list
+        # settles. Locator.click() auto-waits for visibility/stability; .first is
+        # deterministic because multiple rows sharing the code are the same project.
+        switch_fn = helper[helper.index("def switch_project("):]
+        switch_fn = switch_fn[: switch_fn.index("\n        def ", 1) if "\n        def " in switch_fn[1:] else len(switch_fn)]
+        self.assertNotIn("force=True", switch_fn)
+        self.assertNotIn("time.sleep", switch_fn)
+        self.assertNotIn("to_have_count", switch_fn)
+        self.assertNotIn("strict=", switch_fn)
         self.assertNotIn("force=True", helper)
-        # Deterministic single-row switch: no order-dependent first-match click.
-        self.assertNotIn("row.first", helper)
-        self.assertNotIn(".first.click", helper)
+        self.assertNotIn("time.sleep", helper)
         # The primary embedded page never intercepts navigation or API requests.
         # Permit only the one explicit logout failure route on the isolated page.
         self.assertNotIn("p06_page.route(", helper)

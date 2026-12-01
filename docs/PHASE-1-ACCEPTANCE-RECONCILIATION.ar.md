@@ -1,6 +1,6 @@
 ## قرار مصالحة نهائي للأدلة المرفوعة — 1 ديسمبر 2026
 
-**main الدقيق:** `a5e77cd0252f0d9a47921e302043483f86764f8c`; [CI #46645268587](${ciUrl}) SUCCESS 5/5؛ [CodeQL #46645268596](${qlUrl}) SUCCESS 2/2.
+**main الدقيق:** `a5e77cd0252f0d9a47921e302043483f86764f8c`; [CI #46645268587](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268587) SUCCESS 5/5؛ [CodeQL #46645268596](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268596) SUCCESS 2/2.
 
 ### P1-06 — Done / Verified
 

@@ -301,7 +301,17 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
                 expect(abort_guard).to_have_count(0)
                 abort_sidebar(arabic_label if lang == 'ar' else french_label)
                 expect(abort_page).to_have_url(section_url)
-                expect(editor(abort_page)).to_have_value(persisted_value)
+                reopened_editor = editor(abort_page)
+                if section == 'reservations':
+                    # The reservation editor's initial datetime-local value is a
+                    # non-persisted default computed from the current clock (+7 days).
+                    # Reopening across a minute boundary legitimately changes that
+                    # default; assert the discarded draft did not survive and verify
+                    # the server-backed reservation collection remains unchanged.
+                    expect(reopened_editor).not_to_have_value(abort_draft)
+                    assert reopened_editor.input_value(), 'reservation datetime default was empty after reopening'
+                else:
+                    expect(reopened_editor).to_have_value(persisted_value)
                 assert snapshot() == baseline
                 checks[section + '_logout_discard_clears_draft_after_failed_logout_and_preserves_session'] = True
             finally:

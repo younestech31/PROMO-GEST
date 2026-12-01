@@ -1,0 +1,200 @@
+{
+  "startupGuards": {
+    "vite_only_plus_sql_host": {
+      "returncode": 1,
+      "failedClosed": true,
+      "errorLines": [
+        "Error: PROMOGEST_VITE_ONLY=1 cannot be combined with Cloud SQL settings. Use the real ASP.NET Core API path for a Cloud SQL development database."
+      ]
+    },
+    "vite_only_plus_aspnetcore_url": {
+      "returncode": 1,
+      "failedClosed": true,
+      "errorLines": [
+        "Error: PROMOGEST_VITE_ONLY=1 cannot be combined with ASPNETCORE_URL. Choose either the explicit in-memory Vite demo or the real ASP.NET Core API."
+      ]
+    },
+    "external_host_without_opt_in": {
+      "returncode": 1,
+      "failedClosed": true,
+      "errorLines": [
+        "Error: External Vite binding \"0.0.0.0\" is blocked. Keep the listener on loopback, or explicitly set PROMOGEST_VITE_ALLOW_EXTERNAL=1 with exact host and origin allowlists."
+      ]
+    },
+    "external_wildcard_host_rejected": {
+      "returncode": 1,
+      "failedClosed": true,
+      "errorLines": [
+        "Error: Invalid PROMOGEST_VITE_ALLOWED_HOSTS entry \"*.example.test\". Use exact host names or IP addresses; wildcards are forbidden."
+      ]
+    }
+  },
+  "viteOnlyPreview": {
+    "freshPreviewSession": {
+      "status": 200,
+      "hasPreviewTokenHeader": true,
+      "orgLegalName": "مؤسسة تجريبية لمعاينة PROMO GEST"
+    },
+    "demoButtonText": "{\"btnText\":\"الدخول إلى مساحة المعاينة\"}",
+    "afterRealInitPreviewSession": {
+      "setupInitStatus": 201,
+      "previewSessionStatus": 409,
+      "errorCode": "PREVIEW_DEMO_NOT_AVAILABLE"
+    },
+    "realDevApiPreviewSessionGet": {
+      "status": 404,
+      "body": {
+        "code": "ENDPOINT_NOT_FOUND",
+        "message": "The requested API endpoint does not exist.",
+        "validationErrors": null
+      }
+    }
+  },
+  "externalAllowlist": {
+    "disallowedHost": {
+      "status": 403
+    },
+    "disallowedOrigin": {
+      "status": 200,
+      "acao": null
+    },
+    "allowedHostAndOrigin": {
+      "status": 200,
+      "acao": "https://preview.promogest.test"
+    }
+  },
+  "liveUrls": {
+    "ais_dev_root": {
+      "status": 302,
+      "location": "/__cookie_check.html?return_url=<REDACTED>",
+      "csp": "frame-ancestors 'self' https://*.google.com https://localhost.corp.google.com:26001;",
+      "server": "Google Frontend",
+      "hasCookieCheckSetCookie": true
+    },
+    "ais_dev_setup_status": {
+      "status": 302,
+      "location": "/__cookie_check.html?return_url=<REDACTED>",
+      "csp": "frame-ancestors 'self' https://*.google.com https://localhost.corp.google.com:26001;",
+      "server": "Google Frontend",
+      "hasCookieCheckSetCookie": true
+    },
+    "ais_dev_preview_session": {
+      "status": 302,
+      "location": "/__cookie_check.html?return_url=<REDACTED>",
+      "csp": "frame-ancestors 'self' https://*.google.com https://localhost.corp.google.com:26001;",
+      "server": "Google Frontend",
+      "hasCookieCheckSetCookie": true
+    },
+    "ais_pre_root": {
+      "status": 404,
+      "location": null,
+      "csp": null,
+      "server": "Google Frontend",
+      "hasCookieCheckSetCookie": false
+    },
+    "browserEdgeGate": "{\"finalOrigin\":\"https://accounts.google.com\",\"finalPath\":\"/v3/signin/identifier\",\"title\":\"Sign in - Google Accounts\"}"
+  },
+  "bundleAudit": {
+    "buildSuccess": true,
+    "distFiles": [
+      "assets/PageHeader-CDCvAGF4.js",
+      "assets/PlannedModuleWorkspace-B2_t0gY1.js",
+      "assets/algerianFormat-C0A49bE9.js",
+      "assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2",
+      "assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff",
+      "assets/ibm-plex-mono-cyrillic-500-normal-Ael50iVv.woff",
+      "assets/ibm-plex-mono-cyrillic-500-normal-Bq9vWWag.woff2",
+      "assets/ibm-plex-mono-cyrillic-600-normal-CTOM6hUh.woff2",
+      "assets/ibm-plex-mono-cyrillic-600-normal-fLZuRloM.woff",
+      "assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff",
+      "assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2",
+      "assets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff",
+      "assets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2",
+      "assets/ibm-plex-mono-cyrillic-ext-600-normal-9HEixskS.woff",
+      "assets/ibm-plex-mono-cyrillic-ext-600-normal-V-xxqcpd.woff2",
+      "assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff",
+      "assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2",
+      "assets/ibm-plex-mono-latin-500-normal-CB9ihrfo.woff",
+      "assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2",
+      "assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2",
+      "assets/ibm-plex-mono-latin-600-normal-DWFSQ4vo.woff",
+      "assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2",
+      "assets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff",
+      "assets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2",
+      "assets/ibm-plex-mono-latin-ext-500-normal-CZ70TYgx.woff",
+      "assets/ibm-plex-mono-latin-ext-600-normal-D38SheWl.woff2",
+      "assets/ibm-plex-mono-latin-ext-600-normal-DmB0ttJJ.woff",
+      "assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2",
+      "assets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff",
+      "assets/ibm-plex-mono-vietnamese-500-normal-C8zxqsMH.woff",
+      "assets/ibm-plex-mono-vietnamese-500-normal-DZ4AoWbu.woff2",
+      "assets/ibm-plex-mono-vietnamese-600-normal-D2EvbN8M.woff2",
+      "assets/ibm-plex-mono-vietnamese-600-normal-iLQfcSjf.woff",
+      "assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff",
+      "assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-500-normal-DPXcppbm.woff",
+      "assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff",
+      "assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff",
+      "assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2",
+      "assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2",
+      "assets/ibm-plex-sans-arabic-latin-400-normal-CFZh1unN.woff",
+      "assets/ibm-plex-sans-arabic-latin-500-normal-BletK1Hp.woff",
+      "assets/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2",
+      "assets/ibm-plex-sans-arabic-latin-600-normal-Dk5eISD_.woff",
+      "assets/ibm-plex-sans-arabic-latin-600-normal-KrqB56Mw.woff2",
+      "assets/ibm-plex-sans-arabic-latin-700-normal-BzSf6GNr.woff2",
+      "assets/ibm-plex-sans-arabic-latin-700-normal-Cl4F7CZR.woff",
+      "assets/ibm-plex-sans-arabic-latin-ext-400-normal-BeVLg08x.woff",
+      "assets/ibm-plex-sans-arabic-latin-ext-400-normal-BpLfq-63.woff2",
+      "assets/ibm-plex-sans-arabic-latin-ext-500-normal-Ck_W4G78.woff2",
+      "assets/ibm-plex-sans-arabic-latin-ext-500-normal-eJxPnL1P.woff",
+      "assets/ibm-plex-sans-arabic-latin-ext-600-normal-DT29Q8HW.woff",
+      "assets/ibm-plex-sans-arabic-latin-ext-600-normal-DjDAeNQD.woff2",
+      "assets/ibm-plex-sans-arabic-latin-ext-700-normal-BSbyEp0V.woff2",
+      "assets/ibm-plex-sans-arabic-latin-ext-700-normal-C7GcWn11.woff",
+      "assets/index-B8Q-ZX6o.css",
+      "assets/index-BsDifrcM.js",
+      "assets/info-CB5vtb9M.js",
+      "assets/module-a-organization-ALDbZN-C.js",
+      "assets/module-b-projects-CDJW3xoW.js",
+      "assets/module-d-customers-parties-BPD5oVZD.js",
+      "assets/module-l-reporting-tTT6XlTH.js",
+      "assets/pencil-CqKyWivz.js",
+      "assets/plus-CPNteI4j.js",
+      "assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff",
+      "assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2",
+      "assets/plus-jakarta-sans-latin-500-normal-Bf-nb4oT.woff2",
+      "assets/plus-jakarta-sans-latin-500-normal-DYtqi0QS.woff",
+      "assets/plus-jakarta-sans-latin-600-normal-BR_Ojra4.woff",
+      "assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2",
+      "assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2",
+      "assets/plus-jakarta-sans-latin-700-normal-DqEcQeE5.woff",
+      "assets/plus-jakarta-sans-latin-ext-400-normal-2ppkqaOR.woff",
+      "assets/plus-jakarta-sans-latin-ext-400-normal-D127hM_v.woff2",
+      "assets/plus-jakarta-sans-latin-ext-500-normal-9VZagAe1.woff2",
+      "assets/plus-jakarta-sans-latin-ext-500-normal-CqEEAICU.woff",
+      "assets/plus-jakarta-sans-latin-ext-600-normal-B0WRRYJ1.woff",
+      "assets/plus-jakarta-sans-latin-ext-600-normal-DQgPU_Cg.woff2",
+      "assets/plus-jakarta-sans-latin-ext-700-normal-8-d-IyIQ.woff",
+      "assets/plus-jakarta-sans-latin-ext-700-normal-BajbvANd.woff2",
+      "assets/plus-jakarta-sans-vietnamese-400-normal-B8TCSmUq.woff",
+      "assets/plus-jakarta-sans-vietnamese-400-normal-Cg2kxhWu.woff2",
+      "assets/plus-jakarta-sans-vietnamese-500-normal-CvE5C8T-.woff",
+      "assets/plus-jakarta-sans-vietnamese-500-normal-DiU8zqi-.woff2",
+      "assets/plus-jakarta-sans-vietnamese-600-normal-5YsyKbU1.woff",
+      "assets/plus-jakarta-sans-vietnamese-600-normal-Y4VTTRme.woff2",
+      "assets/plus-jakarta-sans-vietnamese-700-normal-BCh_uG_5.woff",
+      "assets/plus-jakarta-sans-vietnamese-700-normal-CV6qDkkj.woff2",
+      "assets/search-XVLYj4Gi.js",
+      "assets/setup-QQz8dIOx.js",
+      "assets/technical-admin-JDFdlbVo.js",
+      "assets/useAdministrativeReference-F2pKOSxs.js",
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js"
+    ],
+    "markerHits": {}
+  }
+}

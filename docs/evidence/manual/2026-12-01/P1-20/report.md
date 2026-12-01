@@ -1,0 +1,27 @@
+# P1-20 — Project Switcher & Navigation Contract Verification Report (`N-01..N-23`)
+
+> **Scope & Authority Notice:** Executed inside Google AI Studio against real `PromoGest.Api` (`Development`) + isolated disposable Cloud SQL PostgreSQL 18 database (`promogest_qa_20261201`, dropped after completion) and Chromium (`playwright-cli`) across all 4 required profiles (`AR-desktop 1440×900`, `AR-mobile 390×844`, `FR-desktop 1440×900`, `FR-mobile 390×844`). Automated browser verification proves runtime behavior; **owner visual review and sign-off remain separate**.
+
+## Summary
+
+| Group | Criteria | Status | Evidence |
+|---|---|---|---|
+| A. Single switcher & sidebar | `N-01` .. `N-03` | `PASS` | `AR-desktop/N-01_N-03_workspace_header_sidebar.png` |
+| B. Pin/Unpin, Recent & server reload | `N-04` .. `N-07` | `PASS` | `AR-desktop/N-04_pinned_in_overview.png`, `N-04_pinned_in_switcher.png`, `N-05_unpinned_in_switcher.png`, `N-06_recent_updated.png`, `N-07_reload_server_authorized.png` |
+| C. Keyboard (`Ctrl/Cmd+K`, `Escape`), focus restore, server search | `N-08` .. `N-12` | `PASS` | `AR-desktop/N-08_ctrl_k_opened.png`, `N-09_ctrl_k_ignored_in_inputs.png`, `N-10_N-11_escape_focus_restored.png`, `N-12_N-22_switcher_server_search_mixed.png` |
+| D. Project Directory separation, filter & authz | `N-13` .. `N-15` | `PASS` | `AR-desktop/N-13_N-14_directory_server_filter.png`, `N-15_unauthorized_project_blocked.png`, `p1-20-results.json` |
+| E. Unsaved draft during project switch (shared with `P1-06`) | `N-16` | `PASS` (cross-referenced) | Cross-referenced to `docs/evidence/manual/2026-11-30/P1-06/ai-studio/M-14_project-switch-dirty-guard.png` |
+| F. Membership revocation cleanup (shared with `P1-06`) | `N-17` | `PASS` (cross-referenced) | Cross-referenced to `docs/evidence/manual/2026-11-30/P1-06/ai-studio/M-20..M-23` |
+| G. AR RTL / FR LTR, Desktop/Mobile, empty/loading/error, mixed-dir, search authz | `N-18` .. `N-23` | `PASS` | `AR-mobile/*` (3 PNGs), `FR-desktop/*` (2 PNGs), `FR-mobile/*` (2 PNGs), `AR-desktop/N-21_*`, `N-22_*`, `N-23_*`, `p1-20-results.json` |
+
+**Result:** **23 / 23 criteria `PASS`** (21 newly executed here + 2 shared criteria `N-16`/`N-17` cross-referenced from `2026-11-30/P1-06`).  
+**Capability State Assessment:** `IMPLEMENTED_AND_VERIFIED` technically in Development browser testing; Gate G2 (`P1-20`) remains pending **owner visual review and sign-off**.
+
+## Key Observed Metrics (`p1-20-results.json` + Visual Inspection)
+- **`N-13` / `N-14`:** Filtered `/projects` directory by query `QA-MIX-001` and status `Commercialization`, issuing `GET /api/projects/directory?q=QA-MIX-001&status=Commercialization&page=1&pageSize=25` and rendering exact `1` matching row (`QA-MIX-001`).
+- **`N-15`:** Non-member `qa.limited` attempting direct navigation to unauthorized project returned `/` with localized revocation/unauthorized alert (`hasUnauthorizedAlert: true`, `leaksCode: false`), while server returned `403` on `/api/projects/{id}`.
+- **`N-23`:** Non-member `qa.limited` searching switcher for `QA-P49-003` triggered `GET /api/projects?q=QA-P49-003` -> `200 []` (`len: 2`), `emptyShown: true`, `leaksCode: false`.
+- **Responsive & Bilingual (`N-18..N-20`, `N-22`):** `ar_mobile` (`390×844`) and `fr_mobile` (`390×844`) both reported `ws_overflow: false` and `sw_overflow: false`; `fr_html` verified `{ "dir": "ltr", "lang": "fr" }`. All 24 PNG screenshots were visually inspected cleanly.
+
+## Cleanup
+- Disposable database `promogest_qa_20261201` was dropped after verification; temporary credentials file deleted.

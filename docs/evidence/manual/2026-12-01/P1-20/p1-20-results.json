@@ -1,0 +1,60 @@
+{
+  "scopeNote": "Synthetic disposable Cloud SQL PG18 QA run (promogest_qa_20261201, dropped after test). Part 1 N-01..N-14/N-21/N-22 captured in run 1 + N-13/N-14 recapture; N-16/N-17 cross-referenced to 2026-11-30/P1-06.",
+  "part2AndFix": {
+    "profiles": {
+      "ar_mobile_ws_overflow": false,
+      "ar_mobile_sw_overflow": false,
+      "fr_html": {
+        "dir": "ltr",
+        "lang": "fr"
+      },
+      "fr_desktop_ws_overflow": false,
+      "fr_mobile_ws_overflow": false,
+      "fr_mobile_sw_overflow": false
+    },
+    "authz": {
+      "n15": {
+        "urlAfterAttempt": "http://127.0.0.1:4180/",
+        "hasUnauthorizedAlert": true,
+        "leaksCode": false,
+        "resps": [
+          {
+            "url": "/api/projects",
+            "status": 200,
+            "len": 2499
+          },
+          {
+            "url": "/src/modules/module-b-projects/api/projectsApi.ts",
+            "status": 304,
+            "len": null
+          },
+          {
+            "url": "/api/projects/d8730ba1-94da-4ea7-8192-3a3dea3ab4a4",
+            "status": 403,
+            "len": 136
+          },
+          {
+            "url": "/api/projects/d8730ba1-94da-4ea7-8192-3a3dea3ab4a4",
+            "status": 403,
+            "len": 136
+          }
+        ]
+      },
+      "n23": {
+        "resps": [
+          {
+            "url": "/api/projects?q=QA-P49-003",
+            "status": 200,
+            "len": 2
+          }
+        ],
+        "leaksCode": false,
+        "emptyShown": true
+      }
+    },
+    "n13_n14_fix": {
+      "rows": 1,
+      "url": "/api/projects/directory?q=QA-MIX-001&status=Commercialization&page=1&pageSize=25"
+    }
+  }
+}

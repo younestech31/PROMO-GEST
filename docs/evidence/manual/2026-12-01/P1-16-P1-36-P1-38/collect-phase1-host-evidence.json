@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "collectedAtUtc": "2026-12-01T08:50:09.427350+00:00",
+  "scope": "Read-only Linux host observations; no authenticated or destructive probes",
+  "phase1Acceptance": "NOT_GRANTED",
+  "checks": [
+    {
+      "task": "P1-14/36/38",
+      "check": "https_root_200_no_redirect",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "nosniff",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "frame_denied",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "csp_frame_ancestors_none",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "referrer_policy",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "permissions_policy_present",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "hsts_positive_max_age",
+      "verdict": "FAIL"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "readiness_reports_ready",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "preview_session_get_404",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-14/36/38",
+      "check": "foreign_origin_unauthenticated_read_no_allow_origin",
+      "verdict": "OBSERVED_PASS"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest.service_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest.service_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "caddy.service_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "caddy.service_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup.timer_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup.timer_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup-verify.timer_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup-verify.timer_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16",
+      "check": "env_file_regular_root_owned_mode_0640_or_stricter",
+      "verdict": "FAIL"
+    },
+    {
+      "task": "P1-16",
+      "check": "passfile_regular_mode_0600_or_stricter",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-25",
+      "check": "offsite_distinct_mounted_filesystem",
+      "verdict": "FAIL"
+    },
+    {
+      "task": "P1-25",
+      "check": "existing_backup_checksum_and_freshness",
+      "verdict": "NOT_RUN"
+    }
+  ],
+  "independentGatesNotAccepted": [
+    "P1-08 explicit document category owner policy",
+    "P1-11 actual read-only preflight, drift/collision resolution, restore rehearsal and authorized migration",
+    "P1-14 actual AI Studio sharing/Origin/ingress (LAN origin is not a substitute)",
+    "P1-36/38 authenticated secure cookie, CSRF, upload boundaries and restart acceptance",
+    "P1-25 actual offsite restore drill and alert/operator response",
+    "Windows host acceptance (this collector observes Linux only)",
+    "P1-05 institution/legal/release-scope decision"
+  ]
+}

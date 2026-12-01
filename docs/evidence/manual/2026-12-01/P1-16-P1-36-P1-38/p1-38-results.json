@@ -1,0 +1,113 @@
+{
+  "scopeNote": "Isolated Production ASP.NET Core 10 + loopback nginx HTTPS (127.0.0.1:8443) in AI Studio container with disposable Cloud SQL PG18 DB; NOT Linux/Windows on-prem LAN or Caddy host acceptance.",
+  "collectHostEvidenceExitCode": 1,
+  "headersAndEndpoints": {
+    "prodRootStatus": 200,
+    "prodRootIsSpaHtml": true,
+    "prodRootSecurityHeaders": {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer",
+      "permissions-policy": "camera=(), microphone=(), geolocation=()",
+      "content-security-policy": "default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+      "strict-transport-security": null
+    },
+    "prodApiCacheControl": "no-store,no-cache",
+    "prodHealthReady": {
+      "status": 200,
+      "cacheControl": "no-store",
+      "body": {
+        "status": "Ready",
+        "databaseConnected": true,
+        "isInitialized": false,
+        "timestampUtc": "2026-12-01T08:50:09.5187425+00:00",
+        "environmentMode": null
+      }
+    },
+    "prodPreviewSession": {
+      "status": 404,
+      "code": "ENDPOINT_NOT_FOUND"
+    },
+    "devHttp5055HstsHeader": null,
+    "devHttpsForwardedCsrfCookies": [
+      ".PromoGest.Antiforgery=<REDACTED>; path=/; secure; samesite=none; httponly; Partitioned",
+      "promogest_csrf=<REDACTED>; path=/; secure; samesite=none; Partitioned"
+    ]
+  },
+  "setup": {
+    "initializeStatus": 201,
+    "duplicateInitializeStatus": 409,
+    "duplicateCode": "SETUP_ALREADY_INITIALIZED",
+    "csrfCookieAttributes": [
+      ".PromoGest.Antiforgery=<REDACTED>; path=/; secure; samesite=strict; httponly",
+      "promogest_csrf=<REDACTED>; path=/; secure; samesite=strict"
+    ]
+  },
+  "sessionAndCsrf": {
+    "adminLoginStatus": 200,
+    "loginSetCookies": [
+      "__Host-promogest_session=<REDACTED>; expires=Tue, 01 Dec 2026 20:50:10 GMT; path=/; secure; samesite=strict; httponly",
+      "promogest_session=<REDACTED>; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; secure; samesite=strict; httponly",
+      "promogest_csrf=<REDACTED>; path=/; secure; samesite=strict"
+    ],
+    "hasHostSessionCookie": true,
+    "missingCsrfStatus": 403,
+    "missingCsrfCode": "CSRF_TOKEN_INVALID",
+    "badCsrfStatus": 403,
+    "badCsrfCode": "CSRF_TOKEN_INVALID",
+    "legacySessionCookieRejectedStatus": 401,
+    "foreignOriginWithSessionStatus": 200,
+    "foreignOriginAcao": null
+  },
+  "limitsAndAuthLifecycle": {
+    "projectCreateStatus": 201,
+    "uploadOver26MiBStatus": 500,
+    "kestrelOver30MBStatus": 500,
+    "employeeCreateStatus": 201,
+    "adminResetPasswordStatus": 204,
+    "employeeTempLoginStatus": 200,
+    "mustChangePasswordFlag": true,
+    "blockedWhilePasswordChangeRequired": {
+      "status": 403,
+      "code": "PASSWORD_CHANGE_REQUIRED"
+    },
+    "changePasswordStatus": 204,
+    "reloginAfterPasswordChangeStatus": 200,
+    "employeeProjectsAfterChangeStatus": 200,
+    "listSessionsStatus": 200,
+    "revokeOwnSessionStatus": 204,
+    "meAfterRevokeStatus": 401
+  },
+  "auditLogImmutabilityAsRuntimeRole": {
+    "selectCountExitCode": 0,
+    "selectCountOutput": "audit_count\n9",
+    "updateDenied": true,
+    "updateErrorExcerpt": [
+      "Unhandled exception. Npgsql.PostgresException (0x80004005): 42501: audit_logs is strictly append-only and cannot be updated or deleted",
+      "   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)"
+    ],
+    "deleteDenied": true,
+    "deleteErrorExcerpt": [
+      "Unhandled exception. Npgsql.PostgresException (0x80004005): 42501: audit_logs is strictly append-only and cannot be updated or deleted",
+      "   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)"
+    ]
+  },
+  "persistenceAcrossRestart": {
+    "healthReadyAfterRestart": {
+      "status": 200,
+      "body": {
+        "status": "Ready",
+        "databaseConnected": true,
+        "isInitialized": true,
+        "timestampUtc": "2026-12-01T08:50:20.0356821+00:00",
+        "environmentMode": null
+      }
+    },
+    "existingAdminSessionStatusAfterRestart": 200,
+    "existingAdminUsernameAfterRestart": "prodadmin"
+  },
+  "browserProdHttps": {
+    "urlAfterLogin": "https://127.0.0.1:8443/",
+    "overflow": false
+  }
+}

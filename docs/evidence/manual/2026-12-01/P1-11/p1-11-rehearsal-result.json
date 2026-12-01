@@ -1,0 +1,78 @@
+{
+  "database": "promogest_p111_20261201",
+  "scopeNote": "SUPPORTING TEST \u2014 NOT ORGANIZATION ACCEPTANCE (disposable Cloud SQL PostgreSQL 18 rehearsal with synthetic records only)",
+  "pgVersion": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by Debian clang version 12.0.1, 64-bit",
+  "step1_preflightWithSyntheticCollision": {
+    "summary": {
+      "customer_rows": 3,
+      "rows_to_rewrite": 1,
+      "legacy_key_drift_rows": 0,
+      "invalid_phone_rows": 0
+    },
+    "collisionCount": 1,
+    "collisions": [
+      {
+        "project_id": "3f3bf99e-6835-44e7-ba60-6aee864db7d6",
+        "customer_count": 2,
+        "customer_ids": [
+          "5aefa18e-8bcb-49d4-92de-9891015e4e97",
+          "9ccf7a85-e44e-4055-8e0d-4c4d27ab665f"
+        ],
+        "party_ids": [
+          "f9dbdd11-5757-46f7-ad59-d46ad3afff0b",
+          "757fa525-9fab-4d72-b558-ef3b2c96340d"
+        ]
+      }
+    ]
+  },
+  "step2_failClosedOnCollision": {
+    "aborted": true,
+    "containsGuidance": true
+  },
+  "step3_preflightBeforeUp": {
+    "summary": {
+      "customer_rows": 2,
+      "rows_to_rewrite": 1,
+      "legacy_key_drift_rows": 0,
+      "invalid_phone_rows": 0
+    },
+    "collisionCount": 0,
+    "collisions": []
+  },
+  "step4_migrationsAfterUp": {
+    "count": 15,
+    "containsMig15": true,
+    "latest": "20261121120000_CanonicalizeAlgerianProjectCustomerPhones"
+  },
+  "step4_sourcePreservedAndCanonicalized": {
+    "rowCount": 2,
+    "untouchedSourcePhones": 2,
+    "canonicalized0555Count": 1
+  },
+  "step4_preflightAfterUp": {
+    "summary": {
+      "customer_rows": 2,
+      "rows_to_rewrite": 0,
+      "legacy_key_drift_rows": 1,
+      "invalid_phone_rows": 0
+    },
+    "collisionCount": 0,
+    "collisions": []
+  },
+  "step5_migrationsAfterDown": {
+    "count": 14,
+    "containsMig15": false,
+    "latest": "20261120130000_RequirePasswordChangeAfterAdminReset"
+  },
+  "step5_preflightAfterDown": {
+    "summary": {
+      "customer_rows": 2,
+      "rows_to_rewrite": 1,
+      "legacy_key_drift_rows": 0,
+      "invalid_phone_rows": 0
+    },
+    "collisionCount": 0,
+    "collisions": []
+  },
+  "step6_disposableDropped": true
+}

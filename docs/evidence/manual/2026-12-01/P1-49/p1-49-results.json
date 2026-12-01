@@ -1,0 +1,74 @@
+{
+  "scopeNote": "Synthetic disposable Cloud SQL PG18 QA run (promogest_qa_20261201, dropped after test, 110 synthetic projects).",
+  "results": {
+    "director": {
+      "page25": {
+        "totalCollected": 110,
+        "uniqueCollected": 110,
+        "p1Banner": "عرض 1–25 من 110 مشروع",
+        "p1Badge": "صفحة 1 من 5",
+        "p5Banner": "عرض 101–110 من 110 مشروع",
+        "p5Badge": "صفحة 5 من 5",
+        "p4BackBanner": "عرض 76–100 من 110 مشروع"
+      },
+      "pageSizes": {
+        "rows50": 50,
+        "banner50": "عرض 1–50 من 110 مشروع",
+        "rows100": 100,
+        "banner100": "عرض 1–100 من 110 مشروع",
+        "rows100p2": 10,
+        "banner100p2": "عرض 101–110 من 110 مشروع"
+      },
+      "filters": {
+        "afterStatusBadge": "صفحة 1 من 1",
+        "afterStatusBanner": "عرض 1–22 من 22 مشروع",
+        "nextWithDraftReqs": [
+          "/api/projects/directory?page=2&pageSize=25"
+        ],
+        "submitFilterReqs": [
+          "/api/projects/directory?q=QA-P49-01&page=1&pageSize=25"
+        ],
+        "emptyDirVisible": 1,
+        "submitFilterBadge": "صفحة 1 من 1",
+        "submitFilterRows": 10,
+        "emptyPath": "/api/projects/directory?q=NO_MATCH_9999&page=1&pageSize=25"
+      },
+      "loadingErrorRetry": {
+        "busyLoading": 1,
+        "staleRowsCount": 0,
+        "paginationVisibleOnErr": 1,
+        "recoveredRows": 25
+      },
+      "postEdit": {
+        "beforeEditBanner": "عرض 26–50 من 110 مشروع",
+        "afterEditBanner": "عرض 26–50 من 110 مشروع",
+        "hasUpdatedName": true
+      },
+      "ar_mobile_cards": 25,
+      "ar_mobile_overflow": false,
+      "fr_desktop_overflow": false,
+      "fr_mobile_cards": 25,
+      "fr_mobile_overflow": false
+    },
+    "limited_before": {
+      "rows": 2,
+      "banner": "عرض 1–2 من 2 مشروع",
+      "apiTotalCount": 2,
+      "apiItemCodes": [
+        "QA-P49-002",
+        "QA-P49-001"
+      ]
+    },
+    "limited_after_add": {
+      "rows": 3,
+      "banner": "عرض 1–3 من 3 مشروع"
+    },
+    "limited_after_remove": {
+      "rows": 2,
+      "banner": "عرض 1–2 من 2 مشروع"
+    },
+    "viewer": {
+      "emptyTitle": 1
+    }
+  }
+}

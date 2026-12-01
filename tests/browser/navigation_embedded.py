@@ -6,6 +6,7 @@ logout Stay is cancelled, native tab close closes only the extra test page.
 import json
 import traceback
 import uuid
+from datetime import datetime
 
 
 def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, fixture='phase0'):
@@ -236,6 +237,7 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
             # one-request Playwright abort deterministically intercepts the logout
             # request. The aborted logout never reaches the server, so the shared
             # administrator session is preserved for the rest of the four-editor fixture.
+            native_phase = 'logout_discard_setup'
             abort_page = p06_page.context.new_page()
             abort_page.on('pageerror', on_error)
             abort_page.on('request', on_request)
@@ -263,7 +265,7 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
                 abort_page.goto(section_url)
                 abort_field = editor(abort_page)
                 expect(abort_field).to_be_enabled()
-                persisted_value = abort_field.input_value()
+                initial_value = abort_field.input_value()
                 abort_page.evaluate('key => { window[key] = true; }', marker)
                 abort_field.fill(abort_draft)
                 if device == 'mobile':
@@ -296,12 +298,25 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
                 abort_page.screenshot(path=out / f'p1-06-embedded-{section}-logout-discard-failure.png')
 
                 # The discarded draft no longer blocks an actual in-app navigation.
+                native_phase = 'logout_discard_reopen_editor'
                 abort_sidebar('ملخص المشروع' if lang == 'ar' else 'Synthèse projet')
                 expect(abort_page).to_have_url(overview_url)
                 expect(abort_guard).to_have_count(0)
                 abort_sidebar(arabic_label if lang == 'ar' else french_label)
                 expect(abort_page).to_have_url(section_url)
-                expect(editor(abort_page)).to_have_value(persisted_value)
+                reopened_field = editor(abort_page)
+                reopened_value = reopened_field.input_value()
+                if section == 'reservations':
+                    # This editor intentionally creates a fresh default expiry
+                    # (Date.now() + 7 days) on every mount. It is not persisted
+                    # data, so crossing a clock minute while the page is unmounted
+                    # must not compare against the old minute captured above.
+                    assert datetime.fromisoformat(reopened_value)
+                    assert reopened_value != abort_draft, (
+                        'Discarded reservation expiry draft leaked into the remounted editor'
+                    )
+                else:
+                    expect(reopened_field).to_have_value(initial_value)
                 assert snapshot() == baseline
                 checks[section + '_logout_discard_clears_draft_after_failed_logout_and_preserves_session'] = True
             finally:

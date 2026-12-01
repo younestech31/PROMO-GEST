@@ -1,6 +1,6 @@
-## Current operating checkpoint — PR #321 integrated; Phase 1 task reconciliation — 30 November 2026
+## Current operating checkpoint — PR #331 merged; Phase 1 evidence reconciliation — 1 December 2026
 
-- **Verified live source:** GitHub `main` = `8e565c71b056655701f566fe0bc3618cc97f362c`, merge of [PR #321](https://github.com/younestech31/PROMO-GEST/pull/321), integrated on 30 November 2026. Exact-main CI #46413834195 PASS 5/5; CodeQL #46413834223 PASS 2/2.
+- **Verified live source:** GitHub `main` = `a5e77cd0252f0d9a47921e302043483f86764f8c`, merge of [PR #331](https://github.com/younestech31/PROMO-GEST/pull/331), integrated on 1 December 2026. Exact-main CI #46645268587 SUCCESS 5/5; CodeQL #46645268596 SUCCESS 2/2.
 - **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is permanently Deferred by the owner's 29 November decision; P1-08 is Done/Verified under the approved category-read matrix; P1-05 Phase 1 closure remains Blocked. Phases 2–5 remain gated.
 - **Closure rule:** task-level Done/Verified decisions remain closed unless a documented regression or a new owner decision changes their acceptance basis.
 - This checkpoint supersedes the PR #316 current-state snapshot below; that snapshot is preserved as historical context, not as the current backlog or implementation baseline.

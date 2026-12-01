@@ -3,6 +3,7 @@
 Called by phase0.py for every AR/FR desktop/mobile profile. No SQL grants, mocks,
 production targets, response dumps, passwords or cookies in evidence artifacts.
 """
+import json
 import os
 import secrets
 import traceback
@@ -40,6 +41,108 @@ def require_budget_fixture(base, lang, device, fixture):
             or not (phase0 or staging)):
         raise RuntimeError('P1-05 requires the disposable four-profile CI fixture')
 
+
+
+def verify_directory_error_state(admin_page, lang, device, out, code):
+    """Capture one synchronized failed directory response, empty DOM, and retry."""
+    from playwright.sync_api import expect
+
+    route_pattern = '**/api/projects/directory**'
+    pagination_name = ('صفحات دليل المشاريع' if lang == 'ar'
+                       else 'Pagination du répertoire des projets')
+    filter_label = 'تصفية' if lang == 'ar' else 'Filtrer'
+    retry_label = 'إعادة المحاولة' if lang == 'ar' else 'Réessayer'
+    admin_page.route(
+        route_pattern,
+        lambda route: route.fulfill(
+            status=503,
+            content_type='application/json',
+            body=json.dumps({
+                'code': 'QA_DIRECTORY_UNAVAILABLE',
+                'message': 'Synthetic browser acceptance failure',
+            }),
+        ),
+    )
+    try:
+        admin_page.locator('input[type="search"]').fill(code)
+        with admin_page.expect_response(
+            lambda response: response.request.method == 'GET'
+            and '/api/projects/directory' in response.url
+        ) as failed:
+            admin_page.get_by_role('button', name=filter_label, exact=True).click()
+
+        failed_response = failed.value
+        assert failed_response.status == 503
+        assert f'q={code}' in failed_response.url
+        expect(admin_page.locator('[aria-busy="false"]')).to_be_visible()
+        alert = admin_page.get_by_role('alert')
+        expect(alert).to_be_visible()
+
+        mobile_articles = admin_page.locator('article[aria-label]').count()
+        desktop_rows = admin_page.locator('tbody tr').count()
+        pagination = admin_page.get_by_role(
+            'navigation', name=pagination_name, exact=True
+        )
+        pagination_count = pagination.count()
+        pagination_visible = pagination.is_visible() if pagination_count else False
+        aria_busy = admin_page.locator('[aria-busy]').get_attribute('aria-busy')
+
+        screenshot_name = 'p1-49-error-state.png'
+        admin_page.screenshot(path=out / screenshot_name)
+        evidence = {
+            'scope': 'Synthetic disposable CI project; intercepted browser request only',
+            'language': lang,
+            'device': device,
+            'commit': os.environ.get('GITHUB_SHA'),
+            'run': os.environ.get('GITHUB_RUN_ID'),
+            'failureResponseStatus': failed_response.status,
+            'failureResponsePath': '/api/projects/directory',
+            'failureQueryContainsSyntheticProjectCode': f'q={code}' in failed_response.url,
+            'errorAlertVisible': alert.is_visible(),
+            'ariaBusyAfterFailure': aria_busy,
+            'mobileArticleCountAfterFailure': mobile_articles,
+            'desktopRowCountAfterFailure': desktop_rows,
+            'paginationVisibleAfterFailure': pagination_visible,
+            'screenshot': screenshot_name,
+        }
+        (out / 'p1-49-error-state.json').write_text(
+            json.dumps(evidence, indent=2) + '\n'
+        )
+
+        assert mobile_articles == 0, 'Failed directory request left actionable mobile project cards'
+        assert desktop_rows == 0, 'Failed directory request left actionable desktop project rows'
+        assert aria_busy == 'false', 'Directory remained busy after failed response'
+        assert not pagination_visible, 'Pagination remained visible after the failed request cleared the total'
+
+        admin_page.unroute(route_pattern)
+        with admin_page.expect_response(
+            lambda response: response.request.method == 'GET'
+            and '/api/projects/directory' in response.url
+        ) as retried:
+            admin_page.get_by_role('button', name=retry_label, exact=True).click()
+        retry_response = retried.value
+        assert retry_response.status == 200
+        if device == 'mobile':
+            expect(admin_page.get_by_role('article', name=code, exact=True)).to_have_count(1)
+        else:
+            expect(admin_page.get_by_role('row').filter(has_text=code)).to_have_count(1)
+        expect(admin_page.get_by_role('alert')).to_have_count(0)
+
+        evidence['retryResponseStatus'] = retry_response.status
+        evidence['retryRecoveredProject'] = True
+        (out / 'p1-49-error-state.json').write_text(
+            json.dumps(evidence, indent=2) + '\n'
+        )
+        return (
+            f"Real Browser {lang}/{device}: intercepted synthetic directory HTTP 503; "
+            f"same-state screenshot and JSON captured; no mobile articles or desktop rows "
+            f"remained, pagination hidden after total reset; Retry returned 200 and restored project."
+        )
+    finally:
+        try:
+            admin_page.unroute(route_pattern)
+        except Exception:
+            pass
 
 def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *, fixture='phase0'):
     # Two explicit runner-local fixtures only; never accept arbitrary staging/preview targets.
@@ -178,6 +281,8 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
         admin_page.on('pageerror', lambda _: errors.append(True))
         try:
             assert_directory(admin_page, None)
+            p149_evidence = verify_directory_error_state(admin_page, lang, device, out, code)
+            assert_directory(admin_page, None)
             admin_page.screenshot(path=out/'p1-05-admin-directory-redacted.png')
             assert_redacted_overview(admin_page)
             admin_page.screenshot(path=out/'p1-05-admin-overview-redacted.png')
@@ -291,7 +396,7 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
         from navigation_embedded import run_navigation_embedded
         run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, fixture=fixture)
         assert not errors, 'P1-06 browser reported an uncaught application error'
-        return (
+        p05_evidence = (
             'Real ASP.NET Core + PostgreSQL 18 Chrome: SYSTEM_ADMIN without membership cannot create '
             'a nonzero estimate or see/edit the budget; detail, list and paged directory redact to null; '
             'AR/FR UI displays a dash and hides the editor; financial ProjectManager saved a decimal '
@@ -302,6 +407,7 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
             'financial-view and denial audits identify actors/project. Automated evidence only; '
             'not manual Staging acceptance.'
         )
+        return p05_evidence, p149_evidence
     except Exception as error:
         # Publish only static source locations and exception type to check annotations.
         # Avoid response/request dumps or exception messages (which may contain form values).

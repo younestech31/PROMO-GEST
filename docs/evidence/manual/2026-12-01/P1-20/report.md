@@ -1,6 +1,6 @@
 # P1-20 — Project Switcher & Navigation Contract Verification Report (`N-01..N-23`)
 
-> **Scope & Authority Notice:** Executed inside Google AI Studio against real `PromoGest.Api` (`Development`) + isolated disposable Cloud SQL PostgreSQL 18 database (`promogest_qa_20261201`, dropped after completion) and Chromium (`playwright-cli`) across all 4 required profiles (`AR-desktop 1440×900`, `AR-mobile 390×844`, `FR-desktop 1440×900`, `FR-mobile 390×844`). Automated browser verification proves runtime behavior; **owner visual review and sign-off remain separate**.
+> **Scope & Authority Notice:** Executed inside Google AI Studio against real `PromoGest.Api` (`Development`) + isolated disposable Cloud SQL PostgreSQL 18 database (`promogest_qa_20261201`, dropped after completion) and Chromium (`playwright-cli`) across all 4 required profiles (`AR-desktop 1440×900`, `AR-mobile 390×844`, `FR-desktop 1440×900`, `FR-mobile 390×844`). The owner explicitly directed on 1 December to accept this uploaded evidence and complete tasks whose criteria are met. This is owner acceptance for P1-20, not institutional release approval or Phase 1 closure.
 
 ## Summary
 
@@ -15,7 +15,7 @@
 | G. AR RTL / FR LTR, Desktop/Mobile, empty/loading/error, mixed-dir, search authz | `N-18` .. `N-23` | `PASS` | `AR-mobile/*` (3 PNGs), `FR-desktop/*` (2 PNGs), `FR-mobile/*` (2 PNGs), `AR-desktop/N-21_*`, `N-22_*`, `N-23_*`, `p1-20-results.json` |
 
 **Result:** **23 / 23 criteria `PASS`** (21 newly executed here + 2 shared criteria `N-16`/`N-17` cross-referenced from `2026-11-30/P1-06`).  
-**Capability State Assessment:** `IMPLEMENTED_AND_VERIFIED` technically in Development browser testing; Gate G2 (`P1-20`) remains pending **owner visual review and sign-off**.
+**Capability State Assessment:** `IMPLEMENTED_AND_VERIFIED`; Task P1-20 and Gate G2 are **Done / Verified** after 23/23 criteria (21 new + 2 shared), 24 retained PNGs across four profiles, the owner's explicit evidence-acceptance direction on 1 December, and exact-main CI/CodeQL success (`a5e77cd0252f0d9a47921e302043483f86764f8c`). This does not approve production deployment or close Phase 1.
 
 ## Key Observed Metrics (`p1-20-results.json` + Visual Inspection)
 - **`N-13` / `N-14`:** Filtered `/projects` directory by query `QA-MIX-001` and status `Commercialization`, issuing `GET /api/projects/directory?q=QA-MIX-001&status=Commercialization&page=1&pageSize=25` and rendering exact `1` matching row (`QA-MIX-001`).

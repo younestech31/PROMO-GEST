@@ -1,4 +1,14 @@
-## Current operating checkpoint — PR #321 integrated; Phase 1 task reconciliation — 30 November 2026
+## Current operating checkpoint — PR #331 merged; Phase 1 evidence reconciliation — 1 December 2026
+
+- **Verified live source:** GitHub `main` = `a5e77cd0252f0d9a47921e302043483f86764f8c`, merge of [PR #331](https://github.com/younestech31/PROMO-GEST/pull/331), integrated on 1 December 2026. [Exact-main CI #46645268587](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268587) SUCCESS 5/5; [CodeQL #46645268596](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268596) SUCCESS 2/2.
+- **Closed from newly accepted evidence:** P1-06 and P1-20 are now Done / Verified in the Execution Backlog. P1-06's M-01..M-32 evidence is reconciled with the inactive-SYSTEM_ADMIN boundary for M-04; P1-20's 23/23 criteria are linked to the 24 PNG evidence set and the owner's explicit 1 December direction to accept the uploaded evidence. This is task acceptance, not institutional release approval.
+- **Still In Review / Pending:** P1-11, P1-25, P1-36, P1-38 and P1-49. P1-49 is intentionally not closed: the uploaded `P149_ar_desktop_error_no_stale_rows.png` displays project rows under the directory-load error alert, while the JSON reports `staleRowsCount: 0` and the component/unit test expect rows to be hidden. The artifact conflict must be resolved with a fresh discriminating browser capture/test before Done.
+- **Still Blocked:** P1-14 (actual Google platform IAM/ingress/live-origin evidence), P1-16 (real Linux on-prem host/security evidence), P1-34 (separate authorization for GitHub branch protection), and P1-05 Phase 1 closure (owner/institutional release scope and external gates). P1-02 remains permanently Deferred.
+- **Phase boundary:** Phase 1 remains `IN_PROGRESS`; Phases 2–5 stay gated. No legal/tax/accounting rule is enabled by these evidence updates. No production, customer database, Cloud SQL business data, credentials, security policy, or branch protection was changed.
+
+---
+
+## Historical checkpoint — PR #321 integrated; Phase 1 task reconciliation — 30 November 2026
 
 - **Verified live source:** GitHub `main` = `8e565c71b056655701f566fe0bc3618cc97f362c`, merge of [PR #321](https://github.com/younestech31/PROMO-GEST/pull/321), integrated on 30 November 2026. Exact-main CI #46413834195 PASS 5/5; CodeQL #46413834223 PASS 2/2.
 - **Closed / do not reopen:** P1-01, P1-03, P1-04, P1-05 budget/CanViewFinancials, P1-07–P1-10, P1-12–P1-13, P1-15, P1-17–P1-19, P1-21–P1-24, P1-26–P1-33, P1-35, P1-37, P1-39–P1-48, P1-50–P1-52 are Done/Verified in the live Execution Backlog. This statement is scoped to each task's own acceptance criteria, not Phase 1 closure or production approval.

@@ -1,3 +1,12 @@
+## أحدث تسليم — مصالحة أدلة 1 ديسمبر وإغلاق P1-06 وP1-20
+
+- **main:** `a5e77cd0252f0d9a47921e302043483f86764f8c`; exact-main CI #46645268587 SUCCESS 5/5 وCodeQL #46645268596 SUCCESS 2/2.
+- **P1-06 — Done / Verified:** طوبقت معايير M-01..M-32 مع الدليل الدائم (29 PNG وتقرير التشغيل) ونتائج Browser الأربعة؛ M-04 يغلق عبر اختبار AppContentRouter الحقيقي ورفض API 401 للحساب غير النشط، مع إبقاء جلسة browser الحية غير قابلة للتنفيذ وعدم إضعاف invariant المدير الوحيد. المالك وجّه باعتماد الحزمة. لا قبول مؤسسي أو إغلاق Phase 1 implied.
+- **P1-20 — Done / Verified:** التقرير الجديد يثبت 23/23 (21 اختباراً جديداً + N-16/N-17 مرجعان مشتركان إلى P1-06) مع 24 لقطة عبر AR/FR وDesktop/Mobile. فُحصت صور المبدّل وCtrl+K والهاتف بصرياً؛ N-16/N-17 لا يعاد تشغيلهما. توجيه المالك في 1 ديسمبر اعتمد الدليل. لا تغيير API أو صلاحيات أو DB.
+- **P1-49 — In Review / Pending:** أغلب معايير Pagination/filters/110 مشاريع/25-50-100/authorization/retry مدعومة، لكن لقطة `P149_ar_desktop_error_no_stale_rows.png` تُظهر فعلياً صفوف QA تحت تنبيه فشل تحميل المشاريع، بينما JSON يقول `staleRowsCount=0`، والتقرير ذكر إخفاء الصفوف. المكوّن واختبار الوحدة يشترطان إخفاء الصفوف عند `error`؛ لذا لا نختار أحد المصادر دون إعادة تشغيل حاسمة. pagination summary/buttons نفسها تبقى ظاهرة حسب JSX و`paginationVisibleOnErr=1` وليست صفوف البيانات.
+- **باقي البوابات:** P1-11 يحتاج مشغّل قاعدة المؤسسة؛ P1-14 يحتاج IAM/ingress/origin الفعلي؛ P1-16/36/38 تحتاج Linux/Windows LAN + Caddy HTTPS (مع إخفاق HSTS وحقوق env/offsite في جامع الدليل)؛ P1-25 يحتاج Task Scheduler وoffsite mount؛ P1-34 يحتاج تفويضاً مستقلاً لحماية main؛ P1-05 مرحلة الإغلاق تبقى Blocked بانتظار G4/G14/G15 وبقية البوابات. P1-02 Deferred نهائياً.
+- **الحدود:** كل تشغيل Cloud SQL كان disposable وببيانات اصطناعية؛ لا production/customer DB/migration/credentials/security-policy/branch-protection changes. Phase 1 تبقى IN_PROGRESS وPhase 2–5 gated.
+
 # تنفيذ إغلاق المرحلة الأولى — المساران 1 و3
 
 ## تصحيح الحالة المرجعية — 30 نوفمبر 2026

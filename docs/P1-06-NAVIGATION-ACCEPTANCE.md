@@ -1,3 +1,15 @@
+# Final acceptance disposition — 1 December 2026 (reconciled 2 December)
+
+**Current task status: Done / Verified. Capability: `IMPLEMENTED_AND_VERIFIED` for the nine P1-06 acceptance criteria.** This final disposition supersedes the earlier point-in-time `In Review / Pending` statements retained below; those historical run notes are preserved and are not the current task state.
+
+- The owner explicitly accepted the uploaded P1-06 evidence on 1 December and directed closure of criteria-met tasks. The live Notion task is Done / Verified.
+- The final retained evidence is [the 1 December P1-06 reconciliation report](evidence/manual/2026-12-01/P1-06/README.md): M-01..M-03/M-05, M-10..M-17, M-20..M-23 and M-30..M-32 are supported by retained browser evidence. M-04 is accepted through the actual AppContentRouter AR/FR inactive-SYSTEM_ADMIN route test and the real API's 401 inactive-login denial; no impossible live session for an inactive SYSTEM_ADMIN is claimed.
+- Browser artifact [#46642670245](https://github.com/younestech31/PROMO-GEST/actions/runs/46642670245) passed four profiles × 38/38 (152/152), including 36/36 embedded reservation-editor checks after Logout → Discard.
+- Merge SHA `5bb78545599ce6a8e4cc99c3ee41e0cd147b5cd7` has successful frontend, documentation, .NET 10/PostgreSQL 18, Windows and Production HTTPS workflow checks; CodeQL C# and JavaScript/TypeScript both passed. Push CI [#46670878717](https://github.com/younestech31/PROMO-GEST/actions/runs/46670878717) completed SUCCESS.
+- This closes G1/P1-06 only. It does not close P1-05 phase closure, approve production deployment, or enable unreviewed legal/tax workflows. Other Phase 1 and release gates remain independent.
+
+---
+
 # P1-06 — Navigation acceptance reconciliation
 
 30 November 2026 — **In Review / Pending; AI Studio evidence reconciled, authorised manual acceptance remains open**.

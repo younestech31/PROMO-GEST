@@ -1,4 +1,13 @@
-## Current operating checkpoint — PR #331 merged; Phase 1 evidence reconciliation — 1 December 2026
+## Current operating checkpoint — PR #334 merged; Phase 1 task reconciliation — 2 December 2026
+
+- **Verified live source:** GitHub `main` = `ebebc457db8eefd6721d2ca1125e1a71d012d499`, squash merge of [PR #334](https://github.com/younestech31/PROMO-GEST/pull/334). Exact-main push CI [#46914300374](https://github.com/younestech31/PROMO-GEST/actions/runs/46914300374) SUCCESS (5/5 workflow jobs); CodeQL [#46914301346](https://github.com/younestech31/PROMO-GEST/actions/runs/46914301346) SUCCESS (2/2); direct check-runs 7/7 SUCCESS.
+- **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is Deferred by the owner's decision; P1-06 is Done / Verified; P1-08 is Done / Verified under the approved category-read matrix; P1-20 is In Review / Pending because current source still had a second OverviewView switcher entry (correction PR #335 open); P1-49 is In Review / Pending until owner Gate G3 acceptance (automation PR #333 open); P1-05 Phase 1 closure remains Blocked. Phases 2–5 remain gated.
+- **Closure rule:** task-level Done / Verified remains closed unless new source or test evidence demonstrates an acceptance mismatch, a documented regression, or a new owner decision changes the acceptance basis.
+- This checkpoint supersedes the 1 December PR #331 checkpoint below; that checkpoint is preserved as historical context, not the current implementation baseline.
+
+---
+
+## Historical checkpoint — PR #331 merged; Phase 1 evidence reconciliation — 1 December 2026
 
 - **Verified live source:** GitHub `main` = `a5e77cd0252f0d9a47921e302043483f86764f8c`, merge of [PR #331](https://github.com/younestech31/PROMO-GEST/pull/331), integrated on 1 December 2026. Exact-main CI #46645268587 SUCCESS 5/5; CodeQL #46645268596 SUCCESS 2/2.
 - **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is permanently Deferred by the owner's 29 November decision; P1-08 is Done/Verified under the approved category-read matrix; P1-05 Phase 1 closure remains Blocked. Phases 2–5 remain gated.

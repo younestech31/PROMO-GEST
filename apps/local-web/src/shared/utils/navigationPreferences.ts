@@ -52,6 +52,35 @@ export function filterAuthorizedPreferenceIds<T extends { id: string }>(
   return result;
 }
 
+/**
+ * Selects the first preferred project only from the server-authorized project set.
+ * Local preferences influence ordering; they never grant project access.
+ */
+export function getPrimaryProjectId<T extends { id: string }>(
+  preferences: ProjectNavigationPreferences,
+  authorizedProjects: readonly T[]
+): string | null {
+  const pinnedProjects = filterAuthorizedPreferenceIds(
+    preferences.pinnedProjectIds,
+    authorizedProjects
+  );
+  const pinnedIds = new Set(pinnedProjects.map((project) => project.id));
+  const recentProjects = filterAuthorizedPreferenceIds(
+    preferences.recentProjectIds,
+    authorizedProjects
+  ).filter((project) => !pinnedIds.has(project.id));
+  const recentIds = new Set(recentProjects.map((project) => project.id));
+
+  return (
+    pinnedProjects[0]?.id ??
+    recentProjects[0]?.id ??
+    authorizedProjects.find(
+      (project) => !pinnedIds.has(project.id) && !recentIds.has(project.id)
+    )?.id ??
+    null
+  );
+}
+
 export function loadProjectNavigationPreferences(userId: string): ProjectNavigationPreferences {
   if (typeof window === 'undefined' || !userId) return emptyProjectPreferences();
   try {

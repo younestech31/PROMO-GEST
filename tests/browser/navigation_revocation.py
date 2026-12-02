@@ -51,13 +51,30 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
 
     identity = p06_page.get_by_role('region', name=(
         'شريط هوية المشروع النشط' if lang == 'ar' else 'Bandeau d’identité du projet actif'), exact=True)
+    project_heading = p06_page.get_by_role(
+        'heading', name='ملخص المشروع' if lang == 'ar' else 'Synthèse projet', exact=True)
     replacement_changed = False
     try:
         p06_page.goto(overview_url)
-        expect(identity).to_be_visible()
-        identity.get_by_role('button', name='تثبيت' if lang == 'ar' else 'Épingler', exact=True).click()
-        expect(identity.get_by_role('button', name=(
-            'إلغاء التثبيت' if lang == 'ar' else 'Désépingler'), exact=True)).to_be_visible()
+        expect(project_heading).to_be_visible()
+        expect(p06_page.get_by_text(code, exact=True)).to_be_visible()
+        # P1-20 intentionally removed the large in-content identity strip. Its
+        # useful identity and pin action now belong to the global project switcher.
+        expect(identity).to_have_count(0)
+        switcher_trigger = p06_page.locator('button[aria-haspopup="dialog"]')
+        expect(switcher_trigger).to_have_count(1)
+        switcher_trigger.click()
+        switcher_dialog = p06_page.get_by_role('dialog')
+        expect(switcher_dialog).to_be_visible()
+        initial_project = switcher_dialog.get_by_role('button').filter(has_text=code).first
+        expect(initial_project).to_be_visible()
+        initial_row = initial_project.locator('xpath=..')
+        pin_label = 'تثبيت المشروع' if lang == 'ar' else 'Épingler'
+        unpin_label = 'إلغاء تثبيت المشروع' if lang == 'ar' else 'Désépingler'
+        initial_row.get_by_role('button', name=pin_label, exact=True).click()
+        expect(initial_row.get_by_role('button', name=unpin_label, exact=True)).to_be_visible()
+        switcher_dialog.get_by_role('searchbox').press('Escape')
+        expect(switcher_dialog).to_have_count(0)
         p06_page.wait_for_function(
             "({key, id}) => JSON.parse(localStorage.getItem(key) || '{}').recentProjectIds?.includes(id)",
             arg={'key': preference_key, 'id': project_id},
@@ -106,6 +123,7 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
             cached_project.click()
         assert verification.value.status == 403
         expect(p06_page).to_have_url(base + '/')
+        expect(project_heading).to_have_count(0)
         expect(identity).to_have_count(0)
         expect(cached_project).to_have_count(0)
         assert p06_page.evaluate('window.__p106SameDocument === true')
@@ -144,7 +162,9 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
 
     # Positive control after regrant; reload allowed ONLY after same-document cleanup proof.
     p06_page.goto(overview_url)
-    expect(identity).to_be_visible()
+    expect(project_heading).to_be_visible()
+    expect(p06_page.get_by_text(code, exact=True)).to_be_visible()
+    expect(identity).to_have_count(0)
     assert actor_ctx.request.get(project_url).status == 200
     checks['restored_membership_can_open_again'] = True
     (out / 'navigation-revocation.json').write_text(json.dumps({

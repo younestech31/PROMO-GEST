@@ -107,6 +107,7 @@ export function ProjectSwitcherModal({
   const renderProjectRow = (project: ProjectDto, badge?: string) => {
     const active = project.id === currentProjectId;
     const primaryName = isArabic ? project.nameAr : project.nameFr;
+    const secondaryName = isArabic ? project.nameFr : project.nameAr;
     return (
       <div
         key={`${badge ?? 'all'}-${project.id}`}
@@ -118,6 +119,9 @@ export function ProjectSwitcherModal({
           <div className="flex flex-wrap items-center gap-2">
             <span dir="ltr" className="font-data text-xs font-bold text-teal-900">{project.code}</span>
             <span className="text-sm font-semibold text-slate-900 truncate">{primaryName}</span>
+            {secondaryName && secondaryName !== primaryName && (
+              <span className="text-xs text-slate-500 truncate">· {secondaryName}</span>
+            )}
             {active && <span className="rounded border border-teal-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-teal-800">{isArabic ? 'المشروع الحالي' : 'Actif'}</span>}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">

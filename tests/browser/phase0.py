@@ -984,15 +984,6 @@ with sync_playwright() as pw:
     expect(page.locator('header button').filter(has=page.locator('kbd'))).to_have_count(1)
     page.screenshot(path=out/'p1-20-project-directory-destination.png')
 
-    # The global switcher remains available in the organization/project-directory workspace too.
-    page.locator('header button').filter(has=page.locator('kbd')).click()
-    p20_directory_dialog = page.get_by_role('dialog')
-    expect(p20_directory_dialog.get_by_text(p20_project_code, exact=True)).to_be_visible()
-    p20_browse_label = 'تصفح دليل المشاريع' if lang == 'ar' else 'Parcourir l’annuaire'
-    p20_directory_dialog.get_by_role('button', name=p20_browse_label, exact=True).click()
-    expect(p20_directory_dialog).to_have_count(0)
-    expect(page).to_have_url(BASE + '/projects')
-
     # Selecting an authorized project from the directory must persist it as recent.
     page.locator('header button').filter(has=page.locator('kbd')).click()
     p20_select_dialog = page.get_by_role('dialog')

@@ -25,8 +25,8 @@ test('project switching has one persistent entry point in the global ERP header'
   assert.match(shell, /title=\{activeRoute\.kind === 'project'/);
   assert.match(app, /!event\.altKey &&/);
   assert.match(app, /!event\.shiftKey &&/);
-  assert.match(app, /session &&[\s\S]*!session\.user\.mustChangePasswordAtNextLogin/);
-  assert.match(app, /if \(!session \|\| session\.user\.mustChangePasswordAtNextLogin\)/);
+  assert.match(app, /session &&[\s\S]*setupState\.isInitialized[\s\S]*!session\.user\.mustChangePasswordAtNextLogin/);
+  assert.match(app, /if \(!session \|\| !setupState\.isInitialized \|\| session\.user\.mustChangePasswordAtNextLogin\)/);
   assert.doesNotMatch(overview, /onOpenSwitcher|ProjectNavigationPreferences|continueProjects|المتابعة في مشروع عقاري|Continue in Project/);
   assert.match(overview, /primaryProjectId/);
   const organizationTargetIndex = overview.indexOf('mod.orgTargetRoute');

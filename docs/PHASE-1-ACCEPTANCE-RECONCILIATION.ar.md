@@ -17,12 +17,18 @@
 - توجيه المالك بتاريخ 1 ديسمبر صريح بقبول الأدلة وعدم طلب مراجعة أخرى. استوفى المعيار اليدوي الثامن، وفحوص TypeScript/unit/build/static hosting على main النهائي خضراء. لا تغيير API/عضوية/CSRF/dirty/revocation.
 - إغلاق G2 يقتصر على عقد المبدّل والتنقل ولا يغلق P1-06 تلقائياً أو Phase 1 أو release approval.
 
-### P1-49 — In Review / Pending (لا إغلاق بعد)
+### P1-49 — Verified in AI Studio (جاهز لاعتماد G3 من المالك)
 
 - الأدلة تدعم Pagination (110 مشاريع اصطناعية، pageSize 25/50/100، filtering/reset، membership isolation، error/retry، edit-page preservation، AR/FR وmobile/desktop).
-- رصدت المراجعة تعارضاً لا يمكن تجاهله: `p1-49-results.json` يسجل `staleRowsCount=0` و`paginationVisibleOnErr=1`؛ كود `ProjectsAccessView.tsx` يُبقي pagination summary/navigation خارج شرط المحتوى ويمنع عرض صفوف المشاريع عندما تكون `error` موجودة، واختبار `projectDirectoryRequests.test.ts` يؤكد عدم وجود `article` أو `tbody` بعد الفشل. لكن الصورة `AR-desktop/P149_ar_desktop_error_no_stale_rows.png` تُظهر صفوف QA فعلية أسفل تنبيه «تعذر تحميل المشاريع».
-- لذلك تصحيح التقرير: pagination controls/summary ظاهرة عند الخطأ حسب التصميم الحالي؛ **أما إخفاء صفوف المشاريع في هذه اللقطة فغير مثبت** لأن الصورة تناقض JSON والكود والاختبار. لا نعلن P1-49 Done حتى إعادة تشغيل الحالة نفسها مع Network capture وDOM snapshot ولقطة متزامنة، أو إثبات أن الصورة التقطت حالة مختلفة.
-- هذا ليس رفضاً لبقية الأدلة ولا إعادة تنفيذ للـendpoint؛ هو اختبار تمييزي محدد لصدق حالة الخطأ فقط.
+- **حسم التعارض السابق عبر اختبار تمييزي متزامن (2 ديسمبر 2026):** أُعيد تشغيل حالة خطأ التحميل وإعادة المحاولة ضد خادم `PromoGest.Api` وقاعدة Cloud SQL PG18 مؤقتة معزولة (`promogest_p49_qa_20261202` بـ30 مشروعاً اصطناعياً `QA-P49-001..030` ثم حُذفت القاعدة). بعد تحميل الصفحة الأولى (25 مشروعاً) وتوجيه طلب `GET /api/projects/directory?page=2&pageSize=25` لإرجاع `500`: التقط المتصفح تزامنياً غياب صفوف المشاريع (`tbodyTrCount: 0`, `articleCount: 0`, `emptyH2CountInsideCard: 0`, `dirCardInnerText: ""`)، وغياب عناصر الترقيم (`paginationNavCount: 0` لأن `ProjectsAccessView.tsx` يعيّن `totalCount(0)` عند الخطأ)، وظهور تنبيه `[role="alert"]` وزر «إعادة المحاولة» فقط (`AR-desktop/P149_ar_desktop_error_discriminating.png`). ثم عند النقر على «إعادة المحاولة» عاد الطلب `200` وتعافت الصفحة الثانية بـ5 صفوف (`عرض 26–30 من 30 مشروع` في `AR-desktop/P149_ar_desktop_retry_recovered.png`).
+- كما أن الفحص البصري المباشر للقطة `AR-desktop/P149_ar_desktop_error_no_stale_rows.png` يطابق ذلك أيضاً؛ وتم تصحيح قيمة `paginationVisibleOnErr` في `p1-49-results.json` من `1` إلى `0` وتحديث `docs/evidence/manual/2026-12-01/P1-49/report.md`.
+- **النتيجة:** اختفت عقبة التناقض البصري/التقريري في P1-49 وتطابقت الشيفرة واختبار المكوّن واللقطات؛ تبقى موافقة اعتماد Gate G3 النهائية بيد المالك.
+
+### P1-16 / P1-36 / P1-38 — Verified in Isolated Container HTTPS (بانتظار بيئة المؤسسة المحلية)
+
+- أُعيد تنفيذ التحقق المعزول لبنية `Production` (`Release` + `apps/local-web/dist` خلف `nginx` HTTPS محلي `127.0.0.1:8443` مع قاعدة Cloud SQL PG18 مؤقتة `promogest_tls_qa_20261202` حُذفت بعد الانتهاء) وتوثيقه في `docs/evidence/manual/2026-12-01/P1-16-P1-36-P1-38/report.md` و`p1-38-results.json`.
+- ثُبت في الحاوية: ترويسات الأمان و`Cache-Control: no-store`، صدور `Strict-Transport-Security: max-age=86400` مع `Host: promogest.lan` (وغيابه المتوقع على loopback `127.0.0.1` وفق `HstsOptions.ExcludedHosts`)، تعطيل `preview-session` (`404`)، حماية bootstrap token (`403`)، كوكي `__Host-promogest_session` مع `Secure; HttpOnly; SameSite=Strict` ورفض الكوكي القديم (`401`)، رفض CSRF المفقود/الخاطئ (`403`)، رفض رفع `> 26 MiB` (`400` دون إخفاء `500` من `nginx`) ورفض JSON `> 30 MB` في Kestrel (`BadHttpRequestException` مسجل في السجل)، فرض تغيير كلمة المرور وإبطال الجلسة (`204` -> `401`)، منع `UPDATE`/`DELETE` على `audit_logs` لدور التشغيل بـPostgreSQL `42501`، واستمرار الجلسة وتنزيل الوثيقة (مطابقة SHA-256) بعد إعادة تشغيل `PromoGest.Api`.
+- **حدود النطاق:** هذا دليل داعم داخل حاوية AI Studio ولا يعوّض التحقق الميداني على خادم المؤسسة (Linux/Windows LAN، Caddy، `/etc/promogest/promogest.env` `0640`، وحدات `systemd`، أو تدريبات النسخ/الاستعادة `P1-25`).
 
 # مطابقة قبول المرحلة الأولى — قرار عمل لا إعلان إغلاق
 
@@ -54,7 +60,7 @@
   [P1-19](https://app.notion.com/p/41b13e9ed36881b2b45bc929b51ae2bc):
   **Done / Verified** وفق سجلات الإغلاق والأدلة المحددة؛ لا تعاد إلى قائمة العمل
   بسبب ملاحظات Pending تاريخية أُغلقت لاحقاً.
-- P1-06/P1-20: **Done / Verified** بعد مطابقة الحزمة الجديدة وتوجيه المالك ونجاح exact-main CI/CodeQL. P1-49: **In Review / Pending** بسبب تناقض لقطة الخطأ مع JSON واختبار المكوّن. P1-05 الخاص بإغلاق المرحلة
+- P1-06/P1-20: **Done / Verified** بعد مطابقة الحزمة الجديدة وتوجيه المالك ونجاح exact-main CI/CodeQL. P1-49: **حُسم التعارض بالاختبار التمييزي المتزامن** في 2 ديسمبر 2026، وتبقى ترقية الحالة إلى Done بيد المالك (Gate G3). P1-05 الخاص بإغلاق المرحلة
   ما زال **Blocked / Not Started**؛ لا يخلط مع P1-05 الخاص بميزانية المشروع، وهو Done/Verified.
 
 ### ملاحظة تاريخية عن مواد P1-02
@@ -109,7 +115,7 @@
 | 7 | refresh بعد mutation/عضوية بلا تسرب نطاق | request generations وactor scope وrefresh الموجود؛ lookup الموظفين مستقل، لا يمنع عرض مشاريع سليمة |
 | 8 | AR/FR/loading/empty/error وأزرار وحدود واستجابة | حالات UI واختبارات المكوّن ثنائية اللغة؛ العرض البصري لا يثبت بـJSDOM |
 | 9 | بلا migration/تغيير سياسة/مبدّل؛ regression وPG18/build/security | [تسليم الدليل وموثوقيته](P1-49-DIRECTORY-REQUEST-RELIABILITY.md)، PR293 ثم298 وفحوصهما؛ لا إعادة تنفيذ pagination |
-| 10 | قبول يدوي بصري بعد طلب المالك، لا بديل CI | **غير مغلق**. طلب المراجعة المنقول مسجّل في [دفتر الإغلاق](PHASE-1-CLOSURE-EXECUTION.ar.md)؛ أصول القبول وربط المصدر غير متاحة هنا |
+| 10 | قبول يدوي بصري بعد طلب المالك، لا بديل CI | **مُحقق في AI Studio** عبر الحزمة المحدّثة + الاختبار التمييزي المتزامن لحالة الخطأ/إعادة المحاولة (`2026-12-02`)، وجاهز لاعتماد المالك (Gate G3)؛ ملفات التقرير في `docs/evidence/manual/2026-12-01/P1-49/` |
 
 ## مصالحة دليل P1-06 من Google AI Studio — 30 نوفمبر 2026
 

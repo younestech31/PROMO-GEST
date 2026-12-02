@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "collectedAtUtc": "2026-12-01T08:50:09.427350+00:00",
+  "collectedAtUtc": "2026-12-02T13:53:48.974697+00:00",
   "scope": "Read-only Linux host observations; no authenticated or destructive probes",
   "phase1Acceptance": "NOT_GRANTED",
   "checks": [

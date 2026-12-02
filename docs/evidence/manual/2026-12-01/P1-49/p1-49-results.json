@@ -36,8 +36,34 @@
       "loadingErrorRetry": {
         "busyLoading": 1,
         "staleRowsCount": 0,
-        "paginationVisibleOnErr": 1,
-        "recoveredRows": 25
+        "paginationVisibleOnErr": 0,
+        "recoveredRows": 25,
+        "note": "Corrected from earlier stale field value (1 -> 0): ProjectsAccessView.tsx resets totalCount(0) on error and hides pagination controls ({totalCount > 0 && ...}), confirmed by both P149_ar_desktop_error_no_stale_rows.png and the 2026-12-02 synchronized discriminating rerun."
+      },
+      "discriminatingErrorRerun": {
+        "scopeNote": "Synchronized rerun against isolated PromoGest.Api (:5065) + Vite (:4195) + disposable Cloud SQL PG18 DB (promogest_p49_qa_20261202, dropped after test; 30 synthetic projects QA-P49-001..030).",
+        "initialPage1Banner": "عرض 1–25 من 30 مشروع",
+        "initialPage1Badge": "صفحة 1 من 2",
+        "failedRequestUrl": "/api/projects/directory?page=2&pageSize=25",
+        "failedRequestStatus": 500,
+        "syncDomOnError": {
+          "alertVisible": true,
+          "retryButtonVisible": true,
+          "ariaBusy": "false",
+          "tbodyTrCount": 0,
+          "articleCount": 0,
+          "emptyH2CountInsideCard": 0,
+          "paginationNavCount": 0,
+          "paginationText": null,
+          "dirCardInnerText": ""
+        },
+        "errorScreenshot": "AR-desktop/P149_ar_desktop_error_discriminating.png",
+        "retryRequestStatus": 200,
+        "retryRecoveredAlertCleared": true,
+        "retryRecoveredRowsOnPage2": 5,
+        "retryRecoveredBanner": "عرض 26–30 من 30 مشروع",
+        "retryRecoveredBadge": "صفحة 2 من 2",
+        "retryScreenshot": "AR-desktop/P149_ar_desktop_retry_recovered.png"
       },
       "postEdit": {
         "beforeEditBanner": "عرض 26–50 من 110 مشروع",

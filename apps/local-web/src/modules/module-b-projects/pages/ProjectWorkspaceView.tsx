@@ -442,15 +442,6 @@ export function ProjectWorkspaceView({
 
   return (
     <div className="space-y-5">
-      {/* Persistent Project Identity Strip */}
-      <ProjectIdentityStrip
-        project={project}
-        language={language}
-        isPinned={isPinned}
-        onTogglePin={() => onTogglePin(project.id)}
-        onBrowseDirectory={onNavigateProjectsDirectory}
-      />
-
       {/* Section PageHeader */}
       {section !== 'reports' && (
         <PageHeader

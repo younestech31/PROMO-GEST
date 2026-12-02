@@ -109,6 +109,13 @@ def verify_project_switcher_contract(page, lang, device, out):
         page.keyboard.press('Control+Shift+k')
         expect(dialog).to_have_count(0)
 
+        page.goto(BASE + '/projects')
+        directory_search = page.locator('input[type="search"]').first
+        expect(directory_search).to_be_visible()
+        directory_search.focus()
+        page.keyboard.press('Control+k')
+        expect(page.get_by_role('dialog')).to_have_count(0)
+
     page.set_viewport_size(original_viewport)
     page.goto(BASE + '/')
     page.screenshot(path=out/'p1-20-single-global-switcher.png')

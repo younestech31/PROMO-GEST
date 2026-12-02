@@ -67,11 +67,14 @@ def verify_project_switcher_contract(page, lang, device, out):
         assert trigger.get_attribute('title')
         if viewport['width'] < 1024:
             page.get_by_role('button', name='Open menu', exact=True).click()
-        assert page.locator('nav[aria-label="Main navigation"] button').filter(
+        directory_navigation = page.locator('nav[aria-label="Main navigation"] button').filter(
             has_text=directory_label
-        ).count() >= 1, 'Project Directory navigation must remain available'
+        )
+        assert directory_navigation.count() >= 1, 'Project Directory navigation must remain available'
         if viewport['width'] < 1024:
-            page.get_by_role('button', name='Close menu', exact=True).click()
+            directory_navigation.first.click()
+            expect(page).to_have_url(BASE + '/projects')
+            page.goto(BASE + '/')
         directory_action = (
             'إدارة المشاريع وصلاحيات الفرق' if lang == 'ar'
             else 'Gérer les projets et les accès'

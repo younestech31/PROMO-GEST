@@ -73,7 +73,17 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
             'button', name='مساحة المؤسسة' if lang == 'ar' else 'Espace Organisation', exact=True).click()
         expect(p06_page).to_have_url(base + '/')
         switcher_trigger = p06_page.locator('button[aria-haspopup="dialog"]')
-        expect(switcher_trigger).to_have_count(1)
+        if switcher_trigger.count() != 1:
+            diagnostic = {
+                'url': p06_page.url,
+                'auth_status': actor_ctx.request.get('/api/auth/me').status,
+                'header_count': p06_page.locator('header').count(),
+                'aria_dialog_button_count': p06_page.locator('button[aria-haspopup="dialog"]').count(),
+                'body_text': p06_page.locator('body').inner_text()[:1200],
+            }
+            print('P1-06 switcher-trigger diagnostic: ' + json.dumps(diagnostic), flush=True)
+            p06_page.screenshot(path=out / 'p1-06-switcher-trigger-diagnostic.png')
+            raise AssertionError('Expected one global project-switcher trigger after returning to organization workspace')
         switcher_trigger.click()
         switcher_dialog = p06_page.get_by_role('dialog')
         expect(switcher_dialog).to_be_visible()

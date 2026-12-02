@@ -46,6 +46,60 @@ def organization_update_payload(organization, legal_name):
     }
 
 
+def verify_project_switcher_contract(page, lang, device, out):
+    """Exercise the sole global switcher on the actual organization overview route."""
+    direction = 'rtl' if lang == 'ar' else 'ltr'
+    directory_label = 'المشاريع' if lang == 'ar' else 'Projets'
+    dialog_label = 'مبدّل المشروع الصريح' if lang == 'ar' else 'Sélecteur explicite de projet'
+    original_viewport = page.evaluate('({width: window.innerWidth, height: window.innerHeight})')
+
+    for viewport in (
+        {'width': 1440, 'height': 900},
+        {'width': 390, 'height': 844},
+        {'width': 375, 'height': 812},
+    ):
+        page.set_viewport_size(viewport)
+        page.goto(BASE + '/')
+        expect(page.locator('html')).to_have_attribute('dir', direction)
+        trigger = page.locator('button[aria-haspopup="dialog"]')
+        expect(trigger).to_have_count(1)
+        expect(trigger).to_be_visible()
+        assert trigger.get_attribute('title')
+        assert page.locator('nav[aria-label="Main navigation"] button').filter(
+            has_text=directory_label
+        ).count() >= 1, 'Project Directory navigation must remain available'
+        assert page.get_by_text(
+            'المتابعة في مشروع عقاري' if lang == 'ar' else 'Continuer dans un projet',
+            exact=True
+        ).count() == 0, 'Overview must not render a second project-switcher section'
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), (
+            f'Unexpected horizontal overflow at {viewport["width"]}x{viewport["height"]}'
+        )
+
+        page.keyboard.press('Control+k')
+        dialog = page.get_by_role('dialog', name=dialog_label, exact=True)
+        expect(dialog).to_be_visible()
+        assert dialog.get_attribute('dir') == direction
+        searchbox = dialog.get_by_role('searchbox')
+        searchbox.focus()
+        page.keyboard.press('Control+k')
+        expect(dialog).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(dialog).to_have_count(0)
+        assert trigger.evaluate('(element) => element === document.activeElement'), (
+            'Closing the switcher must restore focus to the global trigger'
+        )
+
+        page.keyboard.press('Control+Alt+k')
+        expect(dialog).to_have_count(0)
+        page.keyboard.press('Control+Shift+k')
+        expect(dialog).to_have_count(0)
+
+    page.set_viewport_size(original_viewport)
+    page.goto(BASE + '/')
+    page.screenshot(path=out/'p1-20-single-global-switcher.png')
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome')
     ctx = browser.new_context(base_url=BASE, viewport=viewport)
@@ -55,6 +109,8 @@ with sync_playwright() as pw:
     assert counts() == '0|0|0'
     assert ctx.request.get('/api/setup/status').json()['isInitialized'] is False
     page.goto(BASE)
+    page.keyboard.press('Control+k')
+    expect(page.get_by_role('dialog')).to_have_count(0)
     page.get_by_role('button', name='العربية' if lang == 'ar' else 'Français', exact=True).click()
     direction = 'rtl' if lang == 'ar' else 'ltr'
     expect(page.locator('html')).to_have_attribute('dir', direction)
@@ -83,6 +139,7 @@ with sync_playwright() as pw:
     with page.expect_response('**/api/auth/login') as login:
         page.locator('button[type=submit]').click()
     assert login.value.status == 200
+    verify_project_switcher_contract(page, lang, device, out)
     # Independent client, same disposable session, held only in memory.
     previous = pw.request.new_context(base_url=BASE, storage_state=ctx.storage_state())
     assert previous.get('/api/auth/me').status == 200
@@ -1078,6 +1135,8 @@ with sync_playwright() as pw:
     expect(page.locator('#login-username')).to_be_visible()
     assert ctx.request.get('/api/auth/me').status == 401
     assert previous.get('/api/auth/me').status == 401
+    page.keyboard.press('Control+k')
+    expect(page.get_by_role('dialog')).to_have_count(0)
     page.goto(BASE + '/admin/users')
     page.reload()
     expect(page.locator('#login-username')).to_be_visible()

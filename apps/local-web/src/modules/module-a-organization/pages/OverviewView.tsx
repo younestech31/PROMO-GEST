@@ -5,7 +5,6 @@ import {
   Building2,
   FolderKanban,
   MapPin,
-  Pin,
   ShieldCheck,
   Users,
   Users2,
@@ -18,46 +17,28 @@ import {
   canReadPartyDirectory,
   canViewAuditLogs,
 } from '@/core/permissions/permissionPolicy';
-import {
-  filterAuthorizedPreferenceIds,
-  type ProjectNavigationPreferences,
-} from '@/shared/utils/navigationPreferences';
 import type { AppRouteState } from '@/core/modules/routeTypes';
 import { ERP_MODULE_REGISTRY as ERP_MODULE_CATALOG } from '@/core/modules/registry';
 import { ModuleStateTag, PageHeader } from '@/shared/components/PageHeader';
-import { formatProjectStatus } from '@/shared/components/ProjectIdentityStrip';
 
 interface OverviewViewProps {
   session: SessionResponse;
   language: AppLanguage;
   projects: ProjectDto[];
-  preferences: ProjectNavigationPreferences;
+  primaryProjectId: string | null;
   onNavigate: (route: AppRouteState) => void;
-  onOpenSwitcher: () => void;
 }
 
 export function OverviewView({
   session,
   language,
   projects,
-  preferences,
+  primaryProjectId,
   onNavigate,
-  onOpenSwitcher,
 }: OverviewViewProps) {
   const isArabic = language === 'ar';
   const t = getTranslations(language);
   const DirectionArrow = isArabic ? ArrowLeft : ArrowRight;
-
-  const pinnedProjects = filterAuthorizedPreferenceIds(preferences.pinnedProjectIds, projects);
-  const pinnedIds = new Set(pinnedProjects.map((p) => p.id));
-  const recentProjects = filterAuthorizedPreferenceIds(preferences.recentProjectIds, projects).filter(
-    (p) => !pinnedIds.has(p.id)
-  );
-  const continueProjects = [...pinnedProjects, ...recentProjects, ...projects.filter(
-    (p) => !pinnedIds.has(p.id) && !recentProjects.some((r) => r.id === p.id)
-  )].slice(0, 4);
-
-  const primaryProjectId = continueProjects[0]?.id ?? null;
 
   return (
     <div className="space-y-8">
@@ -142,77 +123,6 @@ export function OverviewView({
           </dl>
         </section>
       </div>
-
-      {/* Continue in Project — explicit selection, never auto-entered */}
-      <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              {isArabic ? 'المتابعة في مشروع عقاري' : 'Continuer dans un projet'}
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {isArabic
-                ? 'اختر مشروعاً من قائمة صلاحياتك الفعلية أو استخدم مبدّل المشاريع الصريح.'
-                : 'Sélectionnez explicitement un projet autorisé ou ouvrez le sélecteur rapide.'}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenSwitcher}
-              className="rounded border border-teal-700 bg-teal-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
-            >
-              {isArabic ? 'مبدّل المشروع (Ctrl+K)' : 'Sélecteur projet (Ctrl+K)'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ kind: 'org', section: 'projects' })}
-              className="rounded border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              {isArabic ? 'كل المشاريع' : 'Tous les projets'}
-            </button>
-          </div>
-        </div>
-
-        {continueProjects.length === 0 ? (
-          <div className="rounded border border-dashed border-slate-300 px-4 py-6 text-center text-xs text-slate-500">
-            {t.projects.emptyTitle} — {t.projects.emptyBody}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {continueProjects.map((project) => {
-              const isPinned = pinnedIds.has(project.id);
-              return (
-                <button
-                  key={project.id}
-                  type="button"
-                  onClick={() => onNavigate({ kind: 'project', projectId: project.id, section: 'overview' })}
-                  className="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-4 py-3 text-start hover:border-teal-700 hover:bg-slate-50 transition-colors"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span dir="ltr" className="font-data text-xs font-bold text-teal-900">
-                        {project.code}
-                      </span>
-                      <span className="text-sm font-semibold text-slate-900 truncate">
-                        {isArabic ? project.nameAr : project.nameFr}
-                      </span>
-                      {isPinned && <Pin className="h-3 w-3 text-teal-700 shrink-0" aria-hidden="true" />}
-                    </div>
-                    <div className="text-xs text-slate-500 truncate">
-                      <span className="font-data">{project.wilayaCode}</span> {project.wilayaName} ·{' '}
-                      {formatProjectStatus(project.status, language)} ·{' '}
-                      <span className="font-data">{project.actualUnitsCount}</span>{' '}
-                      {isArabic ? 'وحدات' : 'unités'}
-                    </div>
-                  </div>
-                  <DirectionArrow className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
 
       {/* Authorized Organization Actions */}
       <section className="bg-white border border-slate-200 rounded-lg p-6">

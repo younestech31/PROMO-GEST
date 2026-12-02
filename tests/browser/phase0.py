@@ -71,7 +71,7 @@ def verify_project_switcher_contract(page, lang, device, out):
             has_text=directory_label
         ).count() >= 1, 'Project Directory navigation must remain available'
         if viewport['width'] < 1024:
-            page.get_by_role('button', name='Close navigation menu', exact=True).click()
+            page.get_by_role('button', name='Close menu', exact=True).click()
         directory_action = (
             'إدارة المشاريع وصلاحيات الفرق' if lang == 'ar'
             else 'Gérer les projets et les accès'

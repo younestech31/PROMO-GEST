@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FolderKanban, LoaderCircle, Pin, Search, X } from 'lucide-react';
+import { FolderKanban, LoaderCircle, Pin, PinOff, Search, X } from 'lucide-react';
 import type { AppLanguage, ProjectDto } from '@/types/erp';
 import { apiClient, ApiError } from '@/core/api/apiClient';
 import { translateApiError } from '@/core/localization/translations';
@@ -14,6 +14,7 @@ interface ProjectSwitcherModalProps {
   authorizedProjects: ProjectDto[];
   preferences: ProjectNavigationPreferences;
   onSelectProject: (project: ProjectDto) => void;
+  onTogglePin: (projectId: string) => void;
   onBrowseDirectory: () => void;
   onClose: () => void;
 }
@@ -25,6 +26,7 @@ export function ProjectSwitcherModal({
   authorizedProjects,
   preferences,
   onSelectProject,
+  onTogglePin,
   onBrowseDirectory,
   onClose,
 }: ProjectSwitcherModalProps) {
@@ -105,25 +107,26 @@ export function ProjectSwitcherModal({
             : 'border-slate-200 bg-white hover:border-teal-600 hover:bg-slate-50'
         }`}
       >
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span dir="ltr" className="font-data text-xs font-bold text-teal-900">
-              {project.code}
-            </span>
+            <span dir="ltr" className="font-data text-xs font-bold text-teal-900">{project.code}</span>
             <span className="text-sm font-semibold text-slate-900 truncate">{primaryName}</span>
-            {active && (
-              <span className="rounded border border-teal-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-teal-800">
-                {isArabic ? 'نشط' : 'Actif'}
-              </span>
-            )}
+            {active && <span className="rounded border border-teal-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-teal-800">{isArabic ? 'المشروع الحالي' : 'Actif'}</span>}
           </div>
-          <div className="mt-0.5 text-xs text-slate-500 truncate">
-            <span className="font-data">{project.wilayaCode}</span> {project.wilayaName} — {project.municipality}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <span>{project.wilayaCode} {project.wilayaName} — {project.municipality}</span>
+            <span className="font-medium text-slate-700">{formatProjectStatus(project.status, language)}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+            <span>{isArabic ? 'العمارات' : 'Bâtiments'}: <b className="font-data">{project.actualBuildingsCount}/{project.plannedBlocksCount}</b></span>
+            <span>{isArabic ? 'الوحدات' : 'Unités'}: <b className="font-data">{project.actualUnitsCount}/{project.plannedUnitsCount}</b></span>
           </div>
         </div>
-        <span className="shrink-0 text-[11px] font-medium text-slate-600">
-          {formatProjectStatus(project.status, language)}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" aria-label={preferences.pinnedProjectIds.includes(project.id) ? (isArabic ? 'إلغاء تثبيت المشروع' : 'Désépingler') : (isArabic ? 'تثبيت المشروع' : 'Épingler')} title={preferences.pinnedProjectIds.includes(project.id) ? (isArabic ? 'إلغاء التثبيت' : 'Désépingler') : (isArabic ? 'تثبيت' : 'Épingler')} onClick={(event) => { event.stopPropagation(); onTogglePin(project.id); }} className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-teal-800">
+            {preferences.pinnedProjectIds.includes(project.id) ? <PinOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Pin className="h-3.5 w-3.5" aria-hidden="true" />}
+          </button>
+        </div>
       </button>
     );
   };

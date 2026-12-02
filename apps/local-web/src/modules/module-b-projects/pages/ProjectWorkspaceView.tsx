@@ -52,7 +52,7 @@ import { getModuleDefinition } from '@/core/modules/registry';
 import type { ModuleCode } from '@/core/modules/moduleCodes';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from '@/shared/components/StateViews';
-import { ProjectIdentityStrip, formatProjectStatus } from '@/shared/components/ProjectIdentityStrip';
+import { formatProjectStatus } from '@/shared/components/ProjectIdentityStrip';
 import { FormField, inputBaseClass } from '@/shared/components/FormField';
 import { ProjectStructureModal } from '@/modules/module-c-structure';
 import { ProjectSalesReservationsModal } from '@/modules/module-e-reservations';
@@ -75,8 +75,6 @@ interface ProjectWorkspaceViewProps {
   section: ProjectWorkspaceSection;
   currentUser: AuthenticatedUser;
   language: AppLanguage;
-  isPinned: boolean;
-  onTogglePin: (projectId: string) => void;
   onNavigateSection: (section: ProjectWorkspaceSection) => void;
   onNavigateOrgHome: () => void;
   onNavigateProjectsDirectory: () => void;
@@ -112,8 +110,6 @@ export function ProjectWorkspaceView({
   section,
   currentUser,
   language,
-  isPinned,
-  onTogglePin,
   onNavigateSection,
   onNavigateOrgHome,
   onNavigateProjectsDirectory,

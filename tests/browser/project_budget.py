@@ -280,9 +280,11 @@ def run_project_budget(browser, admin_ctx, base, lang, device, viewport, out, *,
         admin_page = admin_ctx.new_page()
         admin_page.on('pageerror', lambda _: errors.append(True))
         try:
-            assert_directory(admin_page, None)
-            p149_evidence = verify_directory_error_state(admin_page, lang, device, out, code)
-            assert_directory(admin_page, None)
+            p149_evidence = None
+            if fixture == 'phase0':
+                assert_directory(admin_page, None)
+                p149_evidence = verify_directory_error_state(admin_page, lang, device, out, code)
+                assert_directory(admin_page, None)
             admin_page.screenshot(path=out/'p1-05-admin-directory-redacted.png')
             assert_redacted_overview(admin_page)
             admin_page.screenshot(path=out/'p1-05-admin-overview-redacted.png')

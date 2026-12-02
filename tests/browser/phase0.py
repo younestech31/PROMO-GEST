@@ -1052,7 +1052,7 @@ with sync_playwright() as pw:
         'claim of infrastructure outage. Automated CI evidence only.'
     )
 
-    p05_evidence = run_project_budget(browser, ctx, BASE, lang, device, viewport, out)
+    p05_evidence, p149_evidence = run_project_budget(browser, ctx, BASE, lang, device, viewport, out)
     p10_evidence = run_commercialization_review(ctx, BASE, lang, device, out)
 
     p17_fresh_context.close()
@@ -1095,6 +1095,7 @@ with sync_playwright() as pw:
                     P1_20=p20_1_20_evidence,
                     P1_06=p06_evidence,
                     P1_05=p05_evidence,
+                    P1_49=p149_evidence,
                     P1_10=p10_evidence,
                     mode='automated real-browser; not manual acceptance')
     (out/'result.json').write_text(json.dumps(evidence, indent=2)+'\n')

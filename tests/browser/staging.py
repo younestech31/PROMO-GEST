@@ -201,8 +201,9 @@ def run(lang, device, phase):
             page.goto(BASE + '/organization/profile')
             expect(page.get_by_role('main').get_by_text(fixture['organization'], exact=True)).to_be_visible()
             page.screenshot(path=out/'05-profile-after-restart.png')
-            result['budgetEvidence'] = run_project_budget(
+            budget_evidence, _ = run_project_budget(
                 browser, ctx, BASE, lang, device, viewport, out, fixture='staging')
+            result['budgetEvidence'] = budget_evidence
             checks['production_budget_authorization_matrix'] = True
             run_organization_permissions(browser, ctx, BASE, lang, device, viewport, out)
             run_project_team(browser, ctx, BASE, lang, device, viewport, out)

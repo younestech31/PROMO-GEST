@@ -650,6 +650,7 @@ export function App() {
       if (
         isSwitcherShortcut &&
         session &&
+        setupState.isInitialized &&
         !session.user.mustChangePasswordAtNextLogin &&
         !shouldIgnoreGlobalShortcut(event.target as HTMLElement)
       ) {
@@ -660,13 +661,13 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [session]);
+  }, [session, setupState.isInitialized]);
 
   useEffect(() => {
-    if (!session || session.user.mustChangePasswordAtNextLogin) {
+    if (!session || !setupState.isInitialized || session.user.mustChangePasswordAtNextLogin) {
       setSwitcherOpen(false);
     }
-  }, [session]);
+  }, [session, setupState.isInitialized]);
 
   const language = session?.user.preferredLanguage ?? unauthenticatedLanguage;
   const isPreviewMode = isViteDevelopmentBuild && isVitePreviewRuntime(health);

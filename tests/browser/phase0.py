@@ -123,6 +123,7 @@ with sync_playwright() as pw:
     assert counts() == '0|0|0'
     assert ctx.request.get('/api/setup/status').json()['isInitialized'] is False
     page.goto(BASE)
+    page.evaluate('document.activeElement?.blur()')
     page.keyboard.press('Control+k')
     expect(page.get_by_role('dialog')).to_have_count(0)
     page.get_by_role('button', name='العربية' if lang == 'ar' else 'Français', exact=True).click()
@@ -216,6 +217,7 @@ with sync_playwright() as pw:
     assert response and response.status == 200
     employee_page.reload()
     expect(employee_page.get_by_role('heading', name=change_title)).to_be_visible()
+    employee_page.evaluate('document.activeElement?.blur()')
     employee_page.keyboard.press('Control+k')
     expect(employee_page.get_by_role('dialog')).to_have_count(0)
     employee_page.screenshot(path=out/'04-temporary-password-required.png')
@@ -1151,6 +1153,7 @@ with sync_playwright() as pw:
     expect(page.locator('#login-username')).to_be_visible()
     assert ctx.request.get('/api/auth/me').status == 401
     assert previous.get('/api/auth/me').status == 401
+    page.evaluate('document.activeElement?.blur()')
     page.keyboard.press('Control+k')
     expect(page.get_by_role('dialog')).to_have_count(0)
     page.goto(BASE + '/admin/users')

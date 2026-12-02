@@ -1,4 +1,17 @@
-## أحدث تسليم — مصالحة أدلة 1 ديسمبر وإغلاق P1-06 وP1-20
+## أحدث تسليم — PR #334 verified؛ تصحيح P1-20 وP1-49 قيد التحقق — 2 ديسمبر 2026
+
+- **main:** `ebebc457db8eefd6721d2ca1125e1a71d012d499`. PR #334 مدمج؛ exact-main CI #46914300374 SUCCESS، وجميع check-runs السبعة على SHA النهائي SUCCESS (Frontend، Documentation، Windows، .NET 10 + PostgreSQL 18، Production HTTPS، CodeQL C# وJavaScript/TypeScript).
+- **P1-06 — Done / Verified:** قبول المالك لحزمة 1 ديسمبر محفوظ؛ M-04 عولج باختبار AppContentRouter الفعلي ورفض API 401 للحساب غير النشط. PR #336 يوحّد الوثيقة التاريخية مع الحالة النهائية، وفحوصه ما زالت جارية.
+- **P1-08 — Done / Verified:** سياسة القراءة المنفصلة مطبقة: Permits = construction OR documents؛ Correspondence/Other = documents only. PR #317 preview parity وPR #318 construction-only API tests مدمجان وفحوصهما ناجحة.
+- **P1-20 — In Review / Pending:** فحص main كشف استمرار زر مبدّل ثانٍ داخل OverviewView رغم تقرير 23/23 وقبول 1 ديسمبر. PR #335 يزيله، يستخرج اختيار primaryProjectId من قائمة المشاريع المصرح بها، ويضيف حماية Ctrl/Cmd+K واختبارات Playwright للصفحة `/` عبر AR/FR وثلاثة أحجام. فحوص PR-head لم تنته بعد؛ لا تُستعاد Done قبل exact-main verification والدليل المحدث.
+- **P1-49 — In Review / Pending:** إعادة التشغيل التمييزية في 2 ديسمبر حسمت تعارض الصفوف/الترقيم عند HTTP 500؛ دليل AI Studio وPG18 الداعم مكتمل، لكن Gate G3 وقبول المالك النهائي لا يزالان مطلوبين. PR #333 يضيف اختباراً آلياً Development-only؛ أُصلح فيه تكامل helper tuple مع Production evidence string، وفحوصه ما زالت في مرحلة Production HTTPS export.
+- **PR reconciliation:** #322 مغلق دون دمج واستُبدل بـ#323؛ #330 مغلق دون دمج واستُبدل بـ#331. #324/#329 إصلاحات lockfile سابقة؛ #334 هو الاستعادة النهائية المتحققة. PRs #333/#335/#336 مفتوحة بانتظار CI النهائي.
+- **Manual Verification Register:** 20 بنداً. Phase 1 remains `IN_PROGRESS`; Phases 2–5 gated. لا تغيير production أو بيانات عمل Cloud SQL أو credentials أو security policy أو branch protection.
+- **الخطوة التالية الوحيدة:** إعادة فحص رؤوس PRs #333/#335/#336 بعد terminal CI/CodeQL، ودمج كل PR فقط بعد استيفاء الفحوص المطلوبة؛ ثم التحقق من exact-main قبل تعديل حالة المهام.
+
+---
+
+## تسليم تاريخي — مصالحة أدلة 1 ديسمبر قبل تصحيح مصدر P1-20
 
 - **main:** `a5e77cd0252f0d9a47921e302043483f86764f8c`; exact-main CI #46645268587 SUCCESS 5/5 وCodeQL #46645268596 SUCCESS 2/2.
 - **P1-06 — Done / Verified:** طوبقت معايير M-01..M-32 مع الدليل الدائم (29 PNG وتقرير التشغيل) ونتائج Browser الأربعة؛ M-04 يغلق عبر اختبار AppContentRouter الحقيقي ورفض API 401 للحساب غير النشط، مع إبقاء جلسة browser الحية غير قابلة للتنفيذ وعدم إضعاف invariant المدير الوحيد. المالك وجّه باعتماد الحزمة. لا قبول مؤسسي أو إغلاق Phase 1 implied.

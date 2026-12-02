@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readAppHistoryIndex, withAppHistoryIndex } from '../app/browserHistory';
 import {
   emptyProjectPreferences as emptyStoredProjectPreferences,
+  getPrimaryProjectId as getStoredPrimaryProjectId,
   recordRecentProjectId as recordStoredRecentProjectId,
   togglePinnedProjectId as toggleStoredPinnedProjectId,
 } from '../shared/utils/navigationPreferences';
@@ -101,6 +102,39 @@ test('recent and pinned preferences stay bounded and never expose unauthorized p
   );
 });
 
+
+test('primary project selection prefers authorized pins, then recents, then remaining authorized projects', () => {
+  const authorized = [{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }];
+
+  assert.equal(
+    getStoredPrimaryProjectId(
+      { pinnedProjectIds: ['unauthorized', 'p2'], recentProjectIds: ['p3', 'p1'] },
+      authorized
+    ),
+    'p2'
+  );
+  assert.equal(
+    getStoredPrimaryProjectId(
+      { pinnedProjectIds: ['unauthorized'], recentProjectIds: ['p3', 'p2'] },
+      authorized
+    ),
+    'p3'
+  );
+  assert.equal(
+    getStoredPrimaryProjectId(
+      { pinnedProjectIds: [], recentProjectIds: ['unauthorized'] },
+      authorized
+    ),
+    'p1'
+  );
+  assert.equal(
+    getStoredPrimaryProjectId(
+      { pinnedProjectIds: ['unauthorized'], recentProjectIds: ['also-unauthorized'] },
+      []
+    ),
+    null
+  );
+});
 
 test('stored project navigation preferences update recents and pin state immutably', () => {
   let preferences = emptyStoredProjectPreferences();

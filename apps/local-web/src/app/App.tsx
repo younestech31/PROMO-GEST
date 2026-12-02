@@ -121,7 +121,6 @@ export function AppContentRouter({
   saveActionRef,
   discardActionRef,
 }: AppContentRouterProps) {
-  const [, refreshNavigationPreferences] = useState(0);
   const routeAllowed = canAccessRoute(session.user, activeRoute);
   const primaryProjectId = getPrimaryProjectId(
     loadProjectNavigationPreferences(session.user.id),
@@ -251,6 +250,7 @@ export function AppContentRouter({
 }
 
 export function App() {
+  const [, refreshNavigationPreferences] = useState(0);
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [health, setHealth] = useState<HealthStatusResponse | null>(null);
   const [setupState, setSetupState] = useState<{

@@ -1,3 +1,11 @@
+## Source-level correction addendum — 2 December 2026
+
+The 1 December AI Studio run, its 23/23 recorded N-criteria, 24 retained screenshots and the owner's explicit acceptance of that uploaded evidence remain preserved as historical evidence. This addendum does not erase or re-date that acceptance.
+
+A fresh source check on current main `ebebc457db8eefd6721d2ca1125e1a71d012d499` found that `OverviewView.tsx` still rendered the “Continue in Project / المتابعة في مشروع عقاري” section with its own `onOpenSwitcher` button, while `ErpShellLayout` also rendered the global header trigger. That is a second interactive switcher entry and conflicts with P1-20 Acceptance Criterion 1 (one switcher entry in the global header only). PR #332 was documentation-only and did not change this runtime source; therefore the accepted screenshot report alone cannot establish the current source-level single-entry condition.
+
+The task was reconciled to **In Review / Pending**, capability **IMPLEMENTED_NOT_VERIFIED**, pending [PR #335](https://github.com/younestech31/PROMO-GEST/pull/335). The correction removes the duplicate OverviewView section, preserves the Project Directory routes, moves primary-project selection into a pure helper based only on server-authorized projects, hardens authenticated Ctrl/Cmd+K handling, and adds rendered Playwright coverage for the real `/` route in AR/FR at 1440×900, 390×844 and 375×812. PR-head and exact-main CI must pass before restoring Done/Verified.
+
 # P1-20 — Project Switcher & Navigation Contract Verification Report (`N-01..N-23`)
 
 > **Scope & Authority Notice:** Executed inside Google AI Studio against real `PromoGest.Api` (`Development`) + isolated disposable Cloud SQL PostgreSQL 18 database (`promogest_qa_20261201`, dropped after completion) and Chromium (`playwright-cli`) across all 4 required profiles (`AR-desktop 1440×900`, `AR-mobile 390×844`, `FR-desktop 1440×900`, `FR-mobile 390×844`). The owner explicitly directed on 1 December to accept this uploaded evidence and complete tasks whose criteria are met. This is owner acceptance for P1-20, not institutional release approval or Phase 1 closure.

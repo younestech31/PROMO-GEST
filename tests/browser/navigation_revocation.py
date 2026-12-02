@@ -72,9 +72,24 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
         p06_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
             'button', name='مساحة المؤسسة' if lang == 'ar' else 'Espace Organisation', exact=True).click()
         expect(p06_page).to_have_url(base + '/')
-        cached_project = p06_page.locator('main').get_by_role('button').filter(has_text=code)
-        expect(cached_project).to_have_count(1)
-        checks['real_pin_recent_and_cached_card_before_revocation'] = True
+        switcher_trigger = p06_page.locator('button[aria-haspopup="dialog"]')
+        if switcher_trigger.count() != 1:
+            diagnostic = {
+                'url': p06_page.url,
+                'auth_status': actor_ctx.request.get('/api/auth/me').status,
+                'header_count': p06_page.locator('header').count(),
+                'aria_dialog_button_count': p06_page.locator('button[aria-haspopup="dialog"]').count(),
+                'body_text': p06_page.locator('body').inner_text()[:1200],
+            }
+            print('P1-06 switcher-trigger diagnostic: ' + json.dumps(diagnostic), flush=True)
+            p06_page.screenshot(path=out / 'p1-06-switcher-trigger-diagnostic.png')
+            raise AssertionError('Expected one global project-switcher trigger after returning to organization workspace')
+        switcher_trigger.click()
+        switcher_dialog = p06_page.get_by_role('dialog')
+        expect(switcher_dialog).to_be_visible()
+        cached_project = switcher_dialog.get_by_role('button').filter(has_text=code).first
+        expect(cached_project).to_be_visible()
+        checks['real_pin_recent_and_cached_switcher_entry_before_revocation'] = True
 
         # Keep last-manager protection intact, then revoke through the real admin API.
         assign(replacement_id, 'ProjectManager', True)

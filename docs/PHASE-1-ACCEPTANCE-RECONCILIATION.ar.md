@@ -1,3 +1,11 @@
+## تصحيح قبول P1-20 بعد مطابقة المصدر — 2 ديسمبر 2026
+
+**الحالة التشغيلية الحالية:** P1-06 Done / Verified؛ P1-08 Done / Verified؛ **P1-20 In Review / Pending**؛ P1-49 In Review / Pending. Phase 1 remains `IN_PROGRESS`.
+
+تظل حزمة P1-20 المؤرخة 1 ديسمبر (23/23 و24 PNG) وتوجيه المالك بقبول الأدلة محفوظة كما هي. لكن فحص المصدر الفعلي على main `ebebc457db8eefd6721d2ca1125e1a71d012d499` وجد أن `OverviewView.tsx` ما زال يعرض زر `onOpenSwitcher` في قسم «المتابعة في مشروع عقاري»، بالإضافة إلى مدخل الرأس العام. PR #332 كان توثيقياً ولم يزل هذا المدخل من runtime. لذلك لم يكن معيار «مدخل واحد في الرأس فقط» مستوفى في المصدر، وأُعيدت P1-20 إلى In Review / Pending دون محو قبول المالك التاريخي.
+
+[PR #335](https://github.com/younestech31/PROMO-GEST/pull/335) يزيل المدخل المكرر، يحافظ على دليل المشاريع، ويضيف اختبارات الوحدة وPlaywright على المسار الفعلي `/` في AR/FR عند 1440×900 و390×844 و375×812. فحوص PR-head لم تنته بعد؛ لا تُعاد Done/Verified قبل نجاحها ونجاح exact-main CI/CodeQL، واستكمال دليل القبول المحدث.
+
 ## قرار مصالحة نهائي للأدلة المرفوعة — 1 ديسمبر 2026
 
 **main الدقيق:** `a5e77cd0252f0d9a47921e302043483f86764f8c`; [CI #46645268587](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268587) SUCCESS 5/5؛ [CodeQL #46645268596](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268596) SUCCESS 2/2.
@@ -10,12 +18,12 @@
 - حزمة الدليل: `docs/evidence/manual/2026-11-30/P1-06/ai-studio/`، وملخص المصالحة `docs/evidence/manual/2026-12-01/P1-06/README.md`. أضيفت أدلة logout/discard في CI artifact #46642670245 (4 profiles × 38/38 = 152/152؛ reservations 36/36).
 - توجيه المالك بتاريخ 1 ديسمبر طلب اعتماد الحزمة وإتمام ما استوفى معاييره. لذلك اكتمل قبول G1 للمهمة؛ لا يعني هذا اعتماداً مؤسسياً أو إغلاق Phase 1.
 
-### P1-20 — Done / Verified
+### P1-20 — In Review / Pending (source-level single-entry mismatch; PR #335 open)
 
 - حزمة 1 ديسمبر في `docs/evidence/manual/2026-12-01/P1-20/` توثق N-01..N-15 وN-18..N-23؛ N-16/N-17 مشتركان ومرجعهما الصحيح P1-06.
 - `p1-20-results.json` يقرر 23/23 (21 جديداً + معيارين مشتركين)، و24 PNG عبر AR/FR × Desktop/Mobile. تمت مراجعة أصول الصور، بما فيها Ctrl+K وEscape/focus ومبدّل الهاتف والاتجاهين.
-- توجيه المالك بتاريخ 1 ديسمبر صريح بقبول الأدلة وعدم طلب مراجعة أخرى. استوفى المعيار اليدوي الثامن، وفحوص TypeScript/unit/build/static hosting على main النهائي خضراء. لا تغيير API/عضوية/CSRF/dirty/revocation.
-- إغلاق G2 يقتصر على عقد المبدّل والتنقل ولا يغلق P1-06 تلقائياً أو Phase 1 أو release approval.
+- توجيه المالك بتاريخ 1 ديسمبر صريح بقبول الأدلة وعدم طلب مراجعة أخرى؛ هذا القبول التاريخي محفوظ. لكن فحص المصدر الحالي وجد مدخلاً ثانياً في OverviewView، لذلك لا يُعد المعيار الأول مستوفى في main الحالي. PR #335 هو التصحيح الجاري؛ لا يُعاد Done حتى نجاح اختبارات العرض وexact-main CI/CodeQL.
+- لا تغيير API/عضوية/CSRF/dirty/revocation في هذا التصحيح. إغلاق G2 يقتصر على عقد المبدّل والتنقل ولا يغلق P1-06 تلقائياً أو Phase 1 أو release approval.
 
 ### P1-49 — Verified in AI Studio (جاهز لاعتماد G3 من المالك)
 
@@ -60,7 +68,7 @@
   [P1-19](https://app.notion.com/p/41b13e9ed36881b2b45bc929b51ae2bc):
   **Done / Verified** وفق سجلات الإغلاق والأدلة المحددة؛ لا تعاد إلى قائمة العمل
   بسبب ملاحظات Pending تاريخية أُغلقت لاحقاً.
-- P1-06/P1-20: **Done / Verified** بعد مطابقة الحزمة الجديدة وتوجيه المالك ونجاح exact-main CI/CodeQL. P1-49: **حُسم التعارض بالاختبار التمييزي المتزامن** في 2 ديسمبر 2026، وتبقى ترقية الحالة إلى Done بيد المالك (Gate G3). P1-05 الخاص بإغلاق المرحلة
+- P1-06: **Done / Verified**. P1-20: **In Review / Pending** حتى يدمج PR #335 ويمر exact-main verification. P1-49: **In Review / Pending** بعد حسم تعارض الدليل التقني؛ اعتماد Gate G3 من المالك ما زال مطلوباً. P1-05 الخاص بإغلاق المرحلة
   ما زال **Blocked / Not Started**؛ لا يخلط مع P1-05 الخاص بميزانية المشروع، وهو Done/Verified.
 
 ### ملاحظة تاريخية عن مواد P1-02

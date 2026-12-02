@@ -16,6 +16,7 @@ import {
   type AppRouteState,
 } from './routeRegistry';
 import {
+  getPrimaryProjectId,
   loadProjectNavigationPreferences,
   recordRecentProjectId,
   saveProjectNavigationPreferences,
@@ -98,7 +99,6 @@ interface AppContentRouterProps {
   projects: ProjectDto[];
   activeRoute: AppRouteState;
   onNavigate: (route: AppRouteState) => void;
-  onOpenSwitcher: () => void;
   onProjectVerified: (project: ProjectDto) => void;
   onProjectVerificationFailed: (projectId: string) => void;
   onDirtyChange: (dirty: boolean) => void;
@@ -114,7 +114,6 @@ export function AppContentRouter({
   projects,
   activeRoute,
   onNavigate,
-  onOpenSwitcher,
   onProjectVerified,
   onProjectVerificationFailed,
   onDirtyChange,
@@ -124,6 +123,10 @@ export function AppContentRouter({
 }: AppContentRouterProps) {
   const [, refreshNavigationPreferences] = useState(0);
   const routeAllowed = canAccessRoute(session.user, activeRoute);
+  const primaryProjectId = getPrimaryProjectId(
+    loadProjectNavigationPreferences(session.user.id),
+    projects
+  );
 
   // The refusal stays on screen until the operator acknowledges it. Redirecting in an
   // effect rendered the localized notice for a single frame, which read as a silent
@@ -145,9 +148,8 @@ export function AppContentRouter({
           session={session}
           language={language}
           projects={projects}
-          preferences={loadProjectNavigationPreferences(session.user.id)}
+          primaryProjectId={primaryProjectId}
           onNavigate={onNavigate}
-          onOpenSwitcher={onOpenSwitcher}
         />
       )}
 
@@ -370,6 +372,7 @@ export function App() {
     setPendingNavigation(null);
     setNavigationGuardOpen(false);
     setLogoutFailed(false);
+    setSwitcherOpen(false);
     setSession(null);
     setProjects([]);
     commitRoute(DEFAULT_APP_ROUTE);
@@ -638,17 +641,33 @@ export function App() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        if (!shouldIgnoreGlobalShortcut(event.target as HTMLElement)) {
-          event.preventDefault();
-          setSwitcherOpen(true);
-        }
+      const isSwitcherShortcut =
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === 'k';
+
+      if (
+        isSwitcherShortcut &&
+        session &&
+        setupState?.isInitialized &&
+        !session.user.mustChangePasswordAtNextLogin &&
+        !shouldIgnoreGlobalShortcut(event.target as HTMLElement)
+      ) {
+        event.preventDefault();
+        setSwitcherOpen(true);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [session, setupState?.isInitialized]);
+
+  useEffect(() => {
+    if (!session || !setupState?.isInitialized || session.user.mustChangePasswordAtNextLogin) {
+      setSwitcherOpen(false);
+    }
+  }, [session, setupState?.isInitialized]);
 
   const language = session?.user.preferredLanguage ?? unauthenticatedLanguage;
   const isPreviewMode = isViteDevelopmentBuild && isVitePreviewRuntime(health);
@@ -853,7 +872,6 @@ export function App() {
             projects={projects}
             activeRoute={activeRoute}
             onNavigate={requestNavigation}
-            onOpenSwitcher={() => setSwitcherOpen(true)}
             onProjectVerified={handleProjectVerified}
             onProjectVerificationFailed={handleProjectVerificationFailed}
             onDirtyChange={handleDirtyChange}
@@ -885,6 +903,7 @@ export function App() {
           onClose={() => setChangePasswordOpen(false)}
           onCompleted={() => {
             setChangePasswordOpen(false);
+            setSwitcherOpen(false);
             setSession(null);
             setProjects([]);
             setSetupCompletedNotice(false);

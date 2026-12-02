@@ -11,6 +11,7 @@ test('project switching has one persistent entry point in the global ERP header'
   const identity = readSource('../shared/components/ProjectIdentityStrip.tsx');
   const workspace = readSource('../modules/module-b-projects/pages/ProjectWorkspaceView.tsx');
   const app = readSource('../app/App.tsx');
+  const overview = readSource('../modules/module-a-organization/pages/OverviewView.tsx');
 
   assert.equal((shell.match(/onClick=\{onOpenSwitcher\}/g) ?? []).length, 1);
   assert.doesNotMatch(shell, /onOpenSwitcher\(\)/, 'the sidebar must not open a second switcher');
@@ -20,6 +21,21 @@ test('project switching has one persistent entry point in the global ERP header'
   const workspaceInvocation = app.match(/<ProjectWorkspaceView[\s\S]*?\/>/)?.[0] ?? '';
   assert.notEqual(workspaceInvocation, '', 'App must render the project workspace');
   assert.doesNotMatch(workspaceInvocation, /onOpenSwitcher=/);
+  assert.match(shell, /aria-haspopup="dialog"/);
+  assert.match(shell, /title=\{activeRoute\.kind === 'project'/);
+  assert.match(app, /!event\.altKey &&/);
+  assert.match(app, /!event\.shiftKey &&/);
+  assert.match(app, /session &&[\s\S]*setupState\?\.isInitialized[\s\S]*!session\.user\.mustChangePasswordAtNextLogin/);
+  assert.match(app, /if \(!session \|\| !setupState\?\.isInitialized \|\| session\.user\.mustChangePasswordAtNextLogin\)/);
+  assert.doesNotMatch(overview, /onOpenSwitcher|ProjectNavigationPreferences|continueProjects|المتابعة في مشروع عقاري|Continue in Project/);
+  assert.match(overview, /primaryProjectId/);
+  const organizationTargetIndex = overview.indexOf('mod.orgTargetRoute');
+  const projectTargetIndex = overview.indexOf('mod.projectSection && primaryProjectId');
+  assert.ok(
+    organizationTargetIndex >= 0 && organizationTargetIndex < projectTargetIndex,
+    'organization target routes must keep precedence over project-section fallback'
+  );
+  assert.match(overview, /mod.projectSection\s*\?\s*\{\s*kind: 'org', section: 'projects'/);
 });
 
 test('the sidebar is the only project-section menu while identity and directory actions remain', () => {

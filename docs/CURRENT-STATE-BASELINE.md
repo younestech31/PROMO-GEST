@@ -1,4 +1,16 @@
-## Current operating checkpoint — PR #331 merged; Phase 1 evidence reconciliation — 1 December 2026
+## Current operating checkpoint — PR #334 merged; P1-20 source correction in progress — 2 December 2026
+
+- **Verified live source:** GitHub `main` = `ebebc457db8eefd6721d2ca1125e1a71d012d499`, squash merge of [PR #334](https://github.com/younestech31/PROMO-GEST/pull/334). Exact-main push CI [#46914300374](https://github.com/younestech31/PROMO-GEST/actions/runs/46914300374) completed SUCCESS; all seven direct check-runs on this SHA are terminal SUCCESS (Frontend, Documentation, Windows, .NET 10 + PostgreSQL 18, Production HTTPS export, CodeQL C#, CodeQL JavaScript/TypeScript).
+- **Verified task closures preserved:** P1-06 Done / Verified after owner acceptance and retained 4-profile evidence; P1-08 Done / Verified under the approved read policy (Permits = construction OR documents; Correspondence/Other = documents only). PRs #317/#318 and their checks are merged/passed.
+- **P1-20 correction:** task is **In Review / Pending**, not Done, because current main still had a duplicate OverviewView switcher trigger despite the accepted 1 December report. [PR #335](https://github.com/younestech31/PROMO-GEST/pull/335) removes it and adds real `/` route Playwright coverage across AR/FR × 1440×900, 390×844 and 375×812. PR-head CI is running; no result is claimed yet.
+- **P1-49:** remains In Review / Pending; supporting AI Studio PG18 evidence is recorded, but owner Gate G3 acceptance is still outstanding. [PR #333](https://github.com/younestech31/PROMO-GEST/pull/333) is merged; its PR-head CI/CodeQL passed 13/13, including the Development-only synchronized error/retry browser test and all four Production HTTPS evidence profiles. Exact-main CI on the merge SHA is pending. Gate G3 owner acceptance remains outstanding.
+- **Documentation reconciliation:** [PR #336](https://github.com/younestech31/PROMO-GEST/pull/336) merged as a documentation-only correction; all 13/13 PR-head check-runs passed and historical evidence was preserved.
+- **Superseded/closed without merge:** PR #322 was superseded by merged PR #323; PR #330 was superseded by merged PR #331. No outstanding action remains on those closed PRs. PRs #324/#329 were prior lockfile corrections; #334 is the latest verified lockfile restoration.
+- **Remaining gates:** P1-11, P1-25, P1-36, P1-38 remain In Review / Pending; P1-14, P1-16, P1-34 and P1-05 Phase 1 closure remain Blocked. Phase 1 stays `IN_PROGRESS`; Phases 2–5 remain gated. No production, customer database, Cloud SQL business data, credentials, security policy, or branch protection was changed.
+
+---
+
+## Historical checkpoint — PR #331 merged; Phase 1 evidence reconciliation — 1 December 2026
 
 - **Verified live source:** GitHub `main` = `a5e77cd0252f0d9a47921e302043483f86764f8c`, merge of [PR #331](https://github.com/younestech31/PROMO-GEST/pull/331), integrated on 1 December 2026. [Exact-main CI #46645268587](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268587) SUCCESS 5/5; [CodeQL #46645268596](https://github.com/younestech31/PROMO-GEST/actions/runs/46645268596) SUCCESS 2/2.
 - **Closed from newly accepted evidence:** P1-06 and P1-20 are now Done / Verified in the Execution Backlog. P1-06's M-01..M-32 evidence is reconciled with the inactive-SYSTEM_ADMIN boundary for M-04; P1-20's 23/23 criteria are linked to the 24 PNG evidence set and the owner's explicit 1 December direction to accept the uploaded evidence. This is task acceptance, not institutional release approval.

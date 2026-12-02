@@ -58,7 +58,6 @@ for (const language of ['ar', 'fr'] as AppLanguage[]) {
       createElement(AppContentRouter, {
         session: { user, organization: {} } as SessionResponse, language, health: null, projects: [],
         activeRoute: route, onNavigate: (target) => navigations.push(target),
-        onOpenSwitcher: () => assert.fail('denied route opened switcher'),
         onProjectVerified: () => assert.fail('denied route verified project'),
         onProjectVerificationFailed: () => assert.fail('denied route read project'),
         onDirtyChange: () => assert.fail('denied form mounted'), onOrganizationUpdated: () => {},
@@ -89,7 +88,7 @@ for (const language of ['ar', 'fr'] as AppLanguage[]) {
     const element = (user: AuthenticatedUser) => createElement(Suspense, { fallback: 'loading' },
       createElement(AppContentRouter, {
         session: { user, organization: {} } as SessionResponse, language, health: null, projects: [], activeRoute: route,
-        onNavigate: () => {}, onOpenSwitcher: () => {}, onProjectVerified: () => {},
+        onNavigate: () => {}, onProjectVerified: () => {},
         onProjectVerificationFailed: () => {}, onDirtyChange: () => {}, onOrganizationUpdated: () => {},
         saveActionRef: { current: null }, discardActionRef: { current: null },
       }));

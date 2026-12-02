@@ -80,8 +80,10 @@ export function ProjectSwitcherModal({
   );
 
   const pinnedProjects = useMemo(
-    () => filterAuthorizedPreferenceIds(preferences.pinnedProjectIds, serverProjects),
-    [preferences.pinnedProjectIds, serverProjects]
+    () => filterAuthorizedPreferenceIds(preferences.pinnedProjectIds, serverProjects).filter(
+      (project) => project.id !== currentProjectId
+    ),
+    [preferences.pinnedProjectIds, serverProjects, currentProjectId]
   );
 
   const recentProjects = useMemo(() => {
@@ -90,6 +92,15 @@ export function ProjectSwitcherModal({
       (p) => !pinnedSet.has(p.id) && p.id !== currentProjectId
     );
   }, [preferences.recentProjectIds, pinnedProjects, serverProjects, currentProjectId]);
+
+  const remainingProjects = useMemo(() => {
+    const alreadyListed = new Set([
+      currentProjectId,
+      ...pinnedProjects.map((project) => project.id),
+      ...recentProjects.map((project) => project.id),
+    ].filter((id): id is string => Boolean(id)));
+    return serverProjects.filter((project) => !alreadyListed.has(project.id));
+  }, [serverProjects, currentProjectId, pinnedProjects, recentProjects]);
 
   if (!open) return null;
 
@@ -221,14 +232,16 @@ export function ProjectSwitcherModal({
                 </div>
               )}
 
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-slate-500">
-                  {query.trim()
-                    ? (isArabic ? `نتائج البحث (${serverProjects.length})` : `Résultats (${serverProjects.length})`)
-                    : (isArabic ? `جميع المشاريع المصرح بها (${serverProjects.length})` : `Tous les projets autorisés (${serverProjects.length})`)}
+              {(query.trim() || remainingProjects.length > 0) && (
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {query.trim()
+                      ? (isArabic ? `نتائج البحث (${serverProjects.length})` : `Résultats (${serverProjects.length})`)
+                      : (isArabic ? `مشاريع أخرى (${remainingProjects.length})` : `Autres projets (${remainingProjects.length})`)}
+                  </div>
+                  <div className="space-y-1.5">{(query.trim() ? serverProjects : remainingProjects).map((p) => renderProjectRow(p, 'all'))}</div>
                 </div>
-                <div className="space-y-1.5">{serverProjects.map((p) => renderProjectRow(p, 'all'))}</div>
-              </div>
+              )}
             </>
           )}
         </div>

@@ -1,3 +1,9 @@
+## Owner gate status correction — 2 December 2026
+
+The technical supporting evidence is now reconciled and the automated test slice is merged in [PR #333](https://github.com/younestech31/PROMO-GEST/pull/333). Its PR-head CI/CodeQL passed 13/13, including the Development-only HTTP 503 → cleared rows/pagination → Retry 200 browser scenario and all four Production HTTPS export profiles. Exact-main CI on `0fd78bae1f6c01e0f5be7ff7bc56ad392fa1ac16` is still running.
+
+**No owner Gate G3 approval has been recorded.** The previous `IMPLEMENTED_AND_VERIFIED` label was too strong for the task-level capability because the required owner acceptance remains outstanding. The correct state is `IMPLEMENTED_NOT_VERIFIED`; the task remains In Review / Pending and must not be closed until Gate G3 is accepted.
+
 # P1-49 — Project Directory Reliability Verification Report
 
 > **Scope & Authority Notice:** Executed inside Google AI Studio against real `PromoGest.Api` (`Development`) + isolated disposable Cloud SQL PostgreSQL 18 databases (`promogest_qa_20261201`, 110 synthetic projects `QA-P49-001`..`109` + `QA-MIX-001`, dropped after completion; plus `promogest_p49_qa_20261202` on 2026-12-02, 30 synthetic projects `QA-P49-001`..`030`, dropped after completion, for the synchronized discriminating error/retry rerun). Supporting AI Studio browser verification is complete; final Gate G3 / P1-49 acceptance belongs to the project owner.
@@ -14,7 +20,7 @@
 | 4-Profile RTL/LTR & Responsive (`AR/FR × Desktop/Mobile`) | `PASS` | `ar_mobile_cards: 25`, `ar_mobile_overflow: false`, `fr_desktop_overflow: false`, `fr_mobile_cards: 25`, `fr_mobile_overflow: false` | `AR-mobile/P149_ar_mobile_directory.png`, `FR-desktop/P149_fr_desktop_directory.png`, `FR-mobile/P149_fr_mobile_directory.png` |
 | Membership isolation & zero-project viewer | `PASS` | `qa.limited` saw `2` -> `3` (after add) -> `2` (after removal); `qa.viewer` (0 projects) rendered clean empty state (`emptyTitle: 1`) | `AR-desktop/P149_limited_2_projects_isolation.png`, `AR-desktop/P149_viewer_0_projects_empty.png` |
 
-**Capability State Assessment:** `IMPLEMENTED_AND_VERIFIED` (supporting AI Studio browser & backend suite complete; ready for owner Gate G3 sign-off). The synchronized discriminating browser rerun resolved the prior documentation conflict and matches `ProjectsAccessView.tsx` and `projectDirectoryRequests.test.ts`: directory load errors clear stale project rows, clear `totalCount` (hiding pagination), avoid masquerading as the empty-projects state, and recover cleanly upon retry.
+**Capability State Assessment:** `IMPLEMENTED_NOT_VERIFIED` (supporting AI Studio browser & backend suite complete, but owner Gate G3 acceptance remains pending; keep the task In Review / Pending). The synchronized discriminating browser rerun resolved the prior documentation conflict and matches `ProjectsAccessView.tsx` and `projectDirectoryRequests.test.ts`: directory load errors clear stale project rows, clear `totalCount` (hiding pagination), avoid masquerading as the empty-projects state, and recover cleanly upon retry.
 
 ## Cleanup
 - Disposable databases `promogest_qa_20261201` and `promogest_p49_qa_20261202` were dropped after verification; temporary credentials and staging directories were removed.

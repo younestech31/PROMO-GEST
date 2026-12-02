@@ -38,14 +38,20 @@ test('project switching has one persistent entry point in the global ERP header'
   assert.match(overview, /mod.projectSection\s*\?\s*\{\s*kind: 'org', section: 'projects'/);
 });
 
-test('the sidebar is the only project-section menu while identity and directory actions remain', () => {
+test('the sidebar is the only project-section menu and the switcher owns the compact project identity summary', () => {
   const shell = readSource('../app/ErpShellLayout.tsx');
-  const identity = readSource('../shared/components/ProjectIdentityStrip.tsx');
+  const switcher = readSource('../modules/module-b-projects/components/ProjectSwitcherModal.tsx');
   const workspace = readSource('../modules/module-b-projects/pages/ProjectWorkspaceView.tsx');
 
   assert.equal((shell.match(/PROJECT_ROUTE_META\.map\(/g) ?? []).length, 1);
-  assert.match(identity, /onTogglePin/);
-  assert.match(identity, /onBrowseDirectory/);
-  assert.match(workspace, /ProjectIdentityStrip/);
+  assert.doesNotMatch(workspace, /<ProjectIdentityStrip\b/, 'the large identity card must not occupy workspace content');
   assert.match(workspace, /Section PageHeader/);
+  assert.match(workspace, /<PageHeader/);
+  assert.match(switcher, /secondaryName/);
+  assert.match(switcher, /actualBuildingsCount/);
+  assert.match(switcher, /plannedBlocksCount/);
+  assert.match(switcher, /actualUnitsCount/);
+  assert.match(switcher, /plannedUnitsCount/);
+  assert.match(switcher, /onTogglePin/);
+  assert.match(switcher, /onBrowseDirectory/);
 });

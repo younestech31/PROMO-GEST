@@ -121,7 +121,6 @@ export function AppContentRouter({
   saveActionRef,
   discardActionRef,
 }: AppContentRouterProps) {
-  const [, refreshNavigationPreferences] = useState(0);
   const routeAllowed = canAccessRoute(session.user, activeRoute);
   const primaryProjectId = getPrimaryProjectId(
     loadProjectNavigationPreferences(session.user.id),
@@ -221,17 +220,6 @@ export function AppContentRouter({
           section={activeRoute.section}
           currentUser={session.user}
           language={language}
-          isPinned={loadProjectNavigationPreferences(session.user.id).pinnedProjectIds.includes(
-            activeRoute.projectId
-          )}
-          onTogglePin={(projectId) => {
-            const preferences = loadProjectNavigationPreferences(session.user.id);
-            saveProjectNavigationPreferences(
-              session.user.id,
-              togglePinnedProjectId(preferences, projectId)
-            );
-            refreshNavigationPreferences((revision) => revision + 1);
-          }}
           onNavigateSection={(section) =>
             onNavigate({ kind: 'project', projectId: activeRoute.projectId, section })
           }
@@ -262,6 +250,7 @@ export function AppContentRouter({
 }
 
 export function App() {
+  const [, refreshNavigationPreferences] = useState(0);
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [health, setHealth] = useState<HealthStatusResponse | null>(null);
   const [setupState, setSetupState] = useState<{
@@ -922,6 +911,11 @@ export function App() {
           onSelectProject={(project) => {
             setSwitcherOpen(false);
             requestNavigation({ kind: 'project', projectId: project.id, section: 'overview' });
+          }}
+          onTogglePin={(projectId) => {
+            const preferences = loadProjectNavigationPreferences(session.user.id);
+            saveProjectNavigationPreferences(session.user.id, togglePinnedProjectId(preferences, projectId));
+            refreshNavigationPreferences((revision) => revision + 1);
           }}
           onBrowseDirectory={() => {
             setSwitcherOpen(false);

@@ -17,6 +17,18 @@ The Project Directory pagination slice is implemented on main `c8d09c09fcaeb1a64
 
 # PROMO GEST — Project Navigation & Active Context UX
 
+## Owner clarification — project identity summary belongs in the global switcher — 2 December 2026
+
+The owner has refined the D-015 presentation boundary for the project workspace:
+
+- Remove the large in-content `ProjectIdentityStrip` card from project pages. It must not consume workspace space by repeating the project identity, location, status, building/unit counts, pin action and directory action.
+- Move useful compact identity data into each authorized project row in the global switcher: project code, Arabic and French names, status, Wilaya/municipality, actual/planned buildings and units.
+- Place Pin/Unpin on the corresponding switcher row; keep Project Directory as a distinct footer action in the switcher.
+- Preserve the normal organization → projects → project breadcrumbs, current function/page title, module-state badge, and the separate technical/real-estate information card in the overview. The workspace body remains dedicated to the selected function and its operational content.
+- This clarification supersedes only D-015's earlier requirement to retain the large identity strip and keep pin/directory actions there. It does not alter the single global switcher, sidebar-only project section navigation, server-authorized search, URL-per-tab context, membership enforcement, dirty-form confirmation, revocation cleanup, or any API/database/security contract.
+
+Implementation is proposed in PR #340 and remains subject to exact-head CI and browser acceptance. Do not mark P1-20 Done until its required evidence is recorded.
+
 **Status:** Design approved (D-013); single-switcher / sidebar-only refinement D-015 is implemented in PR #90 (merge SHA `16ed3fdd93a4a2685d37433b0eed5cdf256f953d`). Main at the last inspection `cd57a5912ccb3631a6e9581d48d1aab2600180d2` passed all three jobs in [CI #825](https://github.com/younestech31/PROMO-GEST/actions/runs/44310687822). The UX remains `IMPLEMENTED_NOT_VERIFIED` pending manual browser acceptance.  
 **Scope:** Project selection, switching, multi-project work, and project-specific navigation  
 **Currency note (23 November 2026):** this design document's last source inspection predates the current baseline; the verified live `main` and Phase 1 gate state are maintained in [CURRENT-STATE-BASELINE.md](CURRENT-STATE-BASELINE.md). No re-inspection of the navigation code is claimed here.  

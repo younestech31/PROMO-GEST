@@ -53,11 +53,14 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
         'شريط هوية المشروع النشط' if lang == 'ar' else 'Bandeau d’identité du projet actif'), exact=True)
     project_heading = p06_page.get_by_role(
         'heading', name='ملخص المشروع' if lang == 'ar' else 'Synthèse projet', exact=True)
+    # The code also appears in the sidebar and technical details card; target
+    # the unique project-code breadcrumb button to avoid a strict-mode locator.
+    project_breadcrumb = p06_page.get_by_role('button', name=code, exact=True)
     replacement_changed = False
     try:
         p06_page.goto(overview_url)
         expect(project_heading).to_be_visible()
-        expect(p06_page.get_by_text(code, exact=True)).to_be_visible()
+        expect(project_breadcrumb).to_be_visible()
         # P1-20 intentionally removed the large in-content identity strip. Its
         # useful identity and pin action now belong to the global project switcher.
         expect(identity).to_have_count(0)
@@ -163,7 +166,7 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
     # Positive control after regrant; reload allowed ONLY after same-document cleanup proof.
     p06_page.goto(overview_url)
     expect(project_heading).to_be_visible()
-    expect(p06_page.get_by_text(code, exact=True)).to_be_visible()
+    expect(project_breadcrumb).to_be_visible()
     expect(identity).to_have_count(0)
     assert actor_ctx.request.get(project_url).status == 200
     checks['restored_membership_can_open_again'] = True

@@ -43,8 +43,8 @@ test('the sidebar is the only project-section menu and the switcher owns the com
   const switcher = readSource('../modules/module-b-projects/components/ProjectSwitcherModal.tsx');
   const workspace = readSource('../modules/module-b-projects/pages/ProjectWorkspaceView.tsx');
 
-  assert.equal((shell.match(/PROJECT_ROUTE_META\\.map\\(/g) ?? []).length, 1);
-  assert.doesNotMatch(workspace, /<ProjectIdentityStrip\\b/, 'the large identity card must not occupy workspace content');
+  assert.equal((shell.match(/PROJECT_ROUTE_META\.map\(/g) ?? []).length, 1);
+  assert.doesNotMatch(workspace, /<ProjectIdentityStrip\b/, 'the large identity card must not occupy workspace content');
   assert.match(workspace, /Section PageHeader/);
   assert.match(workspace, /<PageHeader/);
   assert.match(switcher, /secondaryName/);
@@ -54,4 +54,4 @@ test('the sidebar is the only project-section menu and the switcher owns the com
   assert.match(switcher, /plannedUnitsCount/);
   assert.match(switcher, /onTogglePin/);
   assert.match(switcher, /onBrowseDirectory/);
-});;
+});

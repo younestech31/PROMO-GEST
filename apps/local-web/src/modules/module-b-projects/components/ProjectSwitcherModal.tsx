@@ -97,17 +97,13 @@ export function ProjectSwitcherModal({
     const active = project.id === currentProjectId;
     const primaryName = isArabic ? project.nameAr : project.nameFr;
     return (
-      <button
+      <div
         key={`${badge ?? 'all'}-${project.id}`}
-        type="button"
-        onClick={() => onSelectProject(project)}
-        className={`w-full rounded-md border px-3 py-2.5 text-start transition-colors flex items-center justify-between gap-3 ${
-          active
-            ? 'border-teal-700 bg-teal-50/70'
-            : 'border-slate-200 bg-white hover:border-teal-600 hover:bg-slate-50'
+        className={`w-full rounded-md border px-3 py-2.5 transition-colors flex items-center gap-3 ${
+          active ? 'border-teal-700 bg-teal-50/70' : 'border-slate-200 bg-white hover:border-teal-600 hover:bg-slate-50'
         }`}
       >
-        <div className="min-w-0 flex-1 space-y-1">
+        <button type="button" onClick={() => onSelectProject(project)} className="min-w-0 flex-1 text-start space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span dir="ltr" className="font-data text-xs font-bold text-teal-900">{project.code}</span>
             <span className="text-sm font-semibold text-slate-900 truncate">{primaryName}</span>
@@ -121,13 +117,11 @@ export function ProjectSwitcherModal({
             <span>{isArabic ? 'العمارات' : 'Bâtiments'}: <b className="font-data">{project.actualBuildingsCount}/{project.plannedBlocksCount}</b></span>
             <span>{isArabic ? 'الوحدات' : 'Unités'}: <b className="font-data">{project.actualUnitsCount}/{project.plannedUnitsCount}</b></span>
           </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button type="button" aria-label={preferences.pinnedProjectIds.includes(project.id) ? (isArabic ? 'إلغاء تثبيت المشروع' : 'Désépingler') : (isArabic ? 'تثبيت المشروع' : 'Épingler')} title={preferences.pinnedProjectIds.includes(project.id) ? (isArabic ? 'إلغاء التثبيت' : 'Désépingler') : (isArabic ? 'تثبيت' : 'Épingler')} onClick={(event) => { event.stopPropagation(); onTogglePin(project.id); }} className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-teal-800">
-            {preferences.pinnedProjectIds.includes(project.id) ? <PinOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Pin className="h-3.5 w-3.5" aria-hidden="true" />}
-          </button>
-        </div>
-      </button>
+        </button>
+        <button type="button" aria-label={preferences.pinnedProjectIds.includes(project.id) ? (isArabic ? 'إلغاء تثبيت المشروع' : 'Désépingler') : (isArabic ? 'تثبيت المشروع' : 'Épingler')} title={preferences.pinnedProjectIds.includes(project.id) ? (isArabic ? 'إلغاء التثبيت' : 'Désépingler') : (isArabic ? 'تثبيت' : 'Épingler')} onClick={() => onTogglePin(project.id)} className="shrink-0 rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-teal-800">
+          {preferences.pinnedProjectIds.includes(project.id) ? <PinOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Pin className="h-3.5 w-3.5" aria-hidden="true" />}
+        </button>
+      </div>
     );
   };
 

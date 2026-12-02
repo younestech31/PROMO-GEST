@@ -21,6 +21,12 @@ test('project switching has one persistent entry point in the global ERP header'
   const workspaceInvocation = app.match(/<ProjectWorkspaceView[\s\S]*?\/>/)?.[0] ?? '';
   assert.notEqual(workspaceInvocation, '', 'App must render the project workspace');
   assert.doesNotMatch(workspaceInvocation, /onOpenSwitcher=/);
+  assert.match(shell, /aria-haspopup="dialog"/);
+  assert.match(shell, /title=\{activeRoute\.kind === 'project'/);
+  assert.match(app, /!event\.altKey &&/);
+  assert.match(app, /!event\.shiftKey &&/);
+  assert.match(app, /session &&[\s\S]*!session\.user\.mustChangePasswordAtNextLogin/);
+  assert.match(app, /if \(!session \|\| session\.user\.mustChangePasswordAtNextLogin\)/);
   assert.doesNotMatch(overview, /onOpenSwitcher|ProjectNavigationPreferences|continueProjects|المتابعة في مشروع عقاري|Continue in Project/);
   assert.match(overview, /primaryProjectId/);
   const organizationTargetIndex = overview.indexOf('mod.orgTargetRoute');

@@ -72,9 +72,14 @@ def run_navigation_revocation(admin_ctx, actor_ctx, p06_page, base, lang, device
         p06_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
             'button', name='مساحة المؤسسة' if lang == 'ar' else 'Espace Organisation', exact=True).click()
         expect(p06_page).to_have_url(base + '/')
-        cached_project = p06_page.locator('main').get_by_role('button').filter(has_text=code)
-        expect(cached_project).to_have_count(1)
-        checks['real_pin_recent_and_cached_card_before_revocation'] = True
+        switcher_trigger = p06_page.locator('button[aria-haspopup="dialog"]')
+        expect(switcher_trigger).to_have_count(1)
+        switcher_trigger.click()
+        switcher_dialog = p06_page.get_by_role('dialog')
+        expect(switcher_dialog).to_be_visible()
+        cached_project = switcher_dialog.get_by_role('button').filter(has_text=code).first
+        expect(cached_project).to_be_visible()
+        checks['real_pin_recent_and_cached_switcher_entry_before_revocation'] = True
 
         # Keep last-manager protection intact, then revoke through the real admin API.
         assign(replacement_id, 'ProjectManager', True)

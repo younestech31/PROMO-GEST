@@ -102,7 +102,7 @@
 | # | المعيار | الدليل / قرار العمل |
 |---|---|---|
 | 1 | مدخل تبديل واحد في الرأس للمؤسسة/المشروع/الهاتف | `app/ErpShellLayout.tsx`؛ assertions P1-20 في `tests/browser/phase0.py` تشمل المؤسسة والدليل والمشروع والهاتف |
-| 2 | لا تبديل مكرر في identity/sidebar مع بقاء الهوية | `shared/components/ProjectIdentityStrip.tsx` وshell؛ اختبارات `projectNavigationChrome.test.ts` وassertions المتصفح |
+| 2 | لا مبدّل مكرر في identity/sidebar؛ ملخص هوية المشروع في صف المبدّل فقط | إزالة `ProjectIdentityStrip` من متن `ProjectWorkspaceView`؛ مبدّل الرأس يعرض الاسمَين العربي/الفرنسي والرمز والحالة والموقع وأعداد العمارات/الوحدات، مع Pin/Unpin في الصف ودليل المشاريع في التذييل؛ breadcrumbs وعنوان الوظيفة وشارة الوحدة والبطاقة التقنية/العقارية المستقلة تبقى |
 | 3 | sidebar مصدر الأقسام دون tabs أفقية؛ routes/breadcrumbs محفوظة | shell وworkspace وrouteRegistry؛ اختبارات المصدر والمتصفح: tablist/tab صفر |
 | 4 | pin/unpin والدليل وجهة مستقلة | App يحدّث React بعد الكتابة؛ المتصفح يتحقق من تغيير الزر فورًا، وإضافة المشروع المختار من الدليل إلى recent |
 | 5 | لا تغيير API/عضوية/CSRF/dirty/revocation | لا تغييرات تشغيلية في هذه الشريحة؛ سيناريوهات navigation السابقة مستقلة ولا يُعاد تنفيذ المبدّل |

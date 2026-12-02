@@ -221,17 +221,6 @@ export function AppContentRouter({
           section={activeRoute.section}
           currentUser={session.user}
           language={language}
-          isPinned={loadProjectNavigationPreferences(session.user.id).pinnedProjectIds.includes(
-            activeRoute.projectId
-          )}
-          onTogglePin={(projectId) => {
-            const preferences = loadProjectNavigationPreferences(session.user.id);
-            saveProjectNavigationPreferences(
-              session.user.id,
-              togglePinnedProjectId(preferences, projectId)
-            );
-            refreshNavigationPreferences((revision) => revision + 1);
-          }}
           onNavigateSection={(section) =>
             onNavigate({ kind: 'project', projectId: activeRoute.projectId, section })
           }

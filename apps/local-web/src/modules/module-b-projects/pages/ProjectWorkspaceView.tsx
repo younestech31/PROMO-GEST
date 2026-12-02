@@ -52,7 +52,7 @@ import { getModuleDefinition } from '@/core/modules/registry';
 import type { ModuleCode } from '@/core/modules/moduleCodes';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from '@/shared/components/StateViews';
-import { formatProjectStatus } from '@/shared/components/ProjectIdentityStrip';
+import { ProjectIdentityStrip, formatProjectStatus } from '@/shared/components/ProjectIdentityStrip';
 import { FormField, inputBaseClass } from '@/shared/components/FormField';
 import { ProjectStructureModal } from '@/modules/module-c-structure';
 import { ProjectSalesReservationsModal } from '@/modules/module-e-reservations';
@@ -75,6 +75,8 @@ interface ProjectWorkspaceViewProps {
   section: ProjectWorkspaceSection;
   currentUser: AuthenticatedUser;
   language: AppLanguage;
+  isPinned: boolean;
+  onTogglePin: (projectId: string) => void;
   onNavigateSection: (section: ProjectWorkspaceSection) => void;
   onNavigateOrgHome: () => void;
   onNavigateProjectsDirectory: () => void;
@@ -110,6 +112,8 @@ export function ProjectWorkspaceView({
   section,
   currentUser,
   language,
+  isPinned,
+  onTogglePin,
   onNavigateSection,
   onNavigateOrgHome,
   onNavigateProjectsDirectory,
@@ -442,18 +446,25 @@ export function ProjectWorkspaceView({
 
   return (
     <div className="space-y-5">
+      {/* Persistent Project Identity Strip */}
+      <ProjectIdentityStrip
+        project={project}
+        language={language}
+        isPinned={isPinned}
+        onTogglePin={() => onTogglePin(project.id)}
+        onBrowseDirectory={onNavigateProjectsDirectory}
+      />
+
       {/* Section PageHeader */}
       {section !== 'reports' && (
         <PageHeader
           title={activeTabMeta.label[language]}
-          subtitle={`${project.code} · ${isArabic ? project.nameAr : project.nameFr}`}
           language={language}
           moduleCode={activeTabMeta.moduleCode}
           moduleState={getModuleDefinition(activeTabMeta.moduleCode as ModuleCode).state}
           breadcrumbs={[
             { label: isArabic ? 'المؤسسة' : 'Organisation', onClick: onNavigateOrgHome },
             { label: isArabic ? 'المشاريع' : 'Projets', onClick: onNavigateProjectsDirectory },
-            { label: project.code, onClick: () => onNavigateSection('overview') },
             { label: activeTabMeta.label[language] },
           ]}
         />
@@ -502,45 +513,7 @@ export function ProjectWorkspaceView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <section className="rounded-lg border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
-                {isArabic ? 'البطاقة التقنية والعقارية للمشروع' : 'Fiche foncière et administrative'}
-              </h3>
-              <dl className="mt-4 space-y-2.5 text-xs">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'الرمز' : 'Code'}</dt>
-                  <dd className="font-data font-bold text-slate-900" dir="ltr">{project.code}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'المرحلة' : 'Statut'}</dt>
-                  <dd className="font-medium text-slate-900">{formatProjectStatus(project.status, language)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'الموقع' : 'Localisation'}</dt>
-                  <dd className="text-slate-900 text-end">
-                    <span className="font-data">{project.wilayaCode}</span> {project.wilayaName} — {project.municipality}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'العنوان الدقيق' : 'Adresse'}</dt>
-                  <dd className="text-slate-900 text-end">{project.address ?? '—'}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'المرجع العقاري / الدفتر' : 'Référence foncière'}</dt>
-                  <dd className="font-data text-slate-900" dir="ltr">{project.landTitleReference ?? '—'}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'رقم رخصة البناء' : 'Permis de construire'}</dt>
-                  <dd className="font-data text-slate-900" dir="ltr">{project.buildingPermitNumber ?? '—'}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">{isArabic ? 'تاريخ الإنشاء' : 'Créé le'}</dt>
-                  <dd className="font-data text-slate-600">{formatLocalDateTime(project.createdAtUtc, language)}</dd>
-                </div>
-              </dl>
-            </section>
-
+          <div className="grid grid-cols-1 gap-6">
             <section className="rounded-lg border border-slate-200 bg-white p-5">
               <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
                 {isArabic ? 'الانتقال المباشر لوحدات المشروع' : 'Accès rapide aux modules du projet'}

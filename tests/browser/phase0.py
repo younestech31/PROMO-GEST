@@ -873,14 +873,18 @@ with sync_playwright() as pw:
     p20_project_id = p20_project_create.json()['id']
     page.goto(BASE + f'/projects/{p20_project_id}/overview')
 
+    # The large in-content identity strip is intentionally removed; the workspace
+    # keeps its normal page heading, project-code breadcrumb and module-state badge.
     p20_identity_label = (
         'شريط هوية المشروع النشط'
         if lang == 'ar'
         else 'Bandeau d’identité du projet actif'
     )
-    p20_identity = page.locator(f'section[aria-label="{p20_identity_label}"]')
-    expect(p20_identity).to_be_visible()
-    expect(p20_identity).to_contain_text(p20_project_code)
+    expect(page.locator(f'section[aria-label="{p20_identity_label}"]')).to_have_count(0)
+    p20_project_name = 'مشروع اختبار توحيد التنقل' if lang == 'ar' else 'Projet QA navigation unifiée'
+    expect(page.get_by_text(f'{p20_project_code} · {p20_project_name}', exact=True)).to_be_visible()
+    p20_page_title = 'ملخص المشروع' if lang == 'ar' else 'Synthèse projet'
+    expect(page.get_by_role('heading', name=p20_page_title, exact=True)).to_be_visible()
 
     # The persistent global header contains exactly one switcher entry point.
     p20_switcher_button = page.locator('header button').filter(has=page.locator('kbd'))
@@ -900,41 +904,12 @@ with sync_playwright() as pw:
     expect(p20_sidebar.get_by_role('button', name=p20_overview_label, exact=True)).to_have_count(1)
     expect(page.get_by_role('tablist')).to_have_count(0)
     expect(page.get_by_role('tab')).to_have_count(0)
-
-    # Preserve identity actions (pin and directory) without reintroducing a switcher.
-    p20_pin_label = 'تثبيت' if lang == 'ar' else 'Épingler'
-    p20_directory_label = 'دليل المشاريع' if lang == 'ar' else 'Annuaire'
-    p20_pin_button = p20_identity.get_by_role('button', name=p20_pin_label, exact=True)
-    expect(p20_pin_button).to_have_count(1)
-    expect(p20_identity.get_by_role('button', name=p20_directory_label, exact=True)).to_have_count(1)
-    expect(p20_identity.locator('button').filter(has=page.locator('kbd'))).to_have_count(0)
     page.screenshot(path=out/'p1-20-single-project-navigation-chrome.png')
 
     if device == 'mobile':
         page.get_by_role('button', name='Close navigation menu', exact=True).click()
 
-    # Pin state must update in the same render after each local preference write.
-    p20_unpin_label = 'إلغاء التثبيت' if lang == 'ar' else 'Désépingler'
-    p20_pin_button.click()
-    p20_unpin_button = p20_identity.get_by_role('button', name=p20_unpin_label, exact=True)
-    expect(p20_unpin_button).to_be_visible()
-    p20_preferences_after_pin = page.evaluate("""() => Object.keys(localStorage)
-      .filter((key) => key.startsWith('promogest.navPrefs.v1.'))
-      .map((key) => JSON.parse(localStorage.getItem(key) || '{}'))""")
-    assert any(p20_project_id in prefs.get('pinnedProjectIds', []) for prefs in p20_preferences_after_pin), (
-        'Pin action did not persist the project id'
-    )
-    p20_unpin_button.click()
-    expect(p20_identity.get_by_role('button', name=p20_pin_label, exact=True)).to_be_visible()
-    p20_preferences_after_unpin = page.evaluate("""() => Object.keys(localStorage)
-      .filter((key) => key.startsWith('promogest.navPrefs.v1.'))
-      .map((key) => JSON.parse(localStorage.getItem(key) || '{}'))""")
-    assert all(p20_project_id not in prefs.get('pinnedProjectIds', []) for prefs in p20_preferences_after_unpin), (
-        'Unpin action did not remove the project id from persisted preferences'
-    )
-
-    # Opening the modal is a UI-only inspection. Search focus, authorized project presence,
-    # Escape close, and restored focus are checked before the explicit selection regression below.
+    # The global switcher now owns the useful identity summary and the pin action.
     p20_switcher_button.click()
     p20_dialog_title = (
         'مبدّل المشروع الصريح'
@@ -947,7 +922,37 @@ with sync_playwright() as pw:
     p20_search = p20_dialog.get_by_role('searchbox')
     expect(p20_search).to_be_focused()
     expect(p20_dialog.get_by_text('تعرض هذه القائمة المشاريع المصرح لك بها من الخادم فقط.' if lang == 'ar' else 'Seuls les projets autorisés par le serveur sont affichés ici.', exact=True)).to_be_visible()
-    expect(p20_dialog.get_by_text(p20_project_code, exact=True).first).to_be_visible()
+    p20_project_row = p20_dialog.get_by_role('button').filter(has_text=p20_project_code)
+    expect(p20_project_row).to_be_visible()
+    expect(p20_project_row).to_contain_text(p20_project_name)
+    expect(p20_project_row).to_contain_text('16 الجزائر / Alger — Dely Ibrahim')
+    expect(p20_project_row).to_contain_text('قيد الدراسة والتصميم' if lang == 'ar' else 'En étude / Planification')
+    expect(p20_project_row).to_contain_text('العمارات: 0/1' if lang == 'ar' else 'Bâtiments: 0/1')
+    expect(p20_project_row).to_contain_text('الوحدات: 0/1' if lang == 'ar' else 'Unités: 0/1')
+    p20_pin_label = 'تثبيت المشروع' if lang == 'ar' else 'Épingler'
+    p20_unpin_label = 'إلغاء تثبيت المشروع' if lang == 'ar' else 'Désépingler'
+    p20_project_row_container = p20_project_row.locator('xpath=..')
+    p20_pin_button = p20_project_row_container.get_by_role('button', name=p20_pin_label, exact=True)
+    expect(p20_pin_button).to_be_visible()
+    p20_pin_button.click()
+    p20_unpin_button = p20_project_row_container.get_by_role('button', name=p20_unpin_label, exact=True)
+    expect(p20_unpin_button).to_be_visible()
+    p20_preferences_after_pin = page.evaluate("""() => Object.keys(localStorage)
+      .filter((key) => key.startsWith('promogest.navPrefs.v1.'))
+      .map((key) => JSON.parse(localStorage.getItem(key) || '{}'))""")
+    assert any(p20_project_id in prefs.get('pinnedProjectIds', []) for prefs in p20_preferences_after_pin), (
+        'Pin action in the switcher did not persist the project id'
+    )
+    p20_unpin_button.click()
+    expect(p20_project_row_container.get_by_role('button', name=p20_pin_label, exact=True)).to_be_visible()
+    p20_preferences_after_unpin = page.evaluate("""() => Object.keys(localStorage)
+      .filter((key) => key.startsWith('promogest.navPrefs.v1.'))
+      .map((key) => JSON.parse(localStorage.getItem(key) || '{}'))""")
+    assert all(p20_project_id not in prefs.get('pinnedProjectIds', []) for prefs in p20_preferences_after_unpin), (
+        'Unpin action in the switcher did not remove the project id from persisted preferences'
+    )
+    p20_browse_label = 'تصفح دليل المشاريع' if lang == 'ar' else 'Parcourir l’annuaire'
+    expect(p20_dialog.get_by_role('button', name=p20_browse_label, exact=True)).to_be_visible()
     page.screenshot(path=out/'p1-20-single-project-switcher-modal.png')
     p20_search.press('Escape')
     expect(p20_dialog).to_have_count(0)
@@ -964,8 +969,11 @@ with sync_playwright() as pw:
         localStorage.setItem(key, JSON.stringify(prefs));
       })""")
 
-    # The identity strip's directory affordance remains a separate browse destination.
-    p20_identity.get_by_role('button', name=p20_directory_label, exact=True).click()
+    # Project Directory remains a separate browse destination in the switcher footer.
+    p20_switcher_button.click()
+    p20_directory_dialog = page.get_by_role('dialog')
+    p20_directory_dialog.get_by_role('button', name=p20_browse_label, exact=True).click()
+    expect(p20_directory_dialog).to_have_count(0)
     expect(page).to_have_url(BASE + '/projects')
     p20_directory_title = (
         'المشاريع العقارية والتحكم في الوصول'
@@ -993,7 +1001,7 @@ with sync_playwright() as pw:
     p20_project_row.click()
     expect(p20_select_dialog).to_have_count(0)
     expect(page).to_have_url(BASE + f'/projects/{p20_project_id}/overview')
-    expect(p20_identity).to_contain_text(p20_project_code)
+    expect(page.locator(f'section[aria-label="{p20_identity_label}"]')).to_have_count(0)
     p20_saved_preferences = page.evaluate("""() => Object.keys(localStorage)
       .filter((key) => key.startsWith('promogest.navPrefs.v1.'))
       .map((key) => JSON.parse(localStorage.getItem(key) || '{}'))""")
@@ -1004,10 +1012,10 @@ with sync_playwright() as pw:
     p20_1_20_evidence = (
         'Real ASP.NET Core + PostgreSQL 18 Chrome browser structural checks in AR/FR × desktop/mobile: '
         'exactly one global header switcher; one Main navigation source with one project overview entry; '
-        'no tablist/tab role or duplicate horizontal section tabs; project identity strip retained Pin and '
-        'Project Directory actions without a duplicate switcher; switcher modal showed the synthetic '
-        'authorized project, focused the searchbox, closed with Escape and restored focus; pin/unpin '
-        'updated immediately; selecting the authorized project from the directory persisted its id in '
+        'no tablist/tab role or duplicate horizontal section tabs; large in-content project identity strip absent; '
+        'switcher rows showed localized project identity, status, location, actual/planned building and unit counts; '
+        'pin/unpin and Project Directory footer actions worked in the switcher; modal focused the searchbox, '
+        'closed with Escape and restored focus; selecting the authorized project from the directory persisted its id in '
         'recentProjectIds. Dirty-form navigation, revoked-membership cleanup and end-to-end authorization '
         'outcomes were deliberately not exercised; '
         'those remain provisional/dependent on P1-06 manual evidence. Automated CI evidence only.'

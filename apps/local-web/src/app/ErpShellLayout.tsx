@@ -361,6 +361,10 @@ export function ErpShellLayout({
               <button
                 type="button"
                 onClick={onOpenSwitcher}
+                aria-haspopup="dialog"
+                title={activeRoute.kind === 'project' && activeProject
+                  ? `${activeProject.code} · ${isArabic ? activeProject.nameAr : activeProject.nameFr}`
+                  : (isArabic ? 'تبديل / فتح مشروع' : 'Changer de projet')}
                 className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-teal-700 hover:bg-white transition-colors"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 text-teal-800 shrink-0" aria-hidden="true" />

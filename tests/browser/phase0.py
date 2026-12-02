@@ -216,6 +216,8 @@ with sync_playwright() as pw:
     assert response and response.status == 200
     employee_page.reload()
     expect(employee_page.get_by_role('heading', name=change_title)).to_be_visible()
+    employee_page.keyboard.press('Control+k')
+    expect(employee_page.get_by_role('dialog')).to_have_count(0)
     employee_page.screenshot(path=out/'04-temporary-password-required.png')
 
     blocked = employee_page.evaluate("""async () => {

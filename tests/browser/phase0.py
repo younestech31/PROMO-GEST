@@ -49,7 +49,7 @@ def organization_update_payload(organization, legal_name):
 def verify_project_switcher_contract(page, lang, device, out):
     """Exercise the sole global switcher on the actual organization overview route."""
     direction = 'rtl' if lang == 'ar' else 'ltr'
-    directory_label = 'المشاريع' if lang == 'ar' else 'Projets'
+    directory_label = 'دليل المشاريع' if lang == 'ar' else 'Annuaire des Projets'
     dialog_label = 'مبدّل المشروع الصريح' if lang == 'ar' else 'Sélecteur explicite de projet'
     original_viewport = page.evaluate('({width: window.innerWidth, height: window.innerHeight})')
 
@@ -86,8 +86,13 @@ def verify_project_switcher_contract(page, lang, device, out):
         expect(dialog).to_be_visible()
         page.keyboard.press('Escape')
         expect(dialog).to_have_count(0)
+
+        trigger.click()
+        expect(dialog).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(dialog).to_have_count(0)
         assert trigger.evaluate('(element) => element === document.activeElement'), (
-            'Closing the switcher must restore focus to the global trigger'
+            'Closing a switcher opened by the header must restore focus to that trigger'
         )
 
         page.keyboard.press('Control+Alt+k')

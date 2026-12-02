@@ -923,6 +923,11 @@ export function App() {
             setSwitcherOpen(false);
             requestNavigation({ kind: 'project', projectId: project.id, section: 'overview' });
           }}
+          onTogglePin={(projectId) => {
+            const preferences = loadProjectNavigationPreferences(session.user.id);
+            saveProjectNavigationPreferences(session.user.id, togglePinnedProjectId(preferences, projectId));
+            refreshNavigationPreferences((revision) => revision + 1);
+          }}
           onBrowseDirectory={() => {
             setSwitcherOpen(false);
             requestNavigation({ kind: 'org', section: 'projects' });

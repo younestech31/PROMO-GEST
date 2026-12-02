@@ -882,6 +882,7 @@ with sync_playwright() as pw:
     )
     expect(page.locator(f'section[aria-label="{p20_identity_label}"]')).to_have_count(0)
     p20_project_name = 'مشروع اختبار توحيد التنقل' if lang == 'ar' else 'Projet QA navigation unifiée'
+    p20_secondary_project_name = 'Projet QA navigation unifiée' if lang == 'ar' else 'مشروع اختبار توحيد التنقل'
     expect(page.get_by_text(f'{p20_project_code} · {p20_project_name}', exact=True)).to_be_visible()
     p20_page_title = 'ملخص المشروع' if lang == 'ar' else 'Synthèse projet'
     expect(page.get_by_role('heading', name=p20_page_title, exact=True)).to_be_visible()
@@ -925,6 +926,7 @@ with sync_playwright() as pw:
     p20_project_row = p20_dialog.get_by_role('button').filter(has_text=p20_project_code)
     expect(p20_project_row).to_be_visible()
     expect(p20_project_row).to_contain_text(p20_project_name)
+    expect(p20_project_row).to_contain_text(p20_secondary_project_name)
     expect(p20_project_row).to_contain_text('16 الجزائر / Alger — Dely Ibrahim')
     expect(p20_project_row).to_contain_text('قيد الدراسة والتصميم' if lang == 'ar' else 'En étude / Planification')
     expect(p20_project_row).to_contain_text('العمارات: 0/1' if lang == 'ar' else 'Bâtiments: 0/1')

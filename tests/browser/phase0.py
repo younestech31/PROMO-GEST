@@ -67,7 +67,7 @@ def verify_project_switcher_contract(page, lang, device, out):
         assert trigger.get_attribute('title')
         if viewport['width'] < 1024:
             page.get_by_role('button', name='Open menu', exact=True).click()
-        directory_navigation = page.locator('nav[aria-label="Main navigation"] button').filter(
+        directory_navigation = page.locator('nav[aria-label="Main navigation"]:visible button').filter(
             has_text=directory_label
         )
         assert directory_navigation.count() >= 1, 'Project Directory navigation must remain available'

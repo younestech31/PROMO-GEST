@@ -11,6 +11,7 @@ test('project switching has one persistent entry point in the global ERP header'
   const identity = readSource('../shared/components/ProjectIdentityStrip.tsx');
   const workspace = readSource('../modules/module-b-projects/pages/ProjectWorkspaceView.tsx');
   const app = readSource('../app/App.tsx');
+  const routeRegistry = readSource('../app/routeRegistry.ts');
   const overview = readSource('../modules/module-a-organization/pages/OverviewView.tsx');
 
   assert.equal((shell.match(/onClick=\{onOpenSwitcher\}/g) ?? []).length, 1);
@@ -23,8 +24,9 @@ test('project switching has one persistent entry point in the global ERP header'
   assert.doesNotMatch(workspaceInvocation, /onOpenSwitcher=/);
   assert.match(shell, /aria-haspopup="dialog"/);
   assert.match(shell, /title=\{activeRoute\.kind === 'project'/);
-  assert.match(app, /!event\.altKey &&/);
-  assert.match(app, /!event\.shiftKey &&/);
+  assert.match(routeRegistry, /!event\.altKey &&/);
+  assert.match(routeRegistry, /!event\.shiftKey &&/);
+  assert.match(routeRegistry, /event\.code === 'KeyK'/);
   assert.match(app, /session &&[\s\S]*setupState\?\.isInitialized[\s\S]*!session\.user\.mustChangePasswordAtNextLogin/);
   assert.match(app, /if \(!session \|\| !setupState\?\.isInitialized \|\| session\.user\.mustChangePasswordAtNextLogin\)/);
   assert.doesNotMatch(overview, /onOpenSwitcher|ProjectNavigationPreferences|continueProjects|المتابعة في مشروع عقاري|Continue in Project/);

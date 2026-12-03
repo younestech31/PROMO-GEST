@@ -12,6 +12,7 @@ import {
   parseAppLocation,
   shouldBlockNavigation,
   shouldIgnoreGlobalShortcut,
+  isProjectSwitcherShortcut,
   revokeProjectAccessFromState,
   type AppRouteState,
 } from './routeRegistry';
@@ -630,14 +631,8 @@ export function App() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const isSwitcherShortcut =
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        !event.shiftKey &&
-        event.key.toLowerCase() === 'k';
-
       if (
-        isSwitcherShortcut &&
+        isProjectSwitcherShortcut(event) &&
         session &&
         setupState?.isInitialized &&
         !session.user.mustChangePasswordAtNextLogin &&

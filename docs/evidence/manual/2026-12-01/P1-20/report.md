@@ -1,4 +1,20 @@
-## Source-level correction addendum — 2 December 2026
+## Owner manual and pilot acceptance — current implementation accepted — 2 December 2026
+
+The owner explicitly declared manual and pilot acceptance for the current P1-20 project-switcher/navigation implementation merged in PR #340. This decision applies to the eight acceptance checks in the current Manual Verification Register: one global switcher; preserved breadcrumbs/current title/module status/technical card; bilingual authorized project rows; Pin/Unpin and Directory placement; single sidebar navigation; keyboard/modal/focus behavior; Stay/Discard/Save and revoked-membership handling; and responsive AR RTL / FR LTR desktop/mobile presentation.
+
+**Capability State:** `IMPLEMENTED_AND_VERIFIED`.  
+**Task Status:** `Done` / **Verification State:** `Verified`.  
+**Implementation:** PR #340 merged at `04e01e980a104871f1e6261599aed03773ef63bd`.  
+**PR-head checks:** CI #2079 SUCCESS 5/5; CodeQL #677 SUCCESS 2/2.  
+**Current-main checks:** `main` = `34da39e5de871fb8154e01d91734e80fffc2bb1b`; exact push CI #2111 SUCCESS 5/5 and CodeQL #690 SUCCESS 2/2 on this exact SHA.  
+**Manual acceptance record:** the owner's explicit decision is preserved in the [Manual Verification Register](https://app.notion.com/p/42313e9ed36881e8a812fbc718bf5d22). No new screenshots/video or separate independent operator report was attached with this declaration; none is claimed.  
+**Boundary:** acceptance is limited to P1-20. It does not authorize a Production rollout, use of institution data, accept P1-49 Gate G3, or close Phase 1.
+
+This current acceptance addendum supersedes the historical pending-state source correction below. The earlier correction was valid at the time it was written; PR #340 subsequently merged the source-level fix, and the owner has now supplied the outstanding manual/pilot acceptance.
+
+---
+
+## Historical source-level correction addendum — superseded by PR #340 — 2 December 2026
 
 The 1 December AI Studio run, its 23/23 recorded N-criteria, 24 retained screenshots and the owner's explicit acceptance of that uploaded evidence remain preserved as historical evidence. This addendum does not erase or re-date that acceptance.
 

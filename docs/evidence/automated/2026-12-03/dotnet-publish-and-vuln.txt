@@ -1,0 +1,43 @@
+=== NuGet Vulnerability Check ===
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `PromoGest.Domain` has no vulnerable packages given the current sources.
+The given project `PromoGest.Contracts` has no vulnerable packages given the current sources.
+The given project `PromoGest.Application` has no vulnerable packages given the current sources.
+The given project `PromoGest.Infrastructure` has no vulnerable packages given the current sources.
+The given project `PromoGest.Api` has no vulnerable packages given the current sources.
+The given project `PromoGest.Domain.Tests` has no vulnerable packages given the current sources.
+The given project `PromoGest.Application.Tests` has no vulnerable packages given the current sources.
+The given project `PromoGest.IntegrationTests` has no vulnerable packages given the current sources.
+=== Linux x64 Publish Check ===
+  Determining projects to restore...
+  Restored /app/applet/src/PromoGest.Application/PromoGest.Application.csproj (in 307 ms).
+  Restored /app/applet/src/PromoGest.Contracts/PromoGest.Contracts.csproj (in 302 ms).
+  Restored /app/applet/src/PromoGest.Domain/PromoGest.Domain.csproj (in 4 ms).
+  Restored /app/applet/src/PromoGest.Api/PromoGest.Api.csproj (in 469 ms).
+  Restored /app/applet/src/PromoGest.Infrastructure/PromoGest.Infrastructure.csproj (in 529 ms).
+  PromoGest.Domain -> /app/applet/src/PromoGest.Domain/bin/Release/net10.0/PromoGest.Domain.dll
+  PromoGest.Contracts -> /app/applet/src/PromoGest.Contracts/bin/Release/net10.0/PromoGest.Contracts.dll
+  PromoGest.Application -> /app/applet/src/PromoGest.Application/bin/Release/net10.0/PromoGest.Application.dll
+  PromoGest.Infrastructure -> /app/applet/src/PromoGest.Infrastructure/bin/Release/net10.0/PromoGest.Infrastructure.dll
+  PromoGest.Api -> /app/applet/src/PromoGest.Api/bin/Release/net10.0/linux-x64/PromoGest.Api.dll
+  PromoGest.Api -> /tmp/pub-linux-x64/
+-rwxr-xr-x 1 root root  77K Dec  3 21:28 /tmp/pub-linux-x64/PromoGest.Api
+-rw-r--r-- 1 root root 113K Dec  3 21:28 /tmp/pub-linux-x64/PromoGest.Api.dll
+=== Windows win-x64 Publish Check (dotnet publish -r win-x64) ===
+  Determining projects to restore...
+  Restored /app/applet/src/PromoGest.Application/PromoGest.Application.csproj (in 2.65 sec).
+  Restored /app/applet/src/PromoGest.Contracts/PromoGest.Contracts.csproj (in 2.63 sec).
+  Restored /app/applet/src/PromoGest.Domain/PromoGest.Domain.csproj (in 2.63 sec).
+  Restored /app/applet/src/PromoGest.Infrastructure/PromoGest.Infrastructure.csproj (in 2.77 sec).
+  Restored /app/applet/src/PromoGest.Api/PromoGest.Api.csproj (in 300 ms).
+  PromoGest.Domain -> /app/applet/src/PromoGest.Domain/bin/Release/net10.0/PromoGest.Domain.dll
+  PromoGest.Contracts -> /app/applet/src/PromoGest.Contracts/bin/Release/net10.0/PromoGest.Contracts.dll
+  PromoGest.Application -> /app/applet/src/PromoGest.Application/bin/Release/net10.0/PromoGest.Application.dll
+  PromoGest.Infrastructure -> /app/applet/src/PromoGest.Infrastructure/bin/Release/net10.0/PromoGest.Infrastructure.dll
+  PromoGest.Api -> /app/applet/src/PromoGest.Api/bin/Release/net10.0/win-x64/PromoGest.Api.dll
+  PromoGest.Api -> /tmp/pub-win-x64/
+-rw-r--r-- 1 root root 113K Dec  3 21:29 /tmp/pub-win-x64/PromoGest.Api.dll
+-rwxr-xr-x 1 root root 159K Dec  3 21:29 /tmp/pub-win-x64/PromoGest.Api.exe

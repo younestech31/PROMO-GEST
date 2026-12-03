@@ -1,0 +1,117 @@
+=== [P1-14] Live Vite Boundary & AI Studio Ingress Checks ===
+--- Probe 1: Start Vite with --host 0.0.0.0 WITHOUT PROMOGEST_VITE_ALLOW_EXTERNAL (expect refusal) ---
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (apps/local-web/vite.config.ts:11:39). Use `import.meta.dirname` instead
+  - import "./vitePreviewPolicy" without a file extension (apps/local-web/vite.config.ts:5:98). Add the file extension
+  - import "./dev-api-middleware" without a file extension (apps/local-web/vite.config.ts:28:58). Add the file extension
+  - import "./src/utils/devPreviewCookies" without a file extension (apps/local-web/dev-api-middleware.ts:35:47). Add the file extension
+  - import "./src/utils/administrativeReferencePreview" without a file extension (apps/local-web/dev-api-middleware.ts:36:54). Add the file extension
+  - import "./src/utils/devPreviewProjectStore" without a file extension (apps/local-web/dev-api-middleware.ts:54:8). Add the file extension
+  - import "./algerianFormat" without a file extension (apps/local-web/src/utils/administrativeReferencePreview.ts:2:34). Add the file extension
+  - import "../shared/utils/algerianFormat" without a file extension (apps/local-web/src/utils/algerianFormat.ts:2:15). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+failed to load config from /app/applet/apps/local-web/vite.config.ts
+error when starting dev server:
+Error: PROMOGEST_VITE_ONLY=1 cannot be combined with ASPNETCORE_URL. Choose either the explicit in-memory Vite demo or the real ASP.NET Core API.
+    at resolveVitePreviewPolicy (file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333267841-5e53cecf567a7.mjs:79:95)
+    at file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333267841-5e53cecf567a7.mjs:3141:17
+    at loadConfigFromFile (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:38616:62)
+    at async resolveConfig (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:38213:22)
+    at async _createServer (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:25785:65)
+    at async CAC.<anonymous> (file:///app/applet/node_modules/vite/dist/node/cli.js:962:18)
+PASS: Rejected external binding cleanly
+--- Probe 2: Start Vite with PROMOGEST_VITE_ONLY=1 AND SQL_HOST set (expect refusal) ---
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (apps/local-web/vite.config.ts:11:39). Use `import.meta.dirname` instead
+  - import "./vitePreviewPolicy" without a file extension (apps/local-web/vite.config.ts:5:98). Add the file extension
+  - import "./dev-api-middleware" without a file extension (apps/local-web/vite.config.ts:28:58). Add the file extension
+  - import "./src/utils/devPreviewCookies" without a file extension (apps/local-web/dev-api-middleware.ts:35:47). Add the file extension
+  - import "./src/utils/administrativeReferencePreview" without a file extension (apps/local-web/dev-api-middleware.ts:36:54). Add the file extension
+  - import "./src/utils/devPreviewProjectStore" without a file extension (apps/local-web/dev-api-middleware.ts:54:8). Add the file extension
+  - import "./algerianFormat" without a file extension (apps/local-web/src/utils/administrativeReferencePreview.ts:2:34). Add the file extension
+  - import "../shared/utils/algerianFormat" without a file extension (apps/local-web/src/utils/algerianFormat.ts:2:15). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+failed to load config from /app/applet/apps/local-web/vite.config.ts
+error when starting dev server:
+Error: PROMOGEST_VITE_ONLY=1 cannot be combined with ASPNETCORE_URL. Choose either the explicit in-memory Vite demo or the real ASP.NET Core API.
+    at resolveVitePreviewPolicy (file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333269031-0330ffb58e6af.mjs:79:95)
+    at file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333269031-0330ffb58e6af.mjs:3141:17
+    at loadConfigFromFile (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:38616:62)
+    at async resolveConfig (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:38213:22)
+    at async _createServer (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:25785:65)
+    at async CAC.<anonymous> (file:///app/applet/node_modules/vite/dist/node/cli.js:962:18)
+PASS: Rejected PROMOGEST_VITE_ONLY combined with SQL_HOST
+--- Probe 3: Start Vite with wildcard PROMOGEST_VITE_ALLOWED_HOSTS=* (expect refusal) ---
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (apps/local-web/vite.config.ts:11:39). Use `import.meta.dirname` instead
+  - import "./vitePreviewPolicy" without a file extension (apps/local-web/vite.config.ts:5:98). Add the file extension
+  - import "./dev-api-middleware" without a file extension (apps/local-web/vite.config.ts:28:58). Add the file extension
+  - import "./src/utils/devPreviewCookies" without a file extension (apps/local-web/dev-api-middleware.ts:35:47). Add the file extension
+  - import "./src/utils/administrativeReferencePreview" without a file extension (apps/local-web/dev-api-middleware.ts:36:54). Add the file extension
+  - import "./src/utils/devPreviewProjectStore" without a file extension (apps/local-web/dev-api-middleware.ts:54:8). Add the file extension
+  - import "./algerianFormat" without a file extension (apps/local-web/src/utils/administrativeReferencePreview.ts:2:34). Add the file extension
+  - import "../shared/utils/algerianFormat" without a file extension (apps/local-web/src/utils/algerianFormat.ts:2:15). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+failed to load config from /app/applet/apps/local-web/vite.config.ts
+error when starting dev server:
+Error: Invalid PROMOGEST_VITE_ALLOWED_HOSTS entry "*". Use exact host names or IP addresses; wildcards are forbidden.
+    at parseAllowedHosts (file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333270386-ad87bb490b2d5.mjs:48:175)
+    at resolveVitePreviewPolicy (file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333270386-ad87bb490b2d5.mjs:85:17)
+    at file:///app/applet/apps/local-web/node_modules/.vite-temp/vite.config.ts.timestamp-1796333270386-ad87bb490b2d5.mjs:3141:17
+    at loadConfigFromFile (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:38616:62)
+    at async resolveConfig (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:38213:22)
+    at async _createServer (file:///app/applet/node_modules/vite/dist/node/chunks/node.js:25785:65)
+    at async CAC.<anonymous> (file:///app/applet/node_modules/vite/dist/node/cli.js:962:18)
+PASS: Rejected wildcard host allowlist
+--- Probe 4: Start isolated Vite with exact AI Studio dev hostname allowlist & test allowed vs spoofed Host/Origin ---
+HTTP with allowed Host (ais-dev-fgpxoqkwckwxubwh3zmsi7-89927942959.europe-west3.run.app):
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://ais-dev-fgpxoqkwckwxubwh3zmsi7-89927942959.europe-west3.run.app
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"48e-MoJvi9zr8PDNcyO6sxk27VStf3U"
+Date: Thu, 03 Dec 2026 21:27:51 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1166
+
+HTTP with disallowed Host (evil.attacker.invalid):
+HTTP/1.1 403 Forbidden
+Vary: Origin
+Content-Type: text/plain
+Date: Thu, 03 Dec 2026 21:27:51 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+HTTP with disallowed Origin (https://evil.attacker.invalid) on allowed Host:
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"48e-MoJvi9zr8PDNcyO6sxk27VStf3U"
+Date: Thu, 03 Dec 2026 21:27:51 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1166
+
+--- Probe 5: Live Google AI Studio URLs external ingress check ---
+[Dev URL]
+HTTP/2 302 
+content-type: text/html
+set-cookie: __SECURE-aistudio_auth_flow_may_set_cookies=true; Path=/; Secure; SameSite=None; Domain=ais-dev-fgpxoqkwckwxubwh3zmsi7-89927942959.europe-west3.run.app; Partitioned; Max-Age=60;
+location: /__cookie_check.html?return_url=https%3A%2F%2Fais-dev-fgpxoqkwckwxubwh3zmsi7-89927942959.europe-west3.run.app%2F
+content-security-policy: frame-ancestors 'self' https://aistudio.google.com https://makersuite.google.com https://aistudio.corp.google.com https://aistudio-prod.corp.google.com https://aistudio-preprod.corp.google.com https://aistudio-staging.corp.google.com https://aistudio-autopush.corp.google.com https://aistudio-dev.corp.google.com https://aistudio-internal.corp.google.com https://aistudio-preprod-internal.corp.google.com https://aistudio-staging-internal.corp.google.com https://aistudio-autopush-internal.corp.google.com https://aistudio-dev-internal.corp.google.com https://localhost.corp.google.com:26001;
+x-cloud-trace-context: 8b2273e42d2430adb18ca19b35db3aae
+date: Thu, 03 Dec 2026 21:27:52 GMT
+server: Google Frontend
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+
+[Shared URL]
+HTTP/2 404 
+date: Thu, 03 Dec 2026 21:27:51 GMT
+server: Google Frontend
+content-type: text/html; charset=UTF-8
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+

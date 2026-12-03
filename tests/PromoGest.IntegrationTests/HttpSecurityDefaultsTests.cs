@@ -37,4 +37,33 @@ public sealed class HttpSecurityDefaultsTests
         Assert.False(options.IncludeSubDomains);
         Assert.False(options.Preload);
     }
+
+    [Theory]
+    [InlineData(413, "PAYLOAD_TOO_LARGE")]
+    [InlineData(400, "BAD_HTTP_REQUEST")]
+    public async Task ExceptionHandlingMiddleware_MapsBadHttpRequestStatusCodesWithoutMaskingAs500(
+        int expectedStatusCode,
+        string expectedErrorCode)
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+        context.Request.Method = "POST";
+        context.Request.Path = "/api/projects";
+
+        var middleware = new PromoGest.Api.Middleware.ExceptionHandlingMiddleware(
+            _ => throw new Microsoft.AspNetCore.Http.BadHttpRequestException(
+                "Simulated Kestrel request limit violation.",
+                expectedStatusCode),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<PromoGest.Api.Middleware.ExceptionHandlingMiddleware>.Instance);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(expectedStatusCode, context.Response.StatusCode);
+        context.Response.Body.Position = 0;
+        var error = await System.Text.Json.JsonSerializer.DeserializeAsync<PromoGest.Contracts.Common.ApiErrorResponse>(
+            context.Response.Body,
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        Assert.NotNull(error);
+        Assert.Equal(expectedErrorCode, error!.Code);
+    }
 }

@@ -1,0 +1,101 @@
+=== [P1-25] Extended Negative & Edge Checks ===
+[Case 1] Fresh local + offsite -> expect exit 0
+OK: Local backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+OK: Offsite backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+Backup freshness verified (limit 26h, minimum offsite copies 1).
+[Case 2] Nonexistent offsite dir -> expect exit 1
+OK: Local backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+ERROR: Offsite directory does not exist: /tmp/tmp.WzTpCEf5lf/missing-offsite
+[Case 3] Nonexistent backup root -> expect exit 1
+ERROR: Backup root does not exist: /tmp/tmp.WzTpCEf5lf/missing-root
+[Case 4] Unreadable offsite artifact as non-root user (nobody, chmod 000) -> expect exit 1
+OK: Local backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+sha256sum: promogest_backup_20261203_120000.tar.gz.cms: Permission denied
+ERROR: Offsite artifact failed SHA-256 verification: promogest_backup_20261203_120000.tar.gz.cms
+[Case 5] Corrupt sha256 sidecar -> expect exit 1
+OK: Local backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+ERROR: Offsite artifact failed SHA-256 verification: promogest_backup_20261203_120000.tar.gz.cms
+=== [P1-16] collect-phase1-host-evidence.py dry-run (container host checks) ===
+{
+  "schemaVersion": 1,
+  "collectedAtUtc": "2026-12-03T21:27:46.783491+00:00",
+  "scope": "Read-only Linux host observations; no authenticated or destructive probes",
+  "phase1Acceptance": "NOT_GRANTED",
+  "checks": [
+    {
+      "task": "P1-14/36/38",
+      "check": "trusted_https_origin",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest.service_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest.service_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "caddy.service_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "caddy.service_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup.timer_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup.timer_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup-verify.timer_is-active",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16/25",
+      "check": "promogest-backup-verify.timer_is-enabled",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-16",
+      "check": "env_file_regular_root_owned_mode_0640_or_stricter",
+      "verdict": "FAIL"
+    },
+    {
+      "task": "P1-16",
+      "check": "passfile_regular_mode_0600_or_stricter",
+      "verdict": "NOT_RUN"
+    },
+    {
+      "task": "P1-25",
+      "check": "offsite_distinct_mounted_filesystem",
+      "verdict": "FAIL"
+    },
+    {
+      "task": "P1-25",
+      "check": "existing_backup_checksum_and_freshness",
+      "verdict": "NOT_RUN"
+    }
+  ],
+  "independentGatesNotAccepted": [
+    "P1-08 explicit document category owner policy",
+    "P1-11 actual read-only preflight, drift/collision resolution, restore rehearsal and authorized migration",
+    "P1-14 actual AI Studio sharing/Origin/ingress (LAN origin is not a substitute)",
+    "P1-36/38 authenticated secure cookie, CSRF, upload boundaries and restart acceptance",
+    "P1-25 actual offsite restore drill and alert/operator response",
+    "Windows host acceptance (this collector observes Linux only)",
+    "P1-05 institution/legal/release-scope decision"
+  ]
+}
+exit=1 (expected non-zero in AI Studio container)

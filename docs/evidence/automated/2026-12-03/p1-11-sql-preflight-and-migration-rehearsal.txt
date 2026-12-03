@@ -1,0 +1,36 @@
+=== [Step 1] Migrate UP to 20261120130000_RequirePasswordChangeAfterAdminReset (pre-P1-11) ===
+Migrated to pre-P1-11 schema cleanly.
+Seeded 3 synthetic non-colliding customers with legacy normalized_phone keys.
+
+=== [Step 2] Preflight BEFORE Migration #15 (scripts/p1-11-phone-normalization-preflight.sql) ===
+Query #1 columns: customer_rows | rows_to_rewrite | legacy_key_drift_rows | invalid_phone_rows
+  row 1: 3 | 1 | 0 | 0
+Query #2 columns: project_id | customer_count | customer_ids | party_ids
+  (0 collision rows)
+
+=== Before Migration #15: project_customers normalized_phone state ===
+  id=0164c99f-c586-4486-a466-2a018a85a5e2 raw="021 44 55 66" normalized="021445566"
+  id=b62bc15c-2717-4580-a9fb-3ad46e33a357 raw="0550 12 34 56" normalized="0550123456"
+  id=18bb2f77-d7d3-489d-86c5-7f675a10cfa0 raw="+213 661 22 33 44" normalized="213661223344"
+
+=== [Step 3] Apply Migration #15: 20261121120000_CanonicalizeAlgerianProjectCustomerPhones ===
+
+=== After Migration #15 UP: project_customers normalized_phone state ===
+  id=0164c99f-c586-4486-a466-2a018a85a5e2 raw="021 44 55 66" normalized="021445566"
+  id=b62bc15c-2717-4580-a9fb-3ad46e33a357 raw="0550 12 34 56" normalized="213550123456"
+  id=18bb2f77-d7d3-489d-86c5-7f675a10cfa0 raw="+213 661 22 33 44" normalized="213661223344"
+
+=== [Step 4] Preflight AFTER Migration #15 UP (scripts/p1-11-phone-normalization-preflight.sql) ===
+Query #1 columns: customer_rows | rows_to_rewrite | legacy_key_drift_rows | invalid_phone_rows
+  row 1: 3 | 0 | 1 | 0
+Query #2 columns: project_id | customer_count | customer_ids | party_ids
+  (0 collision rows)
+
+=== [Step 5] Rollback Migration #15 DOWN -> 20261120130000_RequirePasswordChangeAfterAdminReset ===
+
+=== After Migration #15 DOWN: project_customers normalized_phone state ===
+  id=0164c99f-c586-4486-a466-2a018a85a5e2 raw="021 44 55 66" normalized="021445566"
+  id=b62bc15c-2717-4580-a9fb-3ad46e33a357 raw="0550 12 34 56" normalized="0550123456"
+  id=18bb2f77-d7d3-489d-86c5-7f675a10cfa0 raw="+213 661 22 33 44" normalized="213661223344"
+
+Exit code: 0

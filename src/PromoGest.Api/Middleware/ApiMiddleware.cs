@@ -56,6 +56,21 @@ public sealed class ExceptionHandlingMiddleware
             await context.Response.WriteAsJsonAsync(
                 new ApiErrorResponse("CONCURRENCY_CONFLICT", "The record was changed by another operation. Reload the data and try again."));
         }
+        catch (BadHttpRequestException ex)
+        {
+            var isTooLarge = ex.StatusCode == StatusCodes.Status413PayloadTooLarge;
+            _logger.LogWarning(
+                "Rejected HTTP request ({StatusCode}) on {Method} {Path}.",
+                ex.StatusCode,
+                context.Request.Method,
+                context.Request.Path);
+            context.Response.StatusCode = ex.StatusCode;
+            await context.Response.WriteAsJsonAsync(new ApiErrorResponse(
+                isTooLarge ? "PAYLOAD_TOO_LARGE" : "BAD_HTTP_REQUEST",
+                isTooLarge
+                    ? "The request body exceeds the maximum allowed size."
+                    : "The HTTP request is invalid or exceeded transport limits."));
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception while processing {Method} {Path}", context.Request.Method, context.Request.Path);

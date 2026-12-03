@@ -1,0 +1,1669 @@
+=== [1] npm run lint ===
+
+> promogest-monorepo@0.1.0 lint
+> tsc -p apps/local-web/tsconfig.json --noEmit
+
+=== [2] npm run lint:js:guard ===
+
+> promogest-monorepo@0.1.0 lint:js:guard
+> node scripts/check-biome-ratchet.mjs
+
+Lint ratchet holds: {"error":0,"warning":48,"info":42} (baseline {"error":0,"warning":51,"info":42})
+Debt shrank (warning 51 → 48). Run --update to lock in the improvement.
+=== [3] npm test ===
+
+> promogest-monorepo@0.1.0 test
+> tsx --test apps/local-web/src/utils/*.test.ts
+
+TAP version 13
+# Subtest: the sign-in screen has labelled fields and named controls in both directions
+ok 1 - the sign-in screen has labelled fields and named controls in both directions
+  ---
+  duration_ms: 548.086818
+  type: 'test'
+  ...
+# Subtest: the forced password-change screen is anchored by labelled fields
+ok 2 - the forced password-change screen is anchored by labelled fields
+  ---
+  duration_ms: 184.840658
+  type: 'test'
+  ...
+# Subtest: the workspace header keeps breadcrumb navigation and actions accessible
+ok 3 - the workspace header keeps breadcrumb navigation and actions accessible
+  ---
+  duration_ms: 109.843452
+  type: 'test'
+  ...
+# Subtest: shared state views and dialogs carry accessible names
+ok 4 - shared state views and dialogs carry accessible names
+  ---
+  duration_ms: 719.633756
+  type: 'test'
+  ...
+# Subtest: Vite preview administrative reference mirrors the public API contract
+ok 5 - Vite preview administrative reference mirrors the public API contract
+  ---
+  duration_ms: 1.954202
+  type: 'test'
+  ...
+# Subtest: Algerian Wilayas catalog includes all 69 officially numbered wilayas
+ok 6 - Algerian Wilayas catalog includes all 69 officially numbered wilayas
+  ---
+  duration_ms: 0.692292
+  type: 'test'
+  ...
+# Subtest: DZD currency formatting displays Arabic Dinar symbol or French DZD code
+ok 7 - DZD currency formatting displays Arabic Dinar symbol or French DZD code
+  ---
+  duration_ms: 17.736913
+  type: 'test'
+  ...
+# Subtest: Local date formatting handles empty and valid ISO strings
+ok 8 - Local date formatting handles empty and valid ISO strings
+  ---
+  duration_ms: 5.259724
+  type: 'test'
+  ...
+# Subtest: Algerian legal form labels are localized while keeping stored codes stable
+ok 9 - Algerian legal form labels are localized while keeping stored codes stable
+  ---
+  duration_ms: 0.256555
+  type: 'test'
+  ...
+# Subtest: route registry enforces the explicit capability matrix for every protected route
+ok 10 - route registry enforces the explicit capability matrix for every protected route
+  ---
+  duration_ms: 0.944244
+  type: 'test'
+  ...
+# Subtest: actual AppContentRouter (ar): denied routes stay visible without protected content or requests
+ok 11 - actual AppContentRouter (ar): denied routes stay visible without protected content or requests
+  ---
+  duration_ms: 282.705996
+  type: 'test'
+  ...
+# Subtest: actual AppContentRouter (ar): audit permission mounts real reader; revocation removes it and ignores late completion
+ok 12 - actual AppContentRouter (ar): audit permission mounts real reader; revocation removes it and ignores late completion
+  ---
+  duration_ms: 96.924289
+  type: 'test'
+  ...
+# Subtest: actual AppContentRouter (fr): denied routes stay visible without protected content or requests
+ok 13 - actual AppContentRouter (fr): denied routes stay visible without protected content or requests
+  ---
+  duration_ms: 21.573026
+  type: 'test'
+  ...
+# Subtest: actual AppContentRouter (fr): audit permission mounts real reader; revocation removes it and ignores late completion
+ok 14 - actual AppContentRouter (fr): audit permission mounts real reader; revocation removes it and ignores late completion
+  ---
+  duration_ms: 40.768471
+  type: 'test'
+  ...
+# Subtest: Vite development build flag is derived only from the Vite environment
+ok 15 - Vite development build flag is derived only from the Vite environment
+  ---
+  duration_ms: 1.108463
+  type: 'test'
+  ...
+# Subtest: isVitePreviewRuntime enables preview mode only when health reports previewMode === true
+ok 16 - isVitePreviewRuntime enables preview mode only when health reports previewMode === true
+  ---
+  duration_ms: 0.212516
+  type: 'test'
+  ...
+# Subtest: getDocumentPresentation switches lang and dir cleanly between Arabic RTL and French LTR
+ok 17 - getDocumentPresentation switches lang and dir cleanly between Arabic RTL and French LTR
+  ---
+  duration_ms: 1.548497
+  type: 'test'
+  ...
+# Subtest: preview UI and session entry are constrained to Vite development mode
+ok 18 - preview UI and session entry are constrained to Vite development mode
+  ---
+  duration_ms: 0.464256
+  type: 'test'
+  ...
+# Subtest: both Vite configurations require the explicit preview policy before loading its middleware
+ok 19 - both Vite configurations require the explicit preview policy before loading its middleware
+  ---
+  duration_ms: 0.263181
+  type: 'test'
+  ...
+# Subtest: audit (ar): initial failure is not an empty log; retry is a bounded read
+ok 20 - audit (ar): initial failure is not an empty log; retry is a bounded read
+  ---
+  duration_ms: 255.110764
+  type: 'test'
+  ...
+# Subtest: audit (ar): loaded search/severity/count/reset never issue a request or claim full-history search
+ok 21 - audit (ar): loaded search/severity/count/reset never issue a request or claim full-history search
+  ---
+  duration_ms: 108.835646
+  type: 'test'
+  ...
+# Subtest: audit (ar): refresh is synchronous single-flight, language-stable and fail-closed with filters retained
+ok 22 - audit (ar): refresh is synchronous single-flight, language-stable and fail-closed with filters retained
+  ---
+  duration_ms: 57.050074
+  type: 'test'
+  ...
+# Subtest: audit (ar): actor/stamp/revoked access replaces scope and rejects obsolete reads
+ok 23 - audit (ar): actor/stamp/revoked access replaces scope and rejects obsolete reads
+  ---
+  duration_ms: 80.202615
+  type: 'test'
+  ...
+# Subtest: audit (fr): initial failure is not an empty log; retry is a bounded read
+ok 24 - audit (fr): initial failure is not an empty log; retry is a bounded read
+  ---
+  duration_ms: 22.589406
+  type: 'test'
+  ...
+# Subtest: audit (fr): loaded search/severity/count/reset never issue a request or claim full-history search
+ok 25 - audit (fr): loaded search/severity/count/reset never issue a request or claim full-history search
+  ---
+  duration_ms: 47.97023
+  type: 'test'
+  ...
+# Subtest: audit (fr): refresh is synchronous single-flight, language-stable and fail-closed with filters retained
+ok 26 - audit (fr): refresh is synchronous single-flight, language-stable and fail-closed with filters retained
+  ---
+  duration_ms: 65.64039
+  type: 'test'
+  ...
+# Subtest: audit (fr): actor/stamp/revoked access replaces scope and rejects obsolete reads
+ok 27 - audit (fr): actor/stamp/revoked access replaces scope and rejects obsolete reads
+  ---
+  duration_ms: 69.656908
+  type: 'test'
+  ...
+# Subtest: the global local-server disconnect message is absent from every main screen
+ok 28 - the global local-server disconnect message is absent from every main screen
+  ---
+  duration_ms: 1.715553
+  type: 'test'
+  ...
+# Subtest: failed login and setup network calls show a neutral operation-level message
+ok 29 - failed login and setup network calls show a neutral operation-level message
+  ---
+  duration_ms: 0.237341
+  type: 'test'
+  ...
+# Subtest: background diagnostics do not create a global disconnected state or overlap requests
+ok 30 - background diagnostics do not create a global disconnected state or overlap requests
+  ---
+  duration_ms: 0.429176
+  type: 'test'
+  ...
+# Subtest: parseCookieValue extracts URL-decoded cookie cleanly
+ok 31 - parseCookieValue extracts URL-decoded cookie cleanly
+  ---
+  duration_ms: 1.072609
+  type: 'test'
+  ...
+# Subtest: isStateChangingMethod detects mutating HTTP verbs only
+ok 32 - isStateChangingMethod detects mutating HTTP verbs only
+  ---
+  duration_ms: 0.340635
+  type: 'test'
+  ...
+# Subtest: requiresFreshCsrfToken enforces fresh token on login and initial setup
+ok 33 - requiresFreshCsrfToken enforces fresh token on login and initial setup
+  ---
+  duration_ms: 0.218267
+  type: 'test'
+  ...
+# Subtest: shouldRetryCsrfError retries once only on mutating 403 CSRF or non-JSON proxy 403
+ok 34 - shouldRetryCsrfError retries once only on mutating 403 CSRF or non-JSON proxy 403
+  ---
+  duration_ms: 0.356595
+  type: 'test'
+  ...
+# Subtest: CRM (ar) guards client switch, new/edit/cancel and keeps drafts on Stay
+ok 35 - CRM (ar) guards client switch, new/edit/cancel and keeps drafts on Stay
+  ---
+  duration_ms: 421.562757
+  type: 'test'
+  ...
+# Subtest: CRM (ar) latest detail wins, abandoned reads cannot overwrite a new form, failed reads retry
+ok 36 - CRM (ar) latest detail wins, abandoned reads cannot overwrite a new form, failed reads retry
+  ---
+  duration_ms: 107.439726
+  type: 'test'
+  ...
+# Subtest: CRM (ar) interaction failure keeps draft; successful write + read failure is not resubmitted
+ok 37 - CRM (ar) interaction failure keeps draft; successful write + read failure is not resubmitted
+  ---
+  duration_ms: 113.174075
+  type: 'test'
+  ...
+# Subtest: CRM (ar) searches loaded records and filters status without dropping selected drafts
+ok 38 - CRM (ar) searches loaded records and filters status without dropping selected drafts
+  ---
+  duration_ms: 89.562734
+  type: 'test'
+  ...
+# Subtest: CRM (ar) customer save failure retains editable fields and success survives a registry read failure
+ok 39 - CRM (ar) customer save failure retains editable fields and success survives a registry read failure
+  ---
+  duration_ms: 79.0704
+  type: 'test'
+  ...
+# Subtest: CRM (ar) invalidates party search when its query or form changes
+ok 40 - CRM (ar) invalidates party search when its query or form changes
+  ---
+  duration_ms: 104.043694
+  type: 'test'
+  ...
+# Subtest: CRM (fr) guards client switch, new/edit/cancel and keeps drafts on Stay
+ok 41 - CRM (fr) guards client switch, new/edit/cancel and keeps drafts on Stay
+  ---
+  duration_ms: 207.217089
+  type: 'test'
+  ...
+# Subtest: CRM (fr) latest detail wins, abandoned reads cannot overwrite a new form, failed reads retry
+ok 42 - CRM (fr) latest detail wins, abandoned reads cannot overwrite a new form, failed reads retry
+  ---
+  duration_ms: 114.926137
+  type: 'test'
+  ...
+# Subtest: CRM (fr) interaction failure keeps draft; successful write + read failure is not resubmitted
+ok 43 - CRM (fr) interaction failure keeps draft; successful write + read failure is not resubmitted
+  ---
+  duration_ms: 156.154893
+  type: 'test'
+  ...
+# Subtest: CRM (fr) searches loaded records and filters status without dropping selected drafts
+ok 44 - CRM (fr) searches loaded records and filters status without dropping selected drafts
+  ---
+  duration_ms: 52.560811
+  type: 'test'
+  ...
+# Subtest: CRM (fr) customer save failure retains editable fields and success survives a registry read failure
+ok 45 - CRM (fr) customer save failure retains editable fields and success survives a registry read failure
+  ---
+  duration_ms: 87.742326
+  type: 'test'
+  ...
+# Subtest: CRM (fr) invalidates party search when its query or form changes
+ok 46 - CRM (fr) invalidates party search when its query or form changes
+  ---
+  duration_ms: 84.577702
+  type: 'test'
+  ...
+# Subtest: CRM read-only registry retains viewing/filtering without manager document reads or write controls
+ok 47 - CRM read-only registry retains viewing/filtering without manager document reads or write controls
+  ---
+  duration_ms: 24.567821
+  type: 'test'
+  ...
+# Subtest: dev preview enforces parties read/manage permissions, query normalization, and party concurrency
+ok 48 - dev preview enforces parties read/manage permissions, query normalization, and party concurrency
+  ---
+  duration_ms: 1146.18234
+  type: 'test'
+  ...
+# Subtest: dev preview enforces document upload integrity, category scoping, and KYC document isolation across users
+ok 49 - dev preview enforces document upload integrity, category scoping, and KYC document isolation across users
+  ---
+  duration_ms: 1005.087027
+  type: 'test'
+  ...
+# Subtest: dev preview enforces customer/reservation scopes, dual concurrency, and cancellation guards
+ok 50 - dev preview enforces customer/reservation scopes, dual concurrency, and cancellation guards
+  ---
+  duration_ms: 1095.480864
+  type: 'test'
+  ...
+# Subtest: dev preview exposes canonical organization permissions without broadening non-admin grants
+ok 51 - dev preview exposes canonical organization permissions without broadening non-admin grants
+  ---
+  duration_ms: 1069.910721
+  type: 'test'
+  ...
+# Subtest: uses partitioned cross-site cookies for HTTPS development previews
+ok 52 - uses partitioned cross-site cookies for HTTPS development previews
+  ---
+  duration_ms: 1.025146
+  type: 'test'
+  ...
+# Subtest: uses the first forwarded protocol value from a proxy chain
+ok 53 - uses the first forwarded protocol value from a proxy chain
+  ---
+  duration_ms: 0.133367
+  type: 'test'
+  ...
+# Subtest: detects HTTPS when the Vite server socket is encrypted
+ok 54 - detects HTTPS when the Vite server socket is encrypted
+  ---
+  duration_ms: 0.08241
+  type: 'test'
+  ...
+# Subtest: keeps ordinary local HTTP development on same-site cookies
+ok 55 - keeps ordinary local HTTP development on same-site cookies
+  ---
+  duration_ms: 0.20372
+  type: 'test'
+  ...
+# Subtest: createDemoLesSablesStructure produces 3 buildings, 18 floors, and 72 valid units
+ok 56 - createDemoLesSablesStructure produces 3 buildings, 18 floors, and 72 valid units
+  ---
+  duration_ms: 13.856533
+  type: 'test'
+  ...
+# Subtest: withComputedStructureCounts dynamically reflects structure additions independently of planned counts
+ok 57 - withComputedStructureCounts dynamically reflects structure additions independently of planned counts
+  ---
+  duration_ms: 4.366657
+  type: 'test'
+  ...
+# Subtest: devPreviewProjectStore enforces uniqueness, area bounds, concurrency stamps, transitions, and permissions
+ok 58 - devPreviewProjectStore enforces uniqueness, area bounds, concurrency stamps, transitions, and permissions
+  ---
+  duration_ms: 1.870161
+  type: 'test'
+  ...
+# Subtest: project budget preview redaction requires an explicit member capability, including for System Admin
+ok 59 - project budget preview redaction requires an explicit member capability, including for System Admin
+  ---
+  duration_ms: 0.243389
+  type: 'test'
+  ...
+# Subtest: Dev API middleware exposes Les Sables d Or with 3 buildings & 72 units and supports full HTTP structure CRUD
+ok 60 - Dev API middleware exposes Les Sables d Or with 3 buildings & 72 units and supports full HTTP structure CRUD
+  ---
+  duration_ms: 476.417646
+  type: 'test'
+  ...
+# Subtest: Dev API middleware restricts project budget reads and writes to explicit CanViewFinancials project members
+ok 61 - Dev API middleware restricts project budget reads and writes to explicit CanViewFinancials project members
+  ---
+  duration_ms: 550.339154
+  type: 'test'
+  ...
+# Subtest: development launcher has valid Bash syntax
+ok 62 - development launcher has valid Bash syntax
+  ---
+  duration_ms: 9.161169
+  type: 'test'
+  ...
+# Subtest: a configured local API must pass readiness before Vite starts
+ok 63 - a configured local API must pass readiness before Vite starts
+  ---
+  duration_ms: 0.412484
+  type: 'test'
+  ...
+# Subtest: the verified API target is exported to Vite after readiness
+ok 64 - the verified API target is exported to Vite after readiness
+  ---
+  duration_ms: 0.144859
+  type: 'test'
+  ...
+# Subtest: an API child-process exit also stops the Vite proxy process
+ok 65 - an API child-process exit also stops the Vite proxy process
+  ---
+  duration_ms: 0.129359
+  type: 'test'
+  ...
+# Subtest: Vite-only mode requires explicit opt-in and rejects real API or Cloud SQL targets
+ok 66 - Vite-only mode requires explicit opt-in and rejects real API or Cloud SQL targets
+  ---
+  duration_ms: 0.355009
+  type: 'test'
+  ...
+# Subtest: the default AI Studio dev launcher migrates Cloud SQL and refreshes runtime grants before API readiness
+ok 67 - the default AI Studio dev launcher migrates Cloud SQL and refreshes runtime grants before API readiness
+  ---
+  duration_ms: 0.191293
+  type: 'test'
+  ...
+# Subtest: the dedicated Cloud SQL runner marks its completed migration pass before starting the default launcher
+ok 68 - the dedicated Cloud SQL runner marks its completed migration pass before starting the default launcher
+  ---
+  duration_ms: 0.274829
+  type: 'test'
+  ...
+# Subtest: the .NET bootstrap and both API launchers have valid Bash syntax
+ok 69 - the .NET bootstrap and both API launchers have valid Bash syntax
+  ---
+  duration_ms: 17.608904
+  type: 'test'
+  ...
+# Subtest: both real-API launchers invoke the shared .NET 10 bootstrap
+ok 70 - both real-API launchers invoke the shared .NET 10 bootstrap
+  ---
+  duration_ms: 0.663364
+  type: 'test'
+  ...
+# Subtest: the shared bootstrap installs the supported .NET 10 SDK per-user using Microsoft dotnet-install
+ok 71 - the shared bootstrap installs the supported .NET 10 SDK per-user using Microsoft dotnet-install
+  ---
+  duration_ms: 0.757748
+  type: 'test'
+  ...
+# Subtest: the shared bootstrap can provision .NET 10 when the preview has no SDK
+ok 72 - the shared bootstrap can provision .NET 10 when the preview has no SDK
+  ---
+  duration_ms: 84.213238
+  type: 'test'
+  ...
+# Subtest: moduleSpecifiers detects named, type-only, re-export, side-effect and dynamic imports
+ok 73 - moduleSpecifiers detects named, type-only, re-export, side-effect and dynamic imports
+  ---
+  duration_ms: 2.593119
+  type: 'test'
+  ...
+# Subtest: the modular frontend has one canonical registry and complete unique module ownership A-L
+ok 74 - the modular frontend has one canonical registry and complete unique module ownership A-L
+  ---
+  duration_ms: 6.312568
+  type: 'test'
+  ...
+# Subtest: module boundaries use public index files only and the inter-module dependency graph is acyclic
+ok 75 - module boundaries use public index files only and the inter-module dependency graph is acyclic
+  ---
+  duration_ms: 74.266464
+  type: 'test'
+  ...
+# Subtest: API, CSRF, permission, route parsing, localization and shared utilities each have one implementation
+ok 76 - API, CSRF, permission, route parsing, localization and shared utilities each have one implementation
+  ---
+  duration_ms: 25.09545
+  type: 'test'
+  ...
+# Subtest: shared UI is the active import surface and root components contain no second implementations
+ok 77 - shared UI is the active import surface and root components contain no second implementations
+  ---
+  duration_ms: 12.788974
+  type: 'test'
+  ...
+# Subtest: planned F-J workflow metadata is not stored in API modules
+ok 78 - planned F-J workflow metadata is not stored in API modules
+  ---
+  duration_ms: 0.77034
+  type: 'test'
+  ...
+# Subtest: organization profile edit visibility uses the canonical org.manage permission
+ok 79 - organization profile edit visibility uses the canonical org.manage permission
+  ---
+  duration_ms: 1.700272
+  type: 'test'
+  ...
+# Subtest: planned endpoints reject explicitly instead of reporting fake successful data
+ok 80 - planned endpoints reject explicitly instead of reporting fake successful data
+  ---
+  duration_ms: 1.193108
+  type: 'test'
+  ...
+# Subtest: all modal dialogs delegate aria dialog semantics to shared/components/Modal.tsx
+ok 81 - all modal dialogs delegate aria dialog semantics to shared/components/Modal.tsx
+  ---
+  duration_ms: 35.022619
+  type: 'test'
+  ...
+# Subtest: project access uses the same permission gate and open handler on mobile cards and desktop rows
+ok 82 - project access uses the same permission gate and open handler on mobile cards and desktop rows
+  ---
+  duration_ms: 1.16293
+  type: 'test'
+  ...
+# Subtest: the login failure message comes from the translation bundle in both languages
+ok 83 - the login failure message comes from the translation bundle in both languages
+  ---
+  duration_ms: 1.130363
+  type: 'test'
+  ...
+# Subtest: password lifecycle API errors are translated instead of leaking server text
+ok 84 - password lifecycle API errors are translated instead of leaking server text
+  ---
+  duration_ms: 0.294287
+  type: 'test'
+  ...
+# Subtest: an unknown API error falls back to the caller-provided message
+ok 85 - an unknown API error falls back to the caller-provided message
+  ---
+  duration_ms: 0.152991
+  type: 'test'
+  ...
+# Subtest: authentication pages keep user-facing text in the translation bundle
+ok 86 - authentication pages keep user-facing text in the translation bundle
+  ---
+  duration_ms: 1.719229
+  type: 'test'
+  ...
+# Subtest: every C\# backend and preview middleware API error code has AR and FR translations
+ok 87 - every C\# backend and preview middleware API error code has AR and FR translations
+  ---
+  duration_ms: 20.060996
+  type: 'test'
+  ...
+# Subtest: expiry conflict explains preserved suspended/review holds instead of promising unconditional release
+ok 88 - expiry conflict explains preserved suspended/review holds instead of promising unconditional release
+  ---
+  duration_ms: 0.228386
+  type: 'test'
+  ...
+# Subtest: logout clears application state only after 204 or a server-confirmed 401 session check
+ok 89 - logout clears application state only after 204 or a server-confirmed 401 session check
+  ---
+  duration_ms: 0.988114
+  type: 'test'
+  ...
+# Subtest: an unconfirmed logout keeps the authenticated UI and exposes an explicit retry
+ok 90 - an unconfirmed logout keeps the authenticated UI and exposes an explicit retry
+  ---
+  duration_ms: 0.394095
+  type: 'test'
+  ...
+# Subtest: preview credentials are cleared only after successful logout or an invalid session response
+ok 91 - preview credentials are cleared only after successful logout or an invalid session response
+  ---
+  duration_ms: 0.212928
+  type: 'test'
+  ...
+# Subtest: getFocusableElements filters disabled, hidden, inert, and negative tabindex controls
+ok 92 - getFocusableElements filters disabled, hidden, inert, and negative tabindex controls
+  ---
+  duration_ms: 205.871854
+  type: 'test'
+  ...
+# Subtest: resolveNextFocusTarget wraps forward on Tab and backward on Shift+Tab
+ok 93 - resolveNextFocusTarget wraps forward on Tab and backward on Shift+Tab
+  ---
+  duration_ms: 47.891427
+  type: 'test'
+  ...
+# Subtest: modal stack ensures only the top-most stacked modal handles Escape/Tab
+ok 94 - modal stack ensures only the top-most stacked modal handles Escape/Tab
+  ---
+  duration_ms: 0.274258
+  type: 'test'
+  ...
+# Subtest: module catalog is the canonical core registry and covers every ERP module A through L
+ok 95 - module catalog is the canonical core registry and covers every ERP module A through L
+  ---
+  duration_ms: 2.159195
+  type: 'test'
+  ...
+# Subtest: planned modules F–J have expected sub-screens, distinct columns/actions, and zero unapproved tax rates
+ok 96 - planned modules F–J have expected sub-screens, distinct columns/actions, and zero unapproved tax rates
+  ---
+  duration_ms: 0.634349
+  type: 'test'
+  ...
+# Subtest: Module K lifecycle accurately separates active upload/list/download from planned metadata/soft-archive/DocumentLink/K-Full
+ok 97 - Module K lifecycle accurately separates active upload/list/download from planned metadata/soft-archive/DocumentLink/K-Full
+  ---
+  duration_ms: 0.161959
+  type: 'test'
+  ...
+# Subtest: parseAppLocation parses organization, project, and technical admin routes accurately
+ok 98 - parseAppLocation parses organization, project, and technical admin routes accurately
+  ---
+  duration_ms: 2.005151
+  type: 'test'
+  ...
+# Subtest: parseAppLocation rejects unsafe dot path segments safely
+ok 99 - parseAppLocation rejects unsafe dot path segments safely
+  ---
+  duration_ms: 0.255954
+  type: 'test'
+  ...
+# Subtest: buildAppPath round-trips every route cleanly
+ok 100 - buildAppPath round-trips every route cleanly
+  ---
+  duration_ms: 0.254558
+  type: 'test'
+  ...
+# Subtest: recent and pinned preferences stay bounded and never expose unauthorized projects
+ok 101 - recent and pinned preferences stay bounded and never expose unauthorized projects
+  ---
+  duration_ms: 0.389133
+  type: 'test'
+  ...
+# Subtest: primary project selection prefers authorized pins, then recents, then remaining authorized projects
+ok 102 - primary project selection prefers authorized pins, then recents, then remaining authorized projects
+  ---
+  duration_ms: 0.291875
+  type: 'test'
+  ...
+# Subtest: stored project navigation preferences update recents and pin state immutably
+ok 103 - stored project navigation preferences update recents and pin state immutably
+  ---
+  duration_ms: 0.143356
+  type: 'test'
+  ...
+# Subtest: app history state preserves entry metadata and validates its index
+ok 104 - app history state preserves entry metadata and validates its index
+  ---
+  duration_ms: 0.542049
+  type: 'test'
+  ...
+# Subtest: party directory (ar) latest submitted search wins and exact failed query retries
+ok 105 - party directory (ar) latest submitted search wins and exact failed query retries
+  ---
+  duration_ms: 384.599893
+  type: 'test'
+  ...
+# Subtest: party identity (ar) failed save retains draft and dirty close guard; saving freezes controls
+ok 106 - party identity (ar) failed save retains draft and dirty close guard; saving freezes controls
+  ---
+  duration_ms: 157.590775
+  type: 'test'
+  ...
+# Subtest: party directory (fr) latest submitted search wins and exact failed query retries
+ok 107 - party directory (fr) latest submitted search wins and exact failed query retries
+  ---
+  duration_ms: 93.19602
+  type: 'test'
+  ...
+# Subtest: party identity (fr) failed save retains draft and dirty close guard; saving freezes controls
+ok 108 - party identity (fr) failed save retains draft and dirty close guard; saving freezes controls
+  ---
+  duration_ms: 87.369443
+  type: 'test'
+  ...
+# Subtest: party directory does not fetch or expose search for actors without read permission
+ok 109 - party directory does not fetch or expose search for actors without read permission
+  ---
+  duration_ms: 20.348458
+  type: 'test'
+  ...
+# Subtest: party identity (ar): same-event lock, language-stable draft, explicit retry and localized success
+ok 110 - party identity (ar): same-event lock, language-stable draft, explicit retry and localized success
+  ---
+  duration_ms: 115.901119
+  type: 'test'
+  ...
+# Subtest: party identity (ar): actor/stamp/read/manage scope replacements clear drafts and ignore obsolete completions
+ok 111 - party identity (ar): actor/stamp/read/manage scope replacements clear drafts and ignore obsolete completions
+  ---
+  duration_ms: 317.731215
+  type: 'test'
+  ...
+# Subtest: party identity (fr): same-event lock, language-stable draft, explicit retry and localized success
+ok 112 - party identity (fr): same-event lock, language-stable draft, explicit retry and localized success
+  ---
+  duration_ms: 123.709422
+  type: 'test'
+  ...
+# Subtest: party identity (fr): actor/stamp/read/manage scope replacements clear drafts and ignore obsolete completions
+ok 113 - party identity (fr): actor/stamp/read/manage scope replacements clear drafts and ignore obsolete completions
+  ---
+  duration_ms: 375.377483
+  type: 'test'
+  ...
+# Subtest: updatePreferredLanguage uses the authenticated CSRF-protected endpoint and concurrency stamp
+ok 114 - updatePreferredLanguage uses the authenticated CSRF-protected endpoint and concurrency stamp
+  ---
+  duration_ms: 88.204415
+  type: 'test'
+  ...
+# Subtest: directory budget (ar): redaction is a dash, never a fabricated zero or hidden amount
+ok 115 - directory budget (ar): redaction is a dash, never a fabricated zero or hidden amount
+  ---
+  duration_ms: 117.486596
+  type: 'test'
+  ...
+# Subtest: directory budget (ar): zero is distinct from redaction and decimal precision is retained
+ok 116 - directory budget (ar): zero is distinct from redaction and decimal precision is retained
+  ---
+  duration_ms: 79.153569
+  type: 'test'
+  ...
+# Subtest: directory budget (fr): redaction is a dash, never a fabricated zero or hidden amount
+ok 117 - directory budget (fr): redaction is a dash, never a fabricated zero or hidden amount
+  ---
+  duration_ms: 23.688752
+  type: 'test'
+  ...
+# Subtest: directory budget (fr): zero is distinct from redaction and decimal precision is retained
+ok 118 - directory budget (fr): zero is distinct from redaction and decimal precision is retained
+  ---
+  duration_ms: 31.201284
+  type: 'test'
+  ...
+# Subtest: project directory (ar): latest response wins, applied filters persist, failure retries safely
+ok 119 - project directory (ar): latest response wins, applied filters persist, failure retries safely
+  ---
+  duration_ms: 1225.646305
+  type: 'test'
+  ...
+# Subtest: project directory (fr): latest response wins, applied filters persist, failure retries safely
+ok 120 - project directory (fr): latest response wins, applied filters persist, failure retries safely
+  ---
+  duration_ms: 216.669448
+  type: 'test'
+  ...
+# Subtest: documents (ar) validates files, retains failed draft and distinguishes upload success from failed list reload
+ok 121 - documents (ar) validates files, retains failed draft and distinguishes upload success from failed list reload
+  ---
+  duration_ms: 453.514085
+  type: 'test'
+  ...
+# Subtest: documents (ar) filtering preserves upload draft and Stay/Discard navigation
+ok 122 - documents (ar) filtering preserves upload draft and Stay/Discard navigation
+  ---
+  duration_ms: 186.67311
+  type: 'test'
+  ...
+# Subtest: documents (ar) obsolete list and upload completions do not affect another project
+ok 123 - documents (ar) obsolete list and upload completions do not affect another project
+  ---
+  duration_ms: 115.146915
+  type: 'test'
+  ...
+# Subtest: documents (ar) language change does not unlock a pending upload
+ok 124 - documents (ar) language change does not unlock a pending upload
+  ---
+  duration_ms: 108.557689
+  type: 'test'
+  ...
+# Subtest: documents (fr) validates files, retains failed draft and distinguishes upload success from failed list reload
+ok 125 - documents (fr) validates files, retains failed draft and distinguishes upload success from failed list reload
+  ---
+  duration_ms: 101.878384
+  type: 'test'
+  ...
+# Subtest: documents (fr) filtering preserves upload draft and Stay/Discard navigation
+ok 126 - documents (fr) filtering preserves upload draft and Stay/Discard navigation
+  ---
+  duration_ms: 97.612497
+  type: 'test'
+  ...
+# Subtest: documents (fr) obsolete list and upload completions do not affect another project
+ok 127 - documents (fr) obsolete list and upload completions do not affect another project
+  ---
+  duration_ms: 93.159249
+  type: 'test'
+  ...
+# Subtest: documents (fr) language change does not unlock a pending upload
+ok 128 - documents (fr) language change does not unlock a pending upload
+  ---
+  duration_ms: 77.061895
+  type: 'test'
+  ...
+# Subtest: document read-only viewing and download errors never expose uploads or create a stale cross-project download
+ok 129 - document read-only viewing and download errors never expose uploads or create a stale cross-project download
+  ---
+  duration_ms: 115.855381
+  type: 'test'
+  ...
+# Subtest: project employees (ar): pending/failing lookup never hides projects; retry is isolated
+ok 130 - project employees (ar): pending/failing lookup never hides projects; retry is isolated
+  ---
+  duration_ms: 512.300553
+  type: 'test'
+  ...
+# Subtest: project employees (ar): actor change/revocation ignores stale response and does not fetch protected users
+ok 131 - project employees (ar): actor change/revocation ignores stale response and does not fetch protected users
+  ---
+  duration_ms: 281.559426
+  type: 'test'
+  ...
+# Subtest: project employees (fr): pending/failing lookup never hides projects; retry is isolated
+ok 132 - project employees (fr): pending/failing lookup never hides projects; retry is isolated
+  ---
+  duration_ms: 190.082438
+  type: 'test'
+  ...
+# Subtest: project employees (fr): actor change/revocation ignores stale response and does not fetch protected users
+ok 133 - project employees (fr): actor change/revocation ignores stale response and does not fetch protected users
+  ---
+  duration_ms: 193.181501
+  type: 'test'
+  ...
+# Subtest: project switching has one persistent entry point in the global ERP header
+ok 134 - project switching has one persistent entry point in the global ERP header
+  ---
+  duration_ms: 3.676937
+  type: 'test'
+  ...
+# Subtest: the sidebar is the only project-section menu and the switcher owns the compact project identity summary
+ok 135 - the sidebar is the only project-section menu and the switcher owns the compact project identity summary
+  ---
+  duration_ms: 0.983083
+  type: 'test'
+  ...
+# Subtest: reservation expiry recovery (ar) reloads server truth without replaying cancellation or losing a create draft
+ok 136 - reservation expiry recovery (ar) reloads server truth without replaying cancellation or losing a create draft
+  ---
+  duration_ms: 977.810349
+  type: 'test'
+  ...
+# Subtest: reservation concurrency recovery (ar) blocks failed refreshes and uses a fresh stamp only after explicit confirmation
+ok 137 - reservation concurrency recovery (ar) blocks failed refreshes and uses a fresh stamp only after explicit confirmation
+  ---
+  duration_ms: 180.204689
+  type: 'test'
+  ...
+# Subtest: reservation create/review recovery (ar) never substitutes an unavailable unit or repeats a completed review
+ok 138 - reservation create/review recovery (ar) never substitutes an unavailable unit or repeats a completed review
+  ---
+  duration_ms: 142.349245
+  type: 'test'
+  ...
+# Subtest: reservation expiry recovery (fr) reloads server truth without replaying cancellation or losing a create draft
+ok 139 - reservation expiry recovery (fr) reloads server truth without replaying cancellation or losing a create draft
+  ---
+  duration_ms: 169.01677
+  type: 'test'
+  ...
+# Subtest: reservation concurrency recovery (fr) blocks failed refreshes and uses a fresh stamp only after explicit confirmation
+ok 140 - reservation concurrency recovery (fr) blocks failed refreshes and uses a fresh stamp only after explicit confirmation
+  ---
+  duration_ms: 192.717135
+  type: 'test'
+  ...
+# Subtest: reservation create/review recovery (fr) never substitutes an unavailable unit or repeats a completed review
+ok 141 - reservation create/review recovery (fr) never substitutes an unavailable unit or repeats a completed review
+  ---
+  duration_ms: 126.05569
+  type: 'test'
+  ...
+# Subtest: read-only reservation viewers never fetch manager-only options or expose write forms
+ok 142 - read-only reservation viewers never fetch manager-only options or expose write forms
+  ---
+  duration_ms: 79.908816
+  type: 'test'
+  ...
+# Subtest: reservation create (ar): single-flight survives language, retry preserves intent, success survives failed read
+ok 143 - reservation create (ar): single-flight survives language, retry preserves intent, success survives failed read
+  ---
+  duration_ms: 183.875328
+  type: 'test'
+  ...
+# Subtest: reservation cancel (ar): single-flight survives language, retry preserves intent, success survives failed read
+ok 144 - reservation cancel (ar): single-flight survives language, retry preserves intent, success survives failed read
+  ---
+  duration_ms: 144.226278
+  type: 'test'
+  ...
+# Subtest: reservation review (ar): single-flight survives language, retry preserves intent, success survives failed read
+ok 145 - reservation review (ar): single-flight survives language, retry preserves intent, success survives failed read
+  ---
+  duration_ms: 202.797068
+  type: 'test'
+  ...
+# Subtest: reservation (ar): changed project/scope owns a clean draft and ignores obsolete writes and reads
+ok 146 - reservation (ar): changed project/scope owns a clean draft and ignores obsolete writes and reads
+  ---
+  duration_ms: 90.666512
+  type: 'test'
+  ...
+# Subtest: reservation create (fr): single-flight survives language, retry preserves intent, success survives failed read
+ok 147 - reservation create (fr): single-flight survives language, retry preserves intent, success survives failed read
+  ---
+  duration_ms: 109.97349
+  type: 'test'
+  ...
+# Subtest: reservation cancel (fr): single-flight survives language, retry preserves intent, success survives failed read
+ok 148 - reservation cancel (fr): single-flight survives language, retry preserves intent, success survives failed read
+  ---
+  duration_ms: 102.853948
+  type: 'test'
+  ...
+# Subtest: reservation review (fr): single-flight survives language, retry preserves intent, success survives failed read
+ok 149 - reservation review (fr): single-flight survives language, retry preserves intent, success survives failed read
+  ---
+  duration_ms: 152.723481
+  type: 'test'
+  ...
+# Subtest: reservation (fr): changed project/scope owns a clean draft and ignores obsolete writes and reads
+ok 150 - reservation (fr): changed project/scope owns a clean draft and ignores obsolete writes and reads
+  ---
+  duration_ms: 71.326192
+  type: 'test'
+  ...
+# Subtest: an active hold with a pending review request is the only thing the queue shows
+ok 151 - an active hold with a pending review request is the only thing the queue shows
+  ---
+  duration_ms: 0.819337
+  type: 'test'
+  ...
+# Subtest: reservationReviewState distinguishes awaiting, reviewed and untouched holds
+ok 152 - reservationReviewState distinguishes awaiting, reviewed and untouched holds
+  ---
+  duration_ms: 0.156563
+  type: 'test'
+  ...
+# Subtest: partitionReservationsByReview keeps every row and its order
+ok 153 - partitionReservationsByReview keeps every row and its order
+  ---
+  duration_ms: 1.781088
+  type: 'test'
+  ...
+# Subtest: the review wording states in both languages that reviewing is not approval
+ok 154 - the review wording states in both languages that reviewing is not approval
+  ---
+  duration_ms: 0.26532
+  type: 'test'
+  ...
+# Subtest: the application route registry owns unique organization, project and admin paths
+ok 155 - the application route registry owns unique organization, project and admin paths
+  ---
+  duration_ms: 1.986127
+  type: 'test'
+  ...
+# Subtest: parseAppLocation and buildAppPath round-trip project paths and safely normalize invalid routes
+ok 156 - parseAppLocation and buildAppPath round-trip project paths and safely normalize invalid routes
+  ---
+  duration_ms: 0.504559
+  type: 'test'
+  ...
+# Subtest: actual route guard blocks unauthorized admin and Party pages before their views mount
+ok 157 - actual route guard blocks unauthorized admin and Party pages before their views mount
+  ---
+  duration_ms: 0.476035
+  type: 'test'
+  ...
+# Subtest: navigation guard blocks only a real destination change while a draft is dirty
+ok 158 - navigation guard blocks only a real destination change while a draft is dirty
+  ---
+  duration_ms: 0.162469
+  type: 'test'
+  ...
+# Subtest: revoking project access removes the project from cache and local navigation preferences
+ok 159 - revoking project access removes the project from cache and local navigation preferences
+  ---
+  duration_ms: 0.286238
+  type: 'test'
+  ...
+# Subtest: global project-switcher shortcut never hijacks editable controls
+ok 160 - global project-switcher shortcut never hijacks editable controls
+  ---
+  duration_ms: 0.160504
+  type: 'test'
+  ...
+# Subtest: project switcher shortcut recognizes the physical K key across Arabic and Latin layouts
+ok 161 - project switcher shortcut recognizes the physical K key across Arabic and Latin layouts
+  ---
+  duration_ms: 0.214798
+  type: 'test'
+  ...
+# Subtest: installation caches the shell and its entry assets
+ok 162 - installation caches the shell and its entry assets
+  ---
+  duration_ms: 4.327004
+  type: 'test'
+  ...
+# Subtest: offline navigation uses the cached shell
+ok 163 - offline navigation uses the cached shell
+  ---
+  duration_ms: 1.921306
+  type: 'test'
+  ...
+# Subtest: a successful upgrade replaces the offline shell only after its entry assets are cached
+ok 164 - a successful upgrade replaces the offline shell only after its entry assets are cached
+  ---
+  duration_ms: 1.601283
+  type: 'test'
+  ...
+# Subtest: a failed upgrade asset leaves the previous offline shell usable
+ok 165 - a failed upgrade asset leaves the previous offline shell usable
+  ---
+  duration_ms: 1.461706
+  type: 'test'
+  ...
+# Subtest: service worker never intercepts API, health, or non-GET requests
+ok 166 - service worker never intercepts API, health, or non-GET requests
+  ---
+  duration_ms: 2.784901
+  type: 'test'
+  ...
+# Subtest: manifest.webmanifest is valid JSON and linked with use-credentials in index.html
+ok 167 - manifest.webmanifest is valid JSON and linked with use-credentials in index.html
+  ---
+  duration_ms: 0.57766
+  type: 'test'
+  ...
+# Subtest: listOwnSessions reads only the authenticated self-service sessions endpoint
+ok 168 - listOwnSessions reads only the authenticated self-service sessions endpoint
+  ---
+  duration_ms: 78.790048
+  type: 'test'
+  ...
+# Subtest: revokeOwnSession sends the selected id and explicit current-session disposition with CSRF
+ok 169 - revokeOwnSession sends the selected id and explicit current-session disposition with CSRF
+  ---
+  duration_ms: 1.063324
+  type: 'test'
+  ...
+# Subtest: sessions (ar): refresh clears rows and confirmation; failure is not an empty list; read retry only
+ok 170 - sessions (ar): refresh clears rows and confirmation; failure is not an empty list; read retry only
+  ---
+  duration_ms: 498.177249
+  type: 'test'
+  ...
+# Subtest: sessions (ar): one pending revoke blocks all close paths, retry and duplicate writes; success survives failed reload
+ok 171 - sessions (ar): one pending revoke blocks all close paths, retry and duplicate writes; success survives failed reload
+  ---
+  duration_ms: 55.258413
+  type: 'test'
+  ...
+# Subtest: sessions (ar): current-session cancel preserves work, explicit confirmation revokes once and logs out only after success
+ok 172 - sessions (ar): current-session cancel preserves work, explicit confirmation revokes once and logs out only after success
+  ---
+  duration_ms: 74.965819
+  type: 'test'
+  ...
+# Subtest: sessions (ar): unknown mutation outcome triggers only a read; failed reconciliation leaves no stale actions
+ok 173 - sessions (ar): unknown mutation outcome triggers only a read; failed reconciliation leaves no stale actions
+  ---
+  duration_ms: 81.070054
+  type: 'test'
+  ...
+# Subtest: sessions (fr): refresh clears rows and confirmation; failure is not an empty list; read retry only
+ok 174 - sessions (fr): refresh clears rows and confirmation; failure is not an empty list; read retry only
+  ---
+  duration_ms: 78.691322
+  type: 'test'
+  ...
+# Subtest: sessions (fr): one pending revoke blocks all close paths, retry and duplicate writes; success survives failed reload
+ok 175 - sessions (fr): one pending revoke blocks all close paths, retry and duplicate writes; success survives failed reload
+  ---
+  duration_ms: 54.949776
+  type: 'test'
+  ...
+# Subtest: sessions (fr): current-session cancel preserves work, explicit confirmation revokes once and logs out only after success
+ok 176 - sessions (fr): current-session cancel preserves work, explicit confirmation revokes once and logs out only after success
+  ---
+  duration_ms: 101.449895
+  type: 'test'
+  ...
+# Subtest: sessions (fr): unknown mutation outcome triggers only a read; failed reconciliation leaves no stale actions
+ok 177 - sessions (fr): unknown mutation outcome triggers only a read; failed reconciliation leaves no stale actions
+  ---
+  duration_ms: 92.90789
+  type: 'test'
+  ...
+# Subtest: sessions: revoke 401 clears private rows and confirmation without an automatic follow-up request
+ok 178 - sessions: revoke 401 clears private rows and confirmation without an automatic follow-up request
+  ---
+  duration_ms: 69.423512
+  type: 'test'
+  ...
+# Subtest: sessions: revoke 403 clears private rows and confirmation without an automatic follow-up request
+ok 179 - sessions: revoke 403 clears private rows and confirmation without an automatic follow-up request
+  ---
+  duration_ms: 87.689394
+  type: 'test'
+  ...
+# Subtest: sessions: changing language does not refetch; close aborts the read and late data cannot enter a new instance
+ok 180 - sessions: changing language does not refetch; close aborts the read and late data cannot enter a new instance
+  ---
+  duration_ms: 35.050399
+  type: 'test'
+  ...
+# Subtest: sessions: unmounted current-session revocation never calls a stale logout callback
+ok 181 - sessions: unmounted current-session revocation never calls a stale logout callback
+  ---
+  duration_ms: 75.285792
+  type: 'test'
+  ...
+# Subtest: sessions: overlapping refresh ignores an aborted result even when the transport returns it
+ok 182 - sessions: overlapping refresh ignores an aborted result even when the transport returns it
+  ---
+  duration_ms: 30.84525
+  type: 'test'
+  ...
+# Subtest: staged reference (ar): explicit ID, preserved source/alias/unknowns, safe paging and no activation
+ok 183 - staged reference (ar): explicit ID, preserved source/alias/unknowns, safe paging and no activation
+  ---
+  duration_ms: 314.517477
+  type: 'test'
+  ...
+# Subtest: staged reference (ar): failure is not an empty catalogue, retry works, 403 clears all inspected data
+ok 184 - staged reference (ar): failure is not an empty catalogue, retry works, 403 clears all inspected data
+  ---
+  duration_ms: 59.300755
+  type: 'test'
+  ...
+# Subtest: staged reference (fr): explicit ID, preserved source/alias/unknowns, safe paging and no activation
+ok 185 - staged reference (fr): explicit ID, preserved source/alias/unknowns, safe paging and no activation
+  ---
+  duration_ms: 45.228501
+  type: 'test'
+  ...
+# Subtest: staged reference (fr): failure is not an empty catalogue, retry works, 403 clears all inspected data
+ok 186 - staged reference (fr): failure is not an empty catalogue, retry works, 403 clears all inspected data
+  ---
+  duration_ms: 63.503591
+  type: 'test'
+  ...
+# Subtest: territorial view: unauthorized panel never mounts; revocation/session stamp aborts and clears pending inspection
+ok 187 - territorial view: unauthorized panel never mounts; revocation/session stamp aborts and clears pending inspection
+  ---
+  duration_ms: 41.096379
+  type: 'test'
+  ...
+# Subtest: staged reference: removed snapshot clears metadata rather than showing an empty catalogue
+ok 188 - staged reference: removed snapshot clears metadata rather than showing an empty catalogue
+  ---
+  duration_ms: 59.512522
+  type: 'test'
+  ...
+# Subtest: staged directory (ar): explicit discovery and inspection only, declared counts and no automatic selection
+ok 189 - staged directory (ar): explicit discovery and inspection only, declared counts and no automatic selection
+  ---
+  duration_ms: 382.575295
+  type: 'test'
+  ...
+# Subtest: staged directory (ar): paging/refresh/close abort pending requests, stale results hidden and language does not refetch
+ok 190 - staged directory (ar): paging/refresh/close abort pending requests, stale results hidden and language does not refetch
+  ---
+  duration_ms: 31.115211
+  type: 'test'
+  ...
+# Subtest: staged directory (ar): failure differs from empty, retry works, revoked access clears directory and form
+ok 191 - staged directory (ar): failure differs from empty, retry works, revoked access clears directory and form
+  ---
+  duration_ms: 44.265052
+  type: 'test'
+  ...
+# Subtest: staged directory (fr): explicit discovery and inspection only, declared counts and no automatic selection
+ok 192 - staged directory (fr): explicit discovery and inspection only, declared counts and no automatic selection
+  ---
+  duration_ms: 21.666023
+  type: 'test'
+  ...
+# Subtest: staged directory (fr): paging/refresh/close abort pending requests, stale results hidden and language does not refetch
+ok 193 - staged directory (fr): paging/refresh/close abort pending requests, stale results hidden and language does not refetch
+  ---
+  duration_ms: 84.676494
+  type: 'test'
+  ...
+# Subtest: staged directory (fr): failure differs from empty, retry works, revoked access clears directory and form
+ok 194 - staged directory (fr): failure differs from empty, retry works, revoked access clears directory and form
+  ---
+  duration_ms: 24.947228
+  type: 'test'
+  ...
+# Subtest: staged directory: unauthorized never mounts; session identity/stamp and revocation abort and clear the directory
+ok 195 - staged directory: unauthorized never mounts; session identity/stamp and revocation abort and clear the directory
+  ---
+  duration_ms: 60.186554
+  type: 'test'
+  ...
+# Subtest: staged directory: inspection 401 also aborts pending list and prevents late data reappearance
+ok 196 - staged directory: inspection 401 also aborts pending list and prevents late data reappearance
+  ---
+  duration_ms: 35.153219
+  type: 'test'
+  ...
+# Subtest: staged directory: inspection 403 also aborts pending list and prevents late data reappearance
+ok 197 - staged directory: inspection 403 also aborts pending list and prevents late data reappearance
+  ---
+  duration_ms: 53.508696
+  type: 'test'
+  ...
+# Subtest: structure (ar): failed load is not an empty editable registry; retry and language are read-only
+ok 198 - structure (ar): failed load is not an empty editable registry; retry and language are read-only
+  ---
+  duration_ms: 230.314796
+  type: 'test'
+  ...
+# Subtest: structure (ar): committed write with failed refresh disables resubmission until reload
+ok 199 - structure (ar): committed write with failed refresh disables resubmission until reload
+  ---
+  duration_ms: 54.372893
+  type: 'test'
+  ...
+# Subtest: structure (ar): building write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 200 - structure (ar): building write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 50.751712
+  type: 'test'
+  ...
+# Subtest: structure (ar): floor write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 201 - structure (ar): floor write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 46.556179
+  type: 'test'
+  ...
+# Subtest: structure (ar): unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 202 - structure (ar): unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 82.725654
+  type: 'test'
+  ...
+# Subtest: structure (ar): edit-unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 203 - structure (ar): edit-unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 70.806185
+  type: 'test'
+  ...
+# Subtest: structure (ar): status write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 204 - structure (ar): status write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 53.662586
+  type: 'test'
+  ...
+# Subtest: structure (ar): project change clears draft and ignores old read/write completions
+ok 205 - structure (ar): project change clears draft and ignores old read/write completions
+  ---
+  duration_ms: 39.132811
+  type: 'test'
+  ...
+# Subtest: structure (fr): failed load is not an empty editable registry; retry and language are read-only
+ok 206 - structure (fr): failed load is not an empty editable registry; retry and language are read-only
+  ---
+  duration_ms: 33.605867
+  type: 'test'
+  ...
+# Subtest: structure (fr): committed write with failed refresh disables resubmission until reload
+ok 207 - structure (fr): committed write with failed refresh disables resubmission until reload
+  ---
+  duration_ms: 38.987751
+  type: 'test'
+  ...
+# Subtest: structure (fr): building write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 208 - structure (fr): building write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 45.209028
+  type: 'test'
+  ...
+# Subtest: structure (fr): floor write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 209 - structure (fr): floor write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 45.510923
+  type: 'test'
+  ...
+# Subtest: structure (fr): unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 210 - structure (fr): unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 65.315352
+  type: 'test'
+  ...
+# Subtest: structure (fr): edit-unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 211 - structure (fr): edit-unit write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 47.261368
+  type: 'test'
+  ...
+# Subtest: structure (fr): status write locks context, rejects duplicate submits and preserves failed draft/stamp
+ok 212 - structure (fr): status write locks context, rejects duplicate submits and preserves failed draft/stamp
+  ---
+  duration_ms: 31.144291
+  type: 'test'
+  ...
+# Subtest: structure (fr): project change clears draft and ignores old read/write completions
+ok 213 - structure (fr): project change clears draft and ignores old read/write completions
+  ---
+  duration_ms: 26.380015
+  type: 'test'
+  ...
+# Subtest: structure (ar): local editor transitions require Stay/Discard and never write
+ok 214 - structure (ar): local editor transitions require Stay/Discard and never write
+  ---
+  duration_ms: 599.326832
+  type: 'test'
+  ...
+# Subtest: structure (fr): local editor transitions require Stay/Discard and never write
+ok 215 - structure (fr): local editor transitions require Stay/Discard and never write
+  ---
+  duration_ms: 392.593319
+  type: 'test'
+  ...
+# Subtest: route-level code splitting keeps the authenticated workspaces out of the entry bundle
+ok 216 - route-level code splitting keeps the authenticated workspaces out of the entry bundle
+  ---
+  duration_ms: 1.501159
+  type: 'test'
+  ...
+# Subtest: the routed workspace is wrapped in an error boundary that resets on navigation
+ok 217 - the routed workspace is wrapped in an error boundary that resets on navigation
+  ---
+  duration_ms: 0.449069
+  type: 'test'
+  ...
+# Subtest: the error boundary catches render failures without leaking details or raw HTML
+ok 218 - the error boundary catches render failures without leaking details or raw HTML
+  ---
+  duration_ms: 0.323685
+  type: 'test'
+  ...
+# Subtest: successful first-run setup transitions to login without assuming an authenticated cookie
+ok 219 - successful first-run setup transitions to login without assuming an authenticated cookie
+  ---
+  duration_ms: 1.094627
+  type: 'test'
+  ...
+# Subtest: the setup wizard passes authoritative setup details to the login handoff
+ok 220 - the setup wizard passes authoritative setup details to the login handoff
+  ---
+  duration_ms: 0.227148
+  type: 'test'
+  ...
+# Subtest: unauthenticated users can select the interface language and see setup completion feedback
+ok 221 - unauthenticated users can select the interface language and see setup completion feedback
+  ---
+  duration_ms: 0.268376
+  type: 'test'
+  ...
+# Subtest: Password strength requires >= 10 and <= 128 chars, upper, lower, and digit
+ok 222 - Password strength requires >= 10 and <= 128 chars, upper, lower, and digit
+  ---
+  duration_ms: 0.945425
+  type: 'test'
+  ...
+# Subtest: Validation rejects passwords exceeding 128 characters across setup, login, and user creation
+ok 223 - Validation rejects passwords exceeding 128 characters across setup, login, and user creation
+  ---
+  duration_ms: 0.520314
+  type: 'test'
+  ...
+# Subtest: Setup validation rejects mismatched passwords and invalid NIF
+ok 224 - Setup validation rejects mismatched passwords and invalid NIF
+  ---
+  duration_ms: 0.358372
+  type: 'test'
+  ...
+# Subtest: Employee validation prevents assigning SYSTEM_ADMIN role to employees
+ok 225 - Employee validation prevents assigning SYSTEM_ADMIN role to employees
+  ---
+  duration_ms: 0.141205
+  type: 'test'
+  ...
+# Subtest: Permission helpers enforce System Admin and project-level roles
+ok 226 - Permission helpers enforce System Admin and project-level roles
+  ---
+  duration_ms: 0.422586
+  type: 'test'
+  ...
+# Subtest: real ASP.NET Core API mode uses loopback and never registers the preview simulator
+ok 227 - real ASP.NET Core API mode uses loopback and never registers the preview simulator
+  ---
+  duration_ms: 2.076427
+  type: 'test'
+  ...
+# Subtest: Vite-only simulation requires an explicit opt-in and excludes an API target
+ok 228 - Vite-only simulation requires an explicit opt-in and excludes an API target
+  ---
+  duration_ms: 0.433795
+  type: 'test'
+  ...
+# Subtest: external CLI host overrides are rejected unless external preview is explicitly enabled
+ok 229 - external CLI host overrides are rejected unless external preview is explicitly enabled
+  ---
+  duration_ms: 0.2234
+  type: 'test'
+  ...
+# Subtest: external preview requires exact non-wildcard host and origin allowlists
+ok 230 - external preview requires exact non-wildcard host and origin allowlists
+  ---
+  duration_ms: 0.648801
+  type: 'test'
+  ...
+# Subtest: canAccessRoute denies unauthorized users from admin and party routes while allowing sysadmin and authorized roles
+ok 231 - canAccessRoute denies unauthorized users from admin and party routes while allowing sysadmin and authorized roles
+  ---
+  duration_ms: 0.791153
+  type: 'test'
+  ...
+# Subtest: getDeniedRouteNotice provides localized bilingual explanation for restricted routes
+ok 232 - getDeniedRouteNotice provides localized bilingual explanation for restricted routes
+  ---
+  duration_ms: 0.196321
+  type: 'test'
+  ...
+# Subtest: shouldIgnoreGlobalShortcut ignores editable controls (INPUT, TEXTAREA, SELECT, contentEditable)
+ok 233 - shouldIgnoreGlobalShortcut ignores editable controls (INPUT, TEXTAREA, SELECT, contentEditable)
+  ---
+  duration_ms: 1.894603
+  type: 'test'
+  ...
+# Subtest: revokeProjectAccessFromState prunes revoked project from cached list and recent/pinned preferences
+ok 234 - revokeProjectAccessFromState prunes revoked project from cached list and recent/pinned preferences
+  ---
+  duration_ms: 1.605277
+  type: 'test'
+  ...
+1..234
+# tests 234
+# suites 0
+# pass 234
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23683.170321
+=== [4] npm run build ===
+
+> promogest-monorepo@0.1.0 build
+> vite build
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.ts:11:29). Use `import.meta.dirname` instead
+  - import "./apps/local-web/vitePreviewPolicy" without a file extension (vite.config.ts:5:98). Add the file extension
+  - import "./apps/local-web/dev-api-middleware" without a file extension (vite.config.ts:27:58). Add the file extension
+  - import "./src/utils/devPreviewCookies" without a file extension (apps/local-web/dev-api-middleware.ts:35:47). Add the file extension
+  - import "./src/utils/administrativeReferencePreview" without a file extension (apps/local-web/dev-api-middleware.ts:36:54). Add the file extension
+  - import "./src/utils/devPreviewProjectStore" without a file extension (apps/local-web/dev-api-middleware.ts:54:8). Add the file extension
+  - import "./algerianFormat" without a file extension (apps/local-web/src/utils/administrativeReferencePreview.ts:2:34). Add the file extension
+  - import "../shared/utils/algerianFormat" without a file extension (apps/local-web/src/utils/algerianFormat.ts:2:15). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2310 modules transformed.
+rendering chunks...
+computing gzip size...
+apps/local-web/dist/index.html                                                         1.00 kB │ gzip:   0.54 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-400-normal-Cg2kxhWu.woff2      4.09 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-600-normal-Y4VTTRme.woff2      4.19 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-700-normal-CV6qDkkj.woff2      4.26 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-500-normal-DiU8zqi-.woff2      4.28 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-700-normal-C7GcWn11.woff     5.08 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-400-normal-BeVLg08x.woff     5.10 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-500-normal-eJxPnL1P.woff     5.11 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-600-normal-DT29Q8HW.woff     5.12 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-400-normal-B8TCSmUq.woff       5.59 kB
+apps/local-web/dist/assets/ibm-plex-mono-vietnamese-500-normal-C8zxqsMH.woff           5.61 kB
+apps/local-web/dist/assets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff           5.62 kB
+apps/local-web/dist/assets/ibm-plex-mono-vietnamese-600-normal-iLQfcSjf.woff           5.71 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-600-normal-5YsyKbU1.woff       5.74 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff         5.77 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-700-normal-BCh_uG_5.woff       5.77 kB
+apps/local-web/dist/assets/plus-jakarta-sans-vietnamese-500-normal-CvE5C8T-.woff       5.78 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-ext-600-normal-9HEixskS.woff         5.79 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff         5.82 kB
+apps/local-web/dist/assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2          5.86 kB
+apps/local-web/dist/assets/ibm-plex-mono-vietnamese-500-normal-DZ4AoWbu.woff2          6.04 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-500-normal-Ck_W4G78.woff2    6.54 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-700-normal-BSbyEp0V.woff2    6.56 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-400-normal-BpLfq-63.woff2    6.65 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-ext-600-normal-DjDAeNQD.woff2    6.68 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2        6.91 kB
+apps/local-web/dist/assets/ibm-plex-mono-vietnamese-600-normal-D2EvbN8M.woff2          6.93 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2        6.97 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff             7.20 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-500-normal-Ael50iVv.woff             7.20 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-600-normal-fLZuRloM.woff             7.26 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-ext-600-normal-V-xxqcpd.woff2        7.69 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2            8.35 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-500-normal-Bq9vWWag.woff2            8.46 kB
+apps/local-web/dist/assets/ibm-plex-mono-cyrillic-600-normal-CTOM6hUh.woff2            9.35 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-400-normal-D127hM_v.woff2      10.59 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-500-normal-9VZagAe1.woff2      10.86 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-600-normal-DQgPU_Cg.woff2      10.89 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-700-normal-BajbvANd.woff2      11.00 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff           11.76 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-ext-500-normal-CZ70TYgx.woff           11.76 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2          11.81 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-ext-600-normal-DmB0ttJJ.woff           11.83 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2          12.18 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2          12.24 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-500-normal-Bf-nb4oT.woff2          12.31 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff               13.14 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-500-normal-CB9ihrfo.woff               13.15 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-600-normal-DWFSQ4vo.woff               13.20 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2          13.34 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2          13.43 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-ext-600-normal-D38SheWl.woff2          14.32 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2              14.70 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2              14.88 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-400-normal-2ppkqaOR.woff       15.31 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-600-normal-B0WRRYJ1.woff       15.60 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-700-normal-8-d-IyIQ.woff       15.61 kB
+apps/local-web/dist/assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2              15.62 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-ext-500-normal-CqEEAICU.woff       15.62 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff           15.72 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-600-normal-BR_Ojra4.woff           16.08 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-500-normal-DYtqi0QS.woff           16.12 kB
+apps/local-web/dist/assets/plus-jakarta-sans-latin-700-normal-DqEcQeE5.woff           16.13 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-400-normal-CFZh1unN.woff        17.51 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-700-normal-Cl4F7CZR.woff        17.78 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-500-normal-BletK1Hp.woff        18.64 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-600-normal-Dk5eISD_.woff        18.88 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2       19.16 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-700-normal-BzSf6GNr.woff2       19.50 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2       20.08 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-latin-600-normal-KrqB56Mw.woff2       20.50 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2      42.84 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff       44.13 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2      44.28 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff       44.36 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2      45.29 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2      45.68 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff       46.78 kB
+apps/local-web/dist/assets/ibm-plex-sans-arabic-arabic-500-normal-DPXcppbm.woff       46.92 kB
+apps/local-web/dist/assets/index-B8Q-ZX6o.css                                         84.73 kB │ gzip:  27.84 kB
+apps/local-web/dist/assets/plus-C9GV4DVI.js                                            0.18 kB │ gzip:   0.16 kB
+apps/local-web/dist/assets/search-CLZhMaLz.js                                          0.20 kB │ gzip:   0.18 kB
+apps/local-web/dist/assets/info-COyEYU4l.js                                            0.23 kB │ gzip:   0.19 kB
+apps/local-web/dist/assets/pencil-BjO9H_O9.js                                          0.50 kB │ gzip:   0.32 kB
+apps/local-web/dist/assets/useAdministrativeReference-CLIKqbpx.js                      0.77 kB │ gzip:   0.46 kB
+apps/local-web/dist/assets/algerianFormat-C0A49bE9.js                                  0.84 kB │ gzip:   0.49 kB
+apps/local-web/dist/assets/PageHeader-_pM7W942.js                                      2.93 kB │ gzip:   1.32 kB
+apps/local-web/dist/assets/module-l-reporting-CxV1RbAZ.js                              6.25 kB │ gzip:   2.29 kB
+apps/local-web/dist/assets/setup-BkxVegqJ.js                                          12.92 kB │ gzip:   3.66 kB
+apps/local-web/dist/assets/technical-admin-goA3RPrA.js                                28.42 kB │ gzip:   7.07 kB
+apps/local-web/dist/assets/module-d-customers-parties-BwYT3TaZ.js                     42.78 kB │ gzip:  11.82 kB
+apps/local-web/dist/assets/module-a-organization-BeCV6Tw4.js                          44.98 kB │ gzip:  11.02 kB
+apps/local-web/dist/assets/PlannedModuleWorkspace-BrB7Ohcf.js                         56.66 kB │ gzip:  15.95 kB
+apps/local-web/dist/assets/module-b-projects-_i9QENTS.js                             177.49 kB │ gzip:  41.38 kB
+apps/local-web/dist/assets/index-DGDcAOg2.js                                         381.82 kB │ gzip: 112.71 kB
+
+✓ built in 623ms
+=== [5] entry bundle budget ===
+Entry bundle: apps/local-web/dist/assets/index-DGDcAOg2.js (381828 bytes, limit 512000)
+=== [6] npm run build:aspnetcore ===
+
+> promogest-monorepo@0.1.0 build:aspnetcore
+> vite build --config apps/local-web/vite.config.ts --outDir ../../src/PromoGest.Api/wwwroot --emptyOutDir
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (apps/local-web/vite.config.ts:11:39). Use `import.meta.dirname` instead
+  - import "./vitePreviewPolicy" without a file extension (apps/local-web/vite.config.ts:5:98). Add the file extension
+  - import "./dev-api-middleware" without a file extension (apps/local-web/vite.config.ts:28:58). Add the file extension
+  - import "./src/utils/devPreviewCookies" without a file extension (apps/local-web/dev-api-middleware.ts:35:47). Add the file extension
+  - import "./src/utils/administrativeReferencePreview" without a file extension (apps/local-web/dev-api-middleware.ts:36:54). Add the file extension
+  - import "./src/utils/devPreviewProjectStore" without a file extension (apps/local-web/dev-api-middleware.ts:54:8). Add the file extension
+  - import "./algerianFormat" without a file extension (apps/local-web/src/utils/administrativeReferencePreview.ts:2:34). Add the file extension
+  - import "../shared/utils/algerianFormat" without a file extension (apps/local-web/src/utils/algerianFormat.ts:2:15). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2310 modules transformed.
+rendering chunks...
+computing gzip size...
+src/PromoGest.Api/wwwroot/index.html                                                         1.00 kB │ gzip:   0.54 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-400-normal-Cg2kxhWu.woff2      4.09 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-600-normal-Y4VTTRme.woff2      4.19 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-700-normal-CV6qDkkj.woff2      4.26 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-500-normal-DiU8zqi-.woff2      4.28 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-700-normal-C7GcWn11.woff     5.08 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-400-normal-BeVLg08x.woff     5.10 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-500-normal-eJxPnL1P.woff     5.11 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-600-normal-DT29Q8HW.woff     5.12 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-400-normal-B8TCSmUq.woff       5.59 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-vietnamese-500-normal-C8zxqsMH.woff           5.61 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff           5.62 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-vietnamese-600-normal-iLQfcSjf.woff           5.71 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-600-normal-5YsyKbU1.woff       5.74 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff         5.77 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-700-normal-BCh_uG_5.woff       5.77 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-vietnamese-500-normal-CvE5C8T-.woff       5.78 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-ext-600-normal-9HEixskS.woff         5.79 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff         5.82 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2          5.86 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-vietnamese-500-normal-DZ4AoWbu.woff2          6.04 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-500-normal-Ck_W4G78.woff2    6.54 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-700-normal-BSbyEp0V.woff2    6.56 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-400-normal-BpLfq-63.woff2    6.65 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-ext-600-normal-DjDAeNQD.woff2    6.68 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2        6.91 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-vietnamese-600-normal-D2EvbN8M.woff2          6.93 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2        6.97 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff             7.20 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-500-normal-Ael50iVv.woff             7.20 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-600-normal-fLZuRloM.woff             7.26 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-ext-600-normal-V-xxqcpd.woff2        7.69 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2            8.35 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-500-normal-Bq9vWWag.woff2            8.46 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-cyrillic-600-normal-CTOM6hUh.woff2            9.35 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-400-normal-D127hM_v.woff2      10.59 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-500-normal-9VZagAe1.woff2      10.86 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-600-normal-DQgPU_Cg.woff2      10.89 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-700-normal-BajbvANd.woff2      11.00 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff           11.76 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-ext-500-normal-CZ70TYgx.woff           11.76 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2          11.81 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-ext-600-normal-DmB0ttJJ.woff           11.83 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2          12.18 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2          12.24 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-500-normal-Bf-nb4oT.woff2          12.31 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff               13.14 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-500-normal-CB9ihrfo.woff               13.15 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-600-normal-DWFSQ4vo.woff               13.20 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2          13.34 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2          13.43 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-ext-600-normal-D38SheWl.woff2          14.32 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2              14.70 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2              14.88 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-400-normal-2ppkqaOR.woff       15.31 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-600-normal-B0WRRYJ1.woff       15.60 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-700-normal-8-d-IyIQ.woff       15.61 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2              15.62 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-ext-500-normal-CqEEAICU.woff       15.62 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff           15.72 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-600-normal-BR_Ojra4.woff           16.08 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-500-normal-DYtqi0QS.woff           16.12 kB
+src/PromoGest.Api/wwwroot/assets/plus-jakarta-sans-latin-700-normal-DqEcQeE5.woff           16.13 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-400-normal-CFZh1unN.woff        17.51 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-700-normal-Cl4F7CZR.woff        17.78 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-500-normal-BletK1Hp.woff        18.64 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-600-normal-Dk5eISD_.woff        18.88 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2       19.16 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-700-normal-BzSf6GNr.woff2       19.50 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2       20.08 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-latin-600-normal-KrqB56Mw.woff2       20.50 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2      42.84 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff       44.13 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2      44.28 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff       44.36 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2      45.29 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2      45.68 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff       46.78 kB
+src/PromoGest.Api/wwwroot/assets/ibm-plex-sans-arabic-arabic-500-normal-DPXcppbm.woff       46.92 kB
+src/PromoGest.Api/wwwroot/assets/index-B8Q-ZX6o.css                                         84.73 kB │ gzip:  27.84 kB
+src/PromoGest.Api/wwwroot/assets/plus-C9GV4DVI.js                                            0.18 kB │ gzip:   0.16 kB
+src/PromoGest.Api/wwwroot/assets/search-CLZhMaLz.js                                          0.20 kB │ gzip:   0.18 kB
+src/PromoGest.Api/wwwroot/assets/info-COyEYU4l.js                                            0.23 kB │ gzip:   0.19 kB
+src/PromoGest.Api/wwwroot/assets/pencil-BjO9H_O9.js                                          0.50 kB │ gzip:   0.32 kB
+src/PromoGest.Api/wwwroot/assets/useAdministrativeReference-CLIKqbpx.js                      0.77 kB │ gzip:   0.46 kB
+src/PromoGest.Api/wwwroot/assets/algerianFormat-C0A49bE9.js                                  0.84 kB │ gzip:   0.49 kB
+src/PromoGest.Api/wwwroot/assets/PageHeader-_pM7W942.js                                      2.93 kB │ gzip:   1.32 kB
+src/PromoGest.Api/wwwroot/assets/module-l-reporting-CxV1RbAZ.js                              6.25 kB │ gzip:   2.29 kB
+src/PromoGest.Api/wwwroot/assets/setup-BkxVegqJ.js                                          12.92 kB │ gzip:   3.66 kB
+src/PromoGest.Api/wwwroot/assets/technical-admin-goA3RPrA.js                                28.42 kB │ gzip:   7.07 kB
+src/PromoGest.Api/wwwroot/assets/module-d-customers-parties-BwYT3TaZ.js                     42.78 kB │ gzip:  11.82 kB
+src/PromoGest.Api/wwwroot/assets/module-a-organization-BeCV6Tw4.js                          44.98 kB │ gzip:  11.02 kB
+src/PromoGest.Api/wwwroot/assets/PlannedModuleWorkspace-BrB7Ohcf.js                         56.66 kB │ gzip:  15.95 kB
+src/PromoGest.Api/wwwroot/assets/module-b-projects-_i9QENTS.js                             177.49 kB │ gzip:  41.38 kB
+src/PromoGest.Api/wwwroot/assets/index-DGDcAOg2.js                                         381.82 kB │ gzip: 112.71 kB
+
+✓ built in 636ms
+=== [7] preview leak scan on dist & wwwroot ===
+PASS: zero preview leaks in apps/local-web/dist and src/PromoGest.Api/wwwroot

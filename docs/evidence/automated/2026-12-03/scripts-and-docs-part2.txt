@@ -1,0 +1,32 @@
+=== [5c] lockfile consistency check ===
+Lockfile problems: ["dependencies.lucide-react is '^1.76.0' in package.json but '^0.546.0' in the lockfile", "dependencies.vite is '^8.4.0' in package.json but '^8.3.0' in the lockfile", 'devDependencies.@biomejs/biome is declared in package.json but missing from the lockfile root entry', 'devDependencies.@types/jsdom is declared in package.json but missing from the lockfile root entry', "devDependencies.@types/node is '^26.6.11' in package.json but '^22.14.0' in the lockfile", "devDependencies.@types/react is '^19.3.3' in package.json but '^19.3.0' in the lockfile", "devDependencies.autoprefixer is '^10.7.0' in package.json but '^10.4.21' in the lockfile", 'devDependencies.axe-core is declared in package.json but missing from the lockfile root entry', 'devDependencies.jsdom is declared in package.json but missing from the lockfile root entry']
+=== [5d] offline scan-secrets equivalent across workspace ===
+Offline workspace secret scan: 777 files scanned, 0 findings
+=== [6] bash -n scripts/*.sh ===
+syntax ok: scripts/backup-promogest.sh
+syntax ok: scripts/build-production.sh
+syntax ok: scripts/check-backup-freshness.sh
+syntax ok: scripts/dev-with-local-api.sh
+syntax ok: scripts/ensure-dotnet10.sh
+syntax ok: scripts/run-ai-studio-cloudsql.sh
+syntax ok: scripts/test_check-backup-freshness.sh
+syntax ok: scripts/verify-backup-restore.sh
+=== [7] test_check-backup-freshness.sh ===
+ok 1 - a fresh local and offsite artefact passes
+ok 2 - an explicitly local-only deployment is allowed when no offsite copy is required
+ok 3 - a missing offsite directory fails when a copy is required
+ok 4 - a stale artefact fails the freshness window
+ok 5 - a tampered artefact fails sidecar verification
+ok 6 - an artefact without a sidecar is rejected
+ok 7 - an empty backup root is rejected
+ok 8 - an out-of-range freshness window is rejected
+ok 9 - the newest artefact decides freshness, not an older retained one
+All 9 backup freshness checks passed.
+=== [7b] P1-25 extended edge cases ===
+OK: Local backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+OK: Offsite backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+Backup freshness verified (limit 26h, minimum offsite copies 1).
+OK: Local backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+OK: Offsite backup promogest_backup_20261203_120000.tar.gz.cms is 0h old and matches its sidecar.
+Backup freshness verified (limit 26h, minimum offsite copies 1).
+FAIL: unreadable offsite passed

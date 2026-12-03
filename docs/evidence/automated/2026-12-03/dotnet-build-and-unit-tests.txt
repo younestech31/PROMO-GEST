@@ -1,0 +1,57 @@
+=== [1] dotnet build Release ===
+  Determining projects to restore...
+  Restored /app/applet/tests/PromoGest.Domain.Tests/PromoGest.Domain.Tests.csproj (in 2.8 sec).
+  Restored /app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj (in 2.92 sec).
+  Restored /app/applet/tests/PromoGest.IntegrationTests/PromoGest.IntegrationTests.csproj (in 2.89 sec).
+  5 of 8 projects are up-to-date for restore.
+  PromoGest.Contracts -> /app/applet/src/PromoGest.Contracts/bin/Release/net10.0/PromoGest.Contracts.dll
+  PromoGest.Domain -> /app/applet/src/PromoGest.Domain/bin/Release/net10.0/PromoGest.Domain.dll
+  PromoGest.Domain.Tests -> /app/applet/tests/PromoGest.Domain.Tests/bin/Release/net10.0/PromoGest.Domain.Tests.dll
+  PromoGest.Application -> /app/applet/src/PromoGest.Application/bin/Release/net10.0/PromoGest.Application.dll
+  PromoGest.Infrastructure -> /app/applet/src/PromoGest.Infrastructure/bin/Release/net10.0/PromoGest.Infrastructure.dll
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(640,29): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(677,21): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(727,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2072,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2401,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2402,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2501,9): warning xUnit2030: Do not use Assert.NotEmpty to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2030) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/StagedAdministrativeReferenceServiceTests.cs(105,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+  PromoGest.Application.Tests -> /app/applet/tests/PromoGest.Application.Tests/bin/Release/net10.0/PromoGest.Application.Tests.dll
+  PromoGest.Api -> /app/applet/src/PromoGest.Api/bin/Release/net10.0/PromoGest.Api.dll
+/app/applet/tests/PromoGest.IntegrationTests/PostgresEndToEndTests.cs(2905,31): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.IntegrationTests/PromoGest.IntegrationTests.csproj]
+  PromoGest.IntegrationTests -> /app/applet/tests/PromoGest.IntegrationTests/bin/Release/net10.0/PromoGest.IntegrationTests.dll
+
+Build succeeded.
+
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(640,29): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(677,21): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(727,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2072,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2401,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2402,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/ApplicationSecurityAndFoundationTests.cs(2501,9): warning xUnit2030: Do not use Assert.NotEmpty to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2030) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.Application.Tests/StagedAdministrativeReferenceServiceTests.cs(105,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.Application.Tests/PromoGest.Application.Tests.csproj]
+/app/applet/tests/PromoGest.IntegrationTests/PostgresEndToEndTests.cs(2905,31): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/app/applet/tests/PromoGest.IntegrationTests/PromoGest.IntegrationTests.csproj]
+    9 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:24.14
+=== [2] PromoGest.Domain.Tests ===
+Test run for /app/applet/tests/PromoGest.Domain.Tests/bin/Release/net10.0/PromoGest.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    78, Skipped:     0, Total:    78, Duration: 225 ms - PromoGest.Domain.Tests.dll (net10.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.
+=== [3] PromoGest.Application.Tests ===
+Test run for /app/applet/tests/PromoGest.Application.Tests/bin/Release/net10.0/PromoGest.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    47, Skipped:     0, Total:    47, Duration: 23 s - PromoGest.Application.Tests.dll (net10.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.
+=== [4] Non-DB IntegrationTests ===
+Test run for /app/applet/tests/PromoGest.IntegrationTests/bin/Release/net10.0/PromoGest.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    27, Skipped:     0, Total:    27, Duration: 877 ms - PromoGest.IntegrationTests.dll (net10.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.

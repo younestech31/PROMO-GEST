@@ -1317,6 +1317,14 @@ const API_ERROR_MESSAGES: Record<string, { ar: string; fr: string }> = {
     ar: 'حدث خطأ داخلي غير متوقع في الخادم.',
     fr: 'Une erreur interne inattendue est survenue sur le serveur.',
   },
+  PAYLOAD_TOO_LARGE: {
+    ar: 'حجم الطلب يتجاوز الحد الأقصى المسموح به في الخادم.',
+    fr: 'La taille de la requête dépasse la limite maximale autorisée par le serveur.',
+  },
+  BAD_HTTP_REQUEST: {
+    ar: 'طلب HTTP غير صالح أو تجاوز حدود النقل المسموح بها.',
+    fr: 'La requête HTTP est invalide ou a dépassé les limites de transport autorisées.',
+  },
   VALIDATION_ERROR: {
     ar: 'البيانات المدخلة غير صالحة أو غير مكتملة.',
     fr: 'Les données saisies sont invalides ou incomplètes.',

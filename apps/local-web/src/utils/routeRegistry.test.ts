@@ -13,6 +13,7 @@ import {
   revokeProjectAccessFromState,
   shouldBlockNavigation,
   shouldIgnoreGlobalShortcut,
+  isProjectSwitcherShortcut,
 } from '../app/routeRegistry';
 
 function makeUser(overrides: Partial<AuthenticatedUser> = {}): AuthenticatedUser {
@@ -143,4 +144,15 @@ test('global project-switcher shortcut never hijacks editable controls', () => {
     true
   );
   assert.equal(shouldIgnoreGlobalShortcut({ tagName: 'BODY' }), false);
+});
+
+
+test('project switcher shortcut recognizes the physical K key across Arabic and Latin layouts', () => {
+  assert.equal(isProjectSwitcherShortcut({ ctrlKey: true, key: 'k', code: 'KeyK' }), true);
+  assert.equal(isProjectSwitcherShortcut({ ctrlKey: true, key: 'ل', code: 'KeyK' }), true);
+  assert.equal(isProjectSwitcherShortcut({ metaKey: true, key: 'ل', code: 'KeyK' }), true);
+  assert.equal(isProjectSwitcherShortcut({ ctrlKey: true, key: 'ل', code: 'KeyL' }), false);
+  assert.equal(isProjectSwitcherShortcut({ ctrlKey: true, key: 'k', code: 'KeyK', altKey: true }), false);
+  assert.equal(isProjectSwitcherShortcut({ ctrlKey: true, key: 'k', code: 'KeyK', shiftKey: true }), false);
+  assert.equal(isProjectSwitcherShortcut({ key: 'k', code: 'KeyK' }), false);
 });

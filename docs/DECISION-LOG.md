@@ -1,3 +1,14 @@
+## Current operating checkpoint — PR #342 merged; P1-20 owner acceptance recorded — 2 December 2026
+
+- **Verified live source:** GitHub `main` = `34da39e5de871fb8154e01d91734e80fffc2bb1b`, squash merge of [PR #342](https://github.com/younestech31/PROMO-GEST/pull/342). Exact-main push CI [#2111](https://github.com/younestech31/PROMO-GEST/actions/runs/46968815026) SUCCESS (5/5); CodeQL [#690](https://github.com/younestech31/PROMO-GEST/actions/runs/46968814959) SUCCESS (2/2).
+- **Exact PR-head verification:** PR #340 head `dab5468b59e939acfa80e32a6a5d33b15985a42a` passed [CI #2079](https://github.com/younestech31/PROMO-GEST/actions/runs/46957185050) 5/5 jobs and [CodeQL #677](https://github.com/younestech31/PROMO-GEST/actions/runs/46957185023) 2/2 analyses; this is pre-merge PR-head evidence, not a separate post-merge main run.
+- **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is Deferred and excluded by owner decision; P1-06 and P1-08 remain Done / Verified. **P1-20:** Done / Verified; capability `IMPLEMENTED_AND_VERIFIED` after the owner's explicit manual and pilot acceptance on 2 December 2026 and exact-main CI #2111 / CodeQL #690 success on `34da39e5de871fb8154e01d91734e80fffc2bb1b`. Implementation remains the merged PR #340; see the P1-20 report and Manual Verification Register. P1-49 is `IMPLEMENTED_NOT_VERIFIED`, In Review / Pending until owner Gate G3 acceptance (report correction merged in PR #341). P1-05 Phase 1 closure remains Blocked. P1-11, P1-14, P1-16, P1-25, P1-36 and P1-38 still require operator/platform evidence. Phases 2–5 remain gated.
+- **Closure rule:** task-level Done / Verified remains closed unless new source or test evidence demonstrates an acceptance mismatch, a documented regression, or a new owner decision changes the acceptance basis.
+- This checkpoint supersedes the 1 December PR #331 checkpoint below; that checkpoint is preserved as historical context, not the current implementation baseline.
+
+
+---
+
 ## Owner decision — no AI-driven product functionality; AI allowed for development and testing — 3 December 2026
 
 - **Product boundary:** PROMO GEST must not expose AI-powered functions to its users or depend on AI/LLM output for ERP business rules, decisions, records, approvals, calculations, or workflows. Product behavior remains deterministic, locally operated, permission-enforced, auditable, and governed by the approved application rules.
@@ -8,14 +19,6 @@
 - **Scope confirmation:** The P1-10 Google AI Studio visual-acceptance brief is a preview/test procedure, not an AI feature specification.
 
 ---
-
-## Current operating checkpoint — PR #342 merged; P1-20 owner acceptance recorded — 2 December 2026
-
-- **Verified live source:** GitHub `main` = `34da39e5de871fb8154e01d91734e80fffc2bb1b`, squash merge of [PR #342](https://github.com/younestech31/PROMO-GEST/pull/342). Exact-main push CI [#2111](https://github.com/younestech31/PROMO-GEST/actions/runs/46968815026) SUCCESS (5/5); CodeQL [#690](https://github.com/younestech31/PROMO-GEST/actions/runs/46968814959) SUCCESS (2/2).
-- **Exact PR-head verification:** PR #340 head `dab5468b59e939acfa80e32a6a5d33b15985a42a` passed [CI #2079](https://github.com/younestech31/PROMO-GEST/actions/runs/46957185050) 5/5 jobs and [CodeQL #677](https://github.com/younestech31/PROMO-GEST/actions/runs/46957185023) 2/2 analyses; this is pre-merge PR-head evidence, not a separate post-merge main run.
-- **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is Deferred and excluded by owner decision; P1-06 and P1-08 remain Done / Verified. **P1-20:** Done / Verified; capability `IMPLEMENTED_AND_VERIFIED` after the owner's explicit manual and pilot acceptance on 2 December 2026 and exact-main CI #2111 / CodeQL #690 success on `34da39e5de871fb8154e01d91734e80fffc2bb1b`. Implementation remains the merged PR #340; see the P1-20 report and Manual Verification Register. P1-49 is `IMPLEMENTED_NOT_VERIFIED`, In Review / Pending until owner Gate G3 acceptance (report correction merged in PR #341). P1-05 Phase 1 closure remains Blocked. P1-11, P1-14, P1-16, P1-25, P1-36 and P1-38 still require operator/platform evidence. Phases 2–5 remain gated.
-- **Closure rule:** task-level Done / Verified remains closed unless new source or test evidence demonstrates an acceptance mismatch, a documented regression, or a new owner decision changes the acceptance basis.
-- This checkpoint supersedes the 1 December PR #331 checkpoint below; that checkpoint is preserved as historical context, not the current implementation baseline.
 
 ---
 

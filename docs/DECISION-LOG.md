@@ -1,3 +1,14 @@
+## Owner decision — no AI-driven product functionality; AI allowed for development and testing — 3 December 2026
+
+- **Product boundary:** PROMO GEST must not expose AI-powered functions to its users or depend on AI/LLM output for ERP business rules, decisions, records, approvals, calculations, or workflows. Product behavior remains deterministic, locally operated, permission-enforced, auditable, and governed by the approved application rules.
+- **Allowed engineering use:** AI assistants and tools (including Google AI Studio/Gemini) may be used to implement, review, explain, document, troubleshoot, generate synthetic test data, and test/validate PROMO GEST. This is a development/test method, not a product capability.
+- **Google AI Studio classification:** Existing references to Google AI Studio in preview, browser, CI, and acceptance material refer to a development/preview/test environment or test tool only. They do not authorize embedding Gemini, an AI API, an AI agent, or an AI-backed business workflow in the delivered product.
+- **Cloud/data boundary unchanged:** Google AI Studio and any Cloud SQL use remain restricted to isolated development/test purposes under the existing architecture invariants. No organization/customer/business data is moved to cloud as a shortcut.
+- **Backlog treatment:** Preserve tasks and evidence for AI-assisted development, automated tests, preview setup, and validation. Do not create or accept an AI-product feature or runtime/API/database AI integration without a new, explicit owner decision. No existing task is deleted or reclassified by this decision.
+- **Scope confirmation:** The P1-10 Google AI Studio visual-acceptance brief is a preview/test procedure, not an AI feature specification.
+
+---
+
 ## Current operating checkpoint — PR #342 merged; P1-20 owner acceptance recorded — 2 December 2026
 
 - **Verified live source:** GitHub `main` = `34da39e5de871fb8154e01d91734e80fffc2bb1b`, squash merge of [PR #342](https://github.com/younestech31/PROMO-GEST/pull/342). Exact-main push CI [#2111](https://github.com/younestech31/PROMO-GEST/actions/runs/46968815026) SUCCESS (5/5); CodeQL [#690](https://github.com/younestech31/PROMO-GEST/actions/runs/46968814959) SUCCESS (2/2).

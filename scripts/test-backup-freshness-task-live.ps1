@@ -106,7 +106,7 @@ param(
     [int]$MinOffsiteCopies = 1
 )
 $ErrorActionPreference = "Stop"
-[IO.File]::WriteAllText(__IDENTITY_PATH__, [Security.Principal.WindowsIdentity]::GetCurrent().Name)
+[IO.File]::WriteAllText(__IDENTITY_PATH__, [System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
 try {
     & __CHECK_SCRIPT__ -BackupRoot $BackupRoot -OffsiteDir $OffsiteDir -MaxAgeHours $MaxAgeHours -MinOffsiteCopies $MinOffsiteCopies
     exit 0

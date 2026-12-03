@@ -83,7 +83,9 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
 
         def sidebar(label):
             if device == 'mobile':
-                p06_page.get_by_role('button', name='Open menu', exact=True).click()
+                open_menu = p06_page.get_by_role('button', name='Open menu', exact=True)
+                if open_menu.count():
+                    open_menu.click()
             p06_page.get_by_role('navigation', name='Main navigation', exact=True).get_by_role(
                 'button', name=label, exact=True).click()
 
@@ -149,6 +151,38 @@ def run_navigation_embedded(admin_ctx, base, lang, device, out, project_id, *, f
         native_phase = 'navigation'
         try:
             p06_page.goto(overview_url)
+            if device == 'mobile':
+                p06_page.get_by_role('button', name='Open menu', exact=True).click()
+            nav = p06_page.get_by_role('navigation', name='Main navigation', exact=True)
+            try:
+                expect(nav).to_be_visible(timeout=10000)
+            except Exception:
+                # Keep the diagnostic restricted to the synthetic CI fixture: no cookies,
+                # headers, request payloads, organisation identity or project/customer data.
+                try:
+                    auth_status = api.get('/api/auth/me').status
+                except Exception:
+                    auth_status = 'request-failed'
+                try:
+                    project_status = api.get(prefix).status
+                except Exception:
+                    project_status = 'request-failed'
+                diagnostic = {
+                    'fixture': fixture,
+                    'languageArgument': lang,
+                    'documentLanguage': p06_page.locator('html').get_attribute('lang'),
+                    'documentDirection': p06_page.locator('html').get_attribute('dir'),
+                    'path': '/projects/{id}/overview' if p06_page.url.endswith('/overview') else 'unexpected-route',
+                    'mainNavigationCount': nav.count(),
+                    'mainNavigationButtons': (
+                        nav.locator('button').all_text_contents()[:20] if nav.count() else []
+                    ),
+                    'loginVisible': p06_page.locator('#login-username').count() > 0,
+                    'authMeStatus': auth_status,
+                    'projectReadStatus': project_status,
+                }
+                print('P1-06 embedded navigation diagnostic: ' + json.dumps(diagnostic, ensure_ascii=False), flush=True)
+                raise
             sidebar(arabic_label if lang == 'ar' else french_label)
             expect(p06_page).to_have_url(section_url)
             field = editor()

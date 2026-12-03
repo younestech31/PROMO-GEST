@@ -99,6 +99,18 @@ def verify_project_switcher_contract(page, lang, device, out):
         page.keyboard.press('Escape')
         expect(dialog).to_have_count(0)
 
+        # Simulate the Arabic keyboard layout: the physical K key reports an Arabic
+        # event.key while event.code remains layout-independent as KeyK.
+        page.evaluate("""() => {
+            document.activeElement?.blur();
+            window.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'ن', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true
+            }));
+        }""")
+        expect(dialog).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(dialog).to_have_count(0)
+
         trigger.click()
         expect(dialog).to_be_visible()
         page.keyboard.press('Escape')

@@ -1,10 +1,24 @@
-## Current operating checkpoint — PR #342 merged; P1-20 owner acceptance recorded — 2 December 2026
+## Current operating checkpoint — PR #343 merged; P1-20 owner acceptance recorded — 3 December 2026
 
-- **Verified live source:** GitHub `main` = `34da39e5de871fb8154e01d91734e80fffc2bb1b`, squash merge of [PR #342](https://github.com/younestech31/PROMO-GEST/pull/342). Exact-main push CI [#2111](https://github.com/younestech31/PROMO-GEST/actions/runs/46968815026) SUCCESS (5/5); CodeQL [#690](https://github.com/younestech31/PROMO-GEST/actions/runs/46968814959) SUCCESS (2/2).
+- **Verified live source:** GitHub `main` = `ea1c6f9e619d778888a3d404719e042e1e69b793`, squash merge of [PR #343](https://github.com/younestech31/PROMO-GEST/pull/343). PR #343 exact-head CI [#2113](https://github.com/younestech31/PROMO-GEST/actions/runs/46972064503) passed 5/5 and CodeQL [#691](https://github.com/younestech31/PROMO-GEST/actions/runs/46972064456) passed 2/2; exact-main CodeQL [#692](https://github.com/younestech31/PROMO-GEST/actions/runs/47056865443) passed 2/2. Exact-main CI #2114 and #2115 failed at P1-06 embedded project navigation (`fr/desktop` during Phase 0 and `fr/mobile` during HTTPS staging). Exact-main CI #2120 is IN_PROGRESS: Documentation baseline passed, Frontend is running, and remaining jobs are not terminal.
 - **Exact PR-head verification:** PR #340 head `dab5468b59e939acfa80e32a6a5d33b15985a42a` passed [CI #2079](https://github.com/younestech31/PROMO-GEST/actions/runs/46957185050) 5/5 jobs and [CodeQL #677](https://github.com/younestech31/PROMO-GEST/actions/runs/46957185023) 2/2 analyses; this is pre-merge PR-head evidence, not a separate post-merge main run.
 - **Roadmap state:** Phase 1 remains IN_PROGRESS. P1-02 is Deferred and excluded by owner decision; P1-06 and P1-08 remain Done / Verified. **P1-20:** Done / Verified; capability `IMPLEMENTED_AND_VERIFIED` after the owner's explicit manual and pilot acceptance on 2 December 2026 and exact-main CI #2111 / CodeQL #690 success on `34da39e5de871fb8154e01d91734e80fffc2bb1b`. Implementation remains the merged PR #340; see the P1-20 report and Manual Verification Register. P1-49 is `IMPLEMENTED_NOT_VERIFIED`, In Review / Pending until owner Gate G3 acceptance (report correction merged in PR #341). P1-05 Phase 1 closure remains Blocked. P1-11, P1-14, P1-16, P1-25, P1-36 and P1-38 still require operator/platform evidence. Phases 2–5 remain gated.
 - **Closure rule:** task-level Done / Verified remains closed unless new source or test evidence demonstrates an acceptance mismatch, a documented regression, or a new owner decision changes the acceptance basis.
 - This checkpoint supersedes the 1 December PR #331 checkpoint below; that checkpoint is preserved as historical context, not the current implementation baseline.
+
+
+---
+
+## Owner decision — no AI-driven product functionality; AI allowed for development and testing — 3 December 2026
+
+- **Product boundary:** PROMO GEST must not expose AI-powered functions to its users or depend on AI/LLM output for ERP business rules, decisions, records, approvals, calculations, or workflows. Product behavior remains deterministic, locally operated, permission-enforced, auditable, and governed by the approved application rules.
+- **Allowed engineering use:** AI assistants and tools (including Google AI Studio/Gemini) may be used to implement, review, explain, document, troubleshoot, generate synthetic test data, and test/validate PROMO GEST. This is a development/test method, not a product capability.
+- **Google AI Studio classification:** Existing references to Google AI Studio in preview, browser, CI, and acceptance material refer to a development/preview/test environment or test tool only. They do not authorize embedding Gemini, an AI API, an AI agent, or an AI-backed business workflow in the delivered product.
+- **Cloud/data boundary unchanged:** Google AI Studio and any Cloud SQL use remain restricted to isolated development/test purposes under the existing architecture invariants. No organization/customer/business data is moved to cloud as a shortcut.
+- **Backlog treatment:** Preserve tasks and evidence for AI-assisted development, automated tests, preview setup, and validation. Do not create or accept an AI-product feature or runtime/API/database AI integration without a new, explicit owner decision. No existing task is deleted or reclassified by this decision.
+- **Scope confirmation:** The P1-10 Google AI Studio visual-acceptance brief is a preview/test procedure, not an AI feature specification.
+
+---
 
 ---
 

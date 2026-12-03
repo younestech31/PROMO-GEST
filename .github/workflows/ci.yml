@@ -1332,6 +1332,9 @@ jobs:
         run: |
           ./scripts/test-backup-freshness.ps1
           ./scripts/test-register-backup-freshness-task.ps1
+      - name: Exercise real Windows Task Scheduler backup monitor under SYSTEM
+        shell: pwsh
+        run: ./scripts/test-backup-freshness-task-live.ps1
       - name: Verify Windows encrypted-backup and restore contract
         shell: pwsh
         run: |

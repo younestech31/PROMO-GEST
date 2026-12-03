@@ -49,3 +49,15 @@ The task was reconciled to **In Review / Pending**, capability **IMPLEMENTED_NOT
 
 ## Cleanup
 - Disposable database `promogest_qa_20261201` was dropped after verification; temporary credentials file deleted.
+
+---
+
+## Corrective Follow-Up Addendum (2026-12-02) — Duplicate Switcher Gap on `/` (`OverviewView`)
+
+- **Coverage Gap Identified:** Review against `OverviewView` identified that the 2026-12-01 browser check asserted `headerCtrlKCount === 1` on `/projects/{id}/overview` and `/projects` without inspecting the organization home route `/`, which still rendered a secondary `"Continue in project"` switcher button (`"مبدّل المشروع (Ctrl+K)"` / `"Sélecteur projet (Ctrl+K)"`).
+- **Corrective Action Taken (`P1-20` Follow-Up):**
+  - Removed the duplicate `"Continue in project"` section, `onOpenSwitcher`, and `preferences` coupling from `OverviewView`, while preserving `primaryProjectId` resolution (`resolvePrimaryProjectId`: pinned → recent → authorized) in `AppContentRouter` so A–L module card destinations remain unchanged.
+  - Preserved all Projects Directory entry points in the sidebar and `OverviewView` Quick Actions.
+  - Refined the single top-bar switcher trigger in `ErpShellLayout` with subtle teal prominence and `aria-haspopup="dialog"`, wired explicit `dir="rtl"|"ltr"` from `ProjectSwitcherModal` to `Modal`, hardened `Ctrl+K`/`Cmd+K` against `Alt`/`Shift` and unauthenticated/forced-password states, and reset `switcherOpen` across unauthenticated session transitions.
+  - Extended `projectNavigationChrome.test.ts` and CI Playwright checks (`tests/browser/phase0.py`) to assert zero duplicate switcher triggers on `/` as well as `/projects` and `/projects/{id}/overview` across AR RTL and FR LTR on desktop and mobile viewports.
+

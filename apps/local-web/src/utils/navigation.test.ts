@@ -14,6 +14,7 @@ import {
   isSameRoute,
   parseAppLocation,
   recordRecentProjectId,
+  resolvePrimaryProjectId,
   togglePinnedProjectId,
 } from './navigation';
 
@@ -162,4 +163,41 @@ test('app history state preserves entry metadata and validates its index', () =>
   assert.equal(readAppHistoryIndex({ __promoGestHistoryIndex: -1 }), null);
   assert.equal(readAppHistoryIndex({ __promoGestHistoryIndex: 1.5 }), null);
   assert.equal(readAppHistoryIndex({ __promoGestHistoryIndex: '2' }), null);
+});
+
+test('resolvePrimaryProjectId preserves pinned > recent > authorized precedence without granting unauthorized ids', () => {
+  const authorized = [
+    { id: 'prj-first' },
+    { id: 'prj-recent' },
+    { id: 'prj-pinned' },
+  ];
+
+  assert.equal(
+    resolvePrimaryProjectId(
+      { pinnedProjectIds: ['unauthorized-pin', 'prj-pinned'], recentProjectIds: ['prj-recent'] },
+      authorized
+    ),
+    'prj-pinned'
+  );
+
+  assert.equal(
+    resolvePrimaryProjectId(
+      { pinnedProjectIds: ['unauthorized-pin'], recentProjectIds: ['unauthorized-recent', 'prj-recent'] },
+      authorized
+    ),
+    'prj-recent'
+  );
+
+  assert.equal(
+    resolvePrimaryProjectId(
+      { pinnedProjectIds: ['unauthorized-pin'], recentProjectIds: ['unauthorized-recent'] },
+      authorized
+    ),
+    'prj-first'
+  );
+
+  assert.equal(
+    resolvePrimaryProjectId({ pinnedProjectIds: ['prj-pinned'], recentProjectIds: ['prj-recent'] }, []),
+    null
+  );
 });

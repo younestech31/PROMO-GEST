@@ -144,8 +144,8 @@ export function ProjectSwitcherModal({
     <Modal
       open={open}
       titleId="project-switcher-title"
-      onClose={onClose}
       dir={isArabic ? 'rtl' : 'ltr'}
+      onClose={onClose}
       initialFocusRef={inputRef}
       overlayClassName="fixed inset-0 z-[85] flex items-start justify-center bg-slate-950/50 p-4 pt-12 sm:pt-16"
       panelClassName="w-full max-w-2xl rounded-lg border border-slate-200 bg-white shadow-2xl overflow-hidden flex flex-col max-h-[82vh] outline-none"

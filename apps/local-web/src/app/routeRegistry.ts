@@ -224,6 +224,47 @@ export function shouldIgnoreGlobalShortcut(target: ShortcutTargetLike | null | u
   return false;
 }
 
+export interface SwitcherShortcutContext {
+  hasSession: boolean;
+  isSetupInitialized: boolean;
+  loadingInitial: boolean;
+  mustChangePassword: boolean;
+}
+
+export interface KeyboardShortcutEventLike {
+  key: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  target?: ShortcutTargetLike | null;
+}
+
+/**
+ * Allows Ctrl/Cmd+K only during an active authenticated workspace session,
+ * rejecting Alt/Shift combinations and editable targets.
+ */
+export function canOpenProjectSwitcherFromShortcut(
+  event: KeyboardShortcutEventLike,
+  context: SwitcherShortcutContext,
+): boolean {
+  if (
+    !context.hasSession ||
+    !context.isSetupInitialized ||
+    context.loadingInitial ||
+    context.mustChangePassword
+  ) {
+    return false;
+  }
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
+    return false;
+  }
+  if (event.key.toLowerCase() !== 'k') {
+    return false;
+  }
+  return !shouldIgnoreGlobalShortcut(event.target);
+}
+
 /**
  * Enforces organization-level and technical-admin route access before rendering
  * any protected view or letting direct URL entry bypass navigation filtering.

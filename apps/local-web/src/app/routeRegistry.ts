@@ -186,6 +186,25 @@ export interface ShortcutTargetLike {
   closest?: (selector: string) => unknown;
 }
 
+export interface ProjectSwitcherShortcutEventLike {
+  key?: string | null;
+  code?: string | null;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+}
+
+/** Match the physical K key across keyboard layouts, including Arabic layouts where event.key is localized. */
+export function isProjectSwitcherShortcut(event: ProjectSwitcherShortcutEventLike): boolean {
+  return Boolean(
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    (event.code === 'KeyK' || event.key?.toLowerCase() === 'k')
+  );
+}
+
 const EDITABLE_TAG_NAMES = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
 /**

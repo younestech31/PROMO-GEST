@@ -19,23 +19,16 @@ export {
   isSameRoute,
   shouldBlockNavigation,
   shouldIgnoreGlobalShortcut,
-  canOpenProjectSwitcherFromShortcut,
   canAccessRoute,
   getDeniedRouteNotice,
   revokeProjectAccessFromState,
 } from '../app/routeRegistry';
-export type {
-  KeyboardShortcutEventLike,
-  NavSectionMeta,
-  SwitcherShortcutContext,
-} from '../app/routeRegistry';
+export type { NavSectionMeta } from '../app/routeRegistry';
 export {
   emptyProjectPreferences,
   recordRecentProjectId,
   togglePinnedProjectId,
   filterAuthorizedPreferenceIds,
-  getPrimaryProjectId,
-  getPrimaryProjectId as resolvePrimaryProjectId,
   loadProjectNavigationPreferences,
   saveProjectNavigationPreferences,
 } from '../shared/utils/navigationPreferences';

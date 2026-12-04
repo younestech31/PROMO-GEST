@@ -36,9 +36,26 @@ function Get-PromoGestNormalizedDirectory {
         throw "Backup monitor directory does not exist or is not mounted: $fullPath"
     }
 
-    $item = Get-Item -LiteralPath $fullPath -Force -ErrorAction Stop
-    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
-        throw "Backup monitor directories must not be junctions or symbolic links: $fullPath"
+    # Inspect every existing component, not only the final directory. A path such
+    # as C:\\linked-parent\\offsite can resolve through a junction even though
+    # the final "offsite" directory itself is not marked as a reparse point.
+    $currentPath = $root
+    $rootItem = Get-Item -LiteralPath $root -Force -ErrorAction Stop
+    if (($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+        throw "Backup monitor paths must not contain junctions or symbolic links: $root"
+    }
+
+    $relativePath = $fullPath.Substring($root.Length)
+    foreach ($segment in @($relativePath -split '[\\/]')) {
+        if ([string]::IsNullOrWhiteSpace($segment)) {
+            continue
+        }
+
+        $currentPath = Join-Path -Path $currentPath -ChildPath $segment
+        $component = Get-Item -LiteralPath $currentPath -Force -ErrorAction Stop
+        if (($component.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+            throw "Backup monitor paths must not contain junctions or symbolic links: $currentPath"
+        }
     }
 
     return $fullPath.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)

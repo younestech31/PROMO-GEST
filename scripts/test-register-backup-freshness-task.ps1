@@ -174,6 +174,44 @@ try {
                 Remove-Item -LiteralPath $junctionPath -Force
             }
         }
+
+        $linkedBackupTarget = Join-Path $workRoot "linked-backup-target"
+        $linkedBackupParent = Join-Path $workRoot "linked-backup-parent"
+        New-Item -ItemType Directory -Force -Path $linkedBackupTarget | Out-Null
+        New-Item -ItemType Junction -Path $linkedBackupParent -Target $linkedBackupTarget | Out-Null
+        try {
+            $linkedBackupRoot = Join-Path $linkedBackupParent "backup-root"
+            New-Item -ItemType Directory -Path $linkedBackupRoot | Out-Null
+            $callsBeforeLinkedBackup = $global:PromoGestBackupMonitorTestCaptured.RegisterCalls
+            $linkedBackupRejected = Test-ThrowsContaining {
+                & $registerScript -BackupRoot $linkedBackupRoot -OffsiteDir $offsiteDir -CheckScriptPath $checkScript
+            } "junctions or symbolic links"
+            Write-Result ($linkedBackupRejected -and $global:PromoGestBackupMonitorTestCaptured.RegisterCalls -eq $callsBeforeLinkedBackup) "a reparse-point parent of the primary backup root is rejected before registration"
+        }
+        finally {
+            if (Test-Path -LiteralPath $linkedBackupParent) {
+                Remove-Item -LiteralPath $linkedBackupParent -Force
+            }
+        }
+
+        $linkedOffsiteTarget = Join-Path $workRoot "linked-offsite-target"
+        $linkedOffsiteParent = Join-Path $workRoot "linked-offsite-parent"
+        New-Item -ItemType Directory -Force -Path $linkedOffsiteTarget | Out-Null
+        New-Item -ItemType Junction -Path $linkedOffsiteParent -Target $linkedOffsiteTarget | Out-Null
+        try {
+            $linkedOffsiteDir = Join-Path $linkedOffsiteParent "offsite"
+            New-Item -ItemType Directory -Path $linkedOffsiteDir | Out-Null
+            $callsBeforeLinkedOffsite = $global:PromoGestBackupMonitorTestCaptured.RegisterCalls
+            $linkedOffsiteRejected = Test-ThrowsContaining {
+                & $registerScript -BackupRoot $backupRoot -OffsiteDir $linkedOffsiteDir -CheckScriptPath $checkScript
+            } "junctions or symbolic links"
+            Write-Result ($linkedOffsiteRejected -and $global:PromoGestBackupMonitorTestCaptured.RegisterCalls -eq $callsBeforeLinkedOffsite) "a reparse-point parent of the offsite directory is rejected before registration"
+        }
+        finally {
+            if (Test-Path -LiteralPath $linkedOffsiteParent) {
+                Remove-Item -LiteralPath $linkedOffsiteParent -Force
+            }
+        }
     }
 
     if ($global:PromoGestBackupMonitorTestFailures -gt 0) {

@@ -1,8 +1,10 @@
 # PROMO GEST — Algerian Administrative Reference-Data Governance
 
+> **Product-scope notice — P1-02 withdrawn (owner decision 29 November 2026):** This document remains legal/source research history, not an authorization to build or operate a commune catalogue. P1-02 capture, packaging, importer, staged inspection API/UI, seed, migration, activation and serving surfaces have been retired. The current product keeps municipality as free text and exposes only the approved 69-Wilaya catalogue with zero published communes. The 1,541-commune legal/source analysis below is retained for audit; no operational crosswalk or dataset may be created or served under the withdrawn task.
+
 **Legal baseline checked:** 20 November 2026.
 **Last verified code-bearing repository evidence anchor:** `0a3bbadb7269989531adb4b5ace8e990e00cf055`; [main CI #1038](https://github.com/younestech31/PROMO-GEST/actions/runs/44733222758) passed all three required jobs on the exact PR #157 merge SHA. PR #158 is a docs-only current-baseline synchronization.
-**Status:** The server-owned, bilingual, versioned 69-Wilaya catalogue and its UI integration are implemented and verified (PR #59). The P1-01 master workpaper structurally links 1,541 candidate keys to 1,541 JO44 historical assertions and is covered by main CI #1038 on code-bearing baseline SHA `0a3bbadb7269989531adb4b5ace8e990e00cf055`. A separate evidence set adds 29 Arabic JO44 page images, a 1,541-row page-level locator and 48/48 printed-count reconciliation; every locator remains `PAGE_IMAGE_MAPPED_NOT_ROW_TRANSCRIBED`. PR #146 adds 51 bounded bilingual readings; PR #155 adds 26 W41 Arabic/French row readings plus four collision controls. PR #157 clarifies the ONS 2008 / JO58 source roles and records the ONS 1984 vs Law26-06 2026 endpoint-count comparison; PR #158 synchronizes baseline anchors only. These remain partial historical/source-role evidence, not full row transcription or legal approval. The master ledger records 1,431 proposed-clean rows, 110 practitioner-decision rows, 75 Arabic anomaly flags, and all 1,541 sign-offs PENDING. The API remains `PendingOfficialVerification` / `communesCount = 0`; no candidate rows are imported.
+**Status:** The server-owned, bilingual, versioned 69-Wilaya catalogue and its UI integration are implemented and verified (PR #59). The P1-01 master workpaper structurally links 1,541 candidate keys to 1,541 JO44 historical assertions and is covered by main CI #1038 on code-bearing baseline SHA `0a3bbadb7269989531adb4b5ace8e990e00cf055`. A separate evidence set adds 29 Arabic JO44 page images, a 1,541-row page-level locator and 48/48 printed-count reconciliation; every locator remains `PAGE_IMAGE_MAPPED_NOT_ROW_TRANSCRIBED`. PR #146 adds 51 bounded bilingual readings; PR #155 adds 26 W41 Arabic/French row readings plus four collision controls. PR #157 clarifies the ONS 2008 / JO58 source roles and records the ONS 1984 vs Law26-06 2026 endpoint-count comparison; PR #158 synchronizes baseline anchors only. These remain partial historical/source-role evidence, not full row transcription or legal approval. The master ledger records 1,431 proposed-clean rows, 110 practitioner-decision rows, 75 Arabic anomaly flags, and all 1,541 sign-offs PENDING. The public API remains `PendingOfficialVerification` / `communesCount = 0`; no candidate rows are imported or served. P1-02 is permanently withdrawn from product scope; remaining source notes below are historical legal research only.
 
 > **Historical-to-current total comparison — 20 November 2026:** ONS *Annuaire Statistique de l'Algérie* No. 35, Chapter I / Table 2, states that Law 84-09 of 4 February 1984 established 48 Wilayas and 1,541 communes ([ONS, official PDF](https://www.ons.dz/IMG/pdf/territoire_2017.pdf)). Current Law 26-06, JO No. 25 of 5 April 2026, Article 3 states 69 Wilayas and 1,541 communes ([official JORADP French PDF](https://www.joradp.dz/FTP/jo-francais/2026/F2026025.pdf)). Thus the 1984 and 2026 **published endpoint totals** agree at 1,541 while the Wilaya structure differs. This endpoint comparison supports the statement that the 2026 law retained the 1,541 total relative to the 1984 baseline; it does not, by itself, prove that no intermediate-year administrative instrument ever changed the total. The exhaustive amendment inventory remains a P1-01 requirement.
 
@@ -104,7 +106,7 @@ See [ADR 0010 — Versioned administrative reference data](ADR/0010-versioned-al
 
 ## 8. Official-source audit and reconciliation findings — 16 November 2026
 
-This is a source audit, not an imported dataset or a legal opinion. It records what each publication proves and what it does not prove. P1-01 remains `In Progress / Verification Pending`; P1-02 (the commune catalogue implementation) remains blocked until the full row-level crosswalk and qualified review are accepted.
+This is a source audit, not an imported dataset or a legal opinion. It records what each publication proves and what it does not prove. P1-01 source-audit findings are retained as evidence. P1-02 (the operational commune catalogue implementation) was permanently withdrawn by owner decision on 29 November 2026 and is not a current blocked task or dependency.
 
 ### 8.1 Source hierarchy
 
@@ -151,9 +153,11 @@ The official ONS URL currently resolves in its indexed text layer to a PDF heade
 
 This 2008 edition is independent corroborating reference material, not a territorial-register amendment. It provides an earlier official cross-check after the 1998 order and supports the Article 3 W./C. composition for these rows. Its extracted Arabic CHIHANI spelling (شهاني) differs from the 2021 ONS text layer (شحاني); preserve both source forms until reviewed. Web page screenshots for the ONS 2008 PDF returned Cache miss; no original PDF bytes or SHA-256 were obtained. Do not claim visual verification, and do not treat this source as a legal adjudication of the JO23/1998 Chabet El Ameur 3614 assertion.
 
-### 8.3 Required crosswalk before import
+### 8.3 Historical crosswalk specification (not an active product requirement)
 
-The source reconciliation must produce a reproducible 1,541-row crosswalk with, at minimum:
+The following design requirements are preserved for audit if the owner ever creates a separately authorized future scope. They do not authorize current PROMO-GEST implementation, capture, import, seeding, migration, activation or serving. P1-02 is withdrawn.
+
+A hypothetical source reconciliation would need a reproducible 1,541-row crosswalk with, at minimum:
 - a stable internal row ID independent of the official code, plus the official Wilaya code/name for each version;
 - a versioned official commune code with valid-from / valid-to and retained prior codes; assert that transferred communes receive the legally assigned new code and that former/dissolved codes are never silently reused;
 - the legal commune name in Arabic and French as separately sourced fields;
@@ -167,7 +171,7 @@ The source reconciliation must produce a reproducible 1,541-row crosswalk with, 
 
 Required deterministic checks: exactly 1,541 active commune rows for the legally approved baseline; all 69 Wilayas represented; no duplicate official code within a version; no missing parent; no unintended duplicate commune; no overlapping current-parent intervals; all historical parent changes have an evidence-backed boundary; and Arabic/French variants are paired only where an authoritative source supports the pairing. Every code-prefix anomaly or cross-instrument disagreement must remain a blocking exception until the raw evidence and qualified resolution are recorded; deterministic shape checks must not silently rewrite official-source transcriptions.
 
-No commune data, schema, migration, production database, or Google AI Studio Cloud SQL data was changed by this audit. The existing free-text municipality compatibility path must remain until the complete source crosswalk, legal-effective dates and qualified review are accepted.
+No commune data, schema, migration, production database, or Google AI Studio Cloud SQL data was changed by this audit. Under the current approved scope, the free-text municipality field remains the product behavior; do not replace it with a canonical commune reference unless the owner separately authorizes a new scope and its qualified review.
 
 
 ### 8.4 Open-source candidate dataset audit — 17 November 2026

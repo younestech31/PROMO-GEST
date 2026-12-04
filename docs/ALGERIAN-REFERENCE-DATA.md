@@ -2,7 +2,7 @@
 
 **Current legal baseline checked:** 17 November 2026  
 **Purpose:** authoritative reference for Wilaya codes in organization and project records  
-**Status:** 69 bilingual Wilaya records are server-owned and exposed by `GET /api/reference/administrative-units`; setup, organization-profile and project selectors consume that endpoint (PR #59). The 1,541-commune catalogue remains unimported and requires separate source reconciliation.
+**Status:** 69 bilingual Wilaya records are server-owned and exposed by `GET /api/reference/administrative-units`; setup, organization-profile and project selectors consume that endpoint (PR #59). By owner decision on 29 November 2026, the 1,541-commune catalogue (P1-02) is withdrawn from PROMO-GEST scope. Municipality remains free text; no capture, packaging, import, seed, migration, API activation or serving is authorized under that task.
 
 ## 1. Legal source and implementation decision
 
@@ -51,8 +51,8 @@ The application stores a Wilaya code and preserves the bilingual display string 
 
 The current project form also accepts municipality as free text. There is no complete, versioned, authoritative code-to-commune mapping in the repository. Therefore:
 - Do not describe the current location model as a complete Algerian administrative reference database.
-- The next reference-data slice must extend the existing server-owned catalogue with the official 1,541 communes, effective-dated parent relationships, bilingual labels and separately reviewed transitional operational-authority mappings. Do not create separate manually maintained copies in setup, projects, API and preview.
-- UI dropdowns should consume the server-owned catalogue or a checked-in versioned reference dataset; never maintain separate manually edited copies in setup, projects, API and preview.
+- The proposed 1,541-commune catalogue and effective-dated parent relationships are retained here as historical design context only. P1-02 was withdrawn by the owner on 29 November 2026; no further reference-data slice, capture, packaging, import, seed, migration, API activation or serving is in the approved product scope. Reconsideration requires a separate new owner decision and task.
+- Current setup, organization and project forms continue to use the public 69-Wilaya catalogue; municipality remains a free-text field. Do not add a commune dropdown or import path under the withdrawn P1-02 scope.
 - Historical project addresses must remain preserved as entered; canonical location references should be additive and support migration/reconciliation.
 
 ## 5. Change control

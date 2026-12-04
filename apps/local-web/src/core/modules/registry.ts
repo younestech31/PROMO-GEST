@@ -49,7 +49,7 @@ export const ERP_MODULE_REGISTRY: readonly ErpModuleDefinition[] = [
     },
     scopeNote: {
       ar: 'مفعّل للمؤسسة والولايات الـ69 والمستخدمين؛ تبقى البلدية نصاً حراً، وقد استُبعد كتالوج البلديات بقرار سحب P1-02.',
-      fr: 'Actif pour l’organisation, les 69 wilayas et les comptes ; la commune reste en texte libre, le catalogue communal étant exclu après le retrait de P1-02.'
+      fr: 'Actif pour l’organisation, les 69 wilayas et les comptes ; la commune reste en texte libre, le catalogue communal étant exclu après le retrait de P1-02.',
     },
     requiredPermissions: ['org.read', 'org.manage', 'users.manage'],
     implementedEndpoints: [

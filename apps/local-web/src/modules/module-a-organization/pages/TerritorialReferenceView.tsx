@@ -1,20 +1,17 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, MapPin, Search } from 'lucide-react';
-import type { AppLanguage, AuthenticatedUser } from '@/types/erp';
-import { StagedAdministrativeReferencePanel } from './StagedAdministrativeReferencePanel';
+import type { AppLanguage } from '@/types/erp';
 import { useAdministrativeReference } from '../hooks/useAdministrativeReference';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ErrorBanner, LoadingSkeleton } from '@/shared/components/StateViews';
 import { inputBaseClass } from '@/shared/components/FormField';
 
 interface TerritorialReferenceViewProps {
-  currentUser?: AuthenticatedUser;
   language: AppLanguage;
   onNavigateHome: () => void;
 }
 
 export function TerritorialReferenceView({
-  currentUser,
   language,
   onNavigateHome,
 }: TerritorialReferenceViewProps) {
@@ -41,8 +38,8 @@ export function TerritorialReferenceView({
         title={isArabic ? 'المرجع الإقليمي الجزائري (69 ولاية)' : 'Référentiel territorial algérien (69 wilayas)'}
         subtitle={
           isArabic
-            ? 'البيانات الإقليمية الرسمية المعتمدة للولايات وحالة التحقق من قائمة البلديات.'
-            : 'Référentiel officiel des 69 wilayas et statut de vérification du catalogue communal.'
+            ? 'المرجع الرسمي للولايات الـ69؛ يبقى حقل البلدية نصاً حراً وخارج نطاق المنتج الحالي.'
+            : 'Référentiel officiel des 69 wilayas ; la commune reste en texte libre et hors du périmètre actuel du produit.'
         }
         language={language}
         moduleCode="A"
@@ -52,13 +49,6 @@ export function TerritorialReferenceView({
           { label: isArabic ? 'المرجع الإقليمي' : 'Référentiel territorial' },
         ]}
       />
-
-      {currentUser?.isActive && currentUser.isSystemAdministrator && (
-        <StagedAdministrativeReferencePanel
-          key={`${currentUser.id}:${currentUser.concurrencyStamp}`}
-          language={language}
-        />
-      )}
 
       {hasError && (
         <ErrorBanner
@@ -98,13 +88,13 @@ export function TerritorialReferenceView({
               <div className="flex items-center gap-2 font-bold">
                 <AlertCircle className="h-4 w-4 text-amber-700 shrink-0" aria-hidden="true" />
                 <span>
-                  {isArabic ? 'حالة جدول البلديات (1,541 بلدية)' : 'Statut du référentiel communal (1 541 communes)'}
+                  {isArabic ? 'نطاق البلديات (المرجع القانوني: 1,541)' : 'Périmètre communal (base légale : 1 541)'}
                 </span>
               </div>
               <p className="leading-relaxed">
                 {isArabic
-                  ? `الحالة الحالية على الخادم: ${reference.communeDatasetStatus} — عدد البلديات المنشورة للربط البرمجي حالياً: ${reference.communesCount} من أصل ${reference.communeLegalBaselineCount} بلدية مرجعية. يستمر إدخال اسم البلدية نصياً في المشاريع حتى نشر القائمة الرسمية المعتمدة.`
-                  : `Statut serveur : ${reference.communeDatasetStatus} — Communes publiées : ${reference.communesCount} sur ${reference.communeLegalBaselineCount}. La saisie texte de la commune reste active jusqu’à publication officielle validée.`}
+                  ? `الحالة على الخادم: ${reference.communeDatasetStatus} — البلديات المنشورة: ${reference.communesCount} من أصل ${reference.communeLegalBaselineCount}. سُحب كتالوج البلديات من نطاق PROMO-GEST بقرار المالك (P1-02)، لذلك يبقى حقل البلدية نصاً حراً ولا يوجد استيراد أو ربط آلي.`
+                  : `Statut serveur : ${reference.communeDatasetStatus} — communes publiées : ${reference.communesCount} sur ${reference.communeLegalBaselineCount}. Le catalogue communal a été retiré du périmètre PROMO-GEST par décision du propriétaire (P1-02) ; la commune reste en texte libre, sans import ni liaison automatique.`}
               </p>
             </section>
           </div>

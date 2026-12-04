@@ -65,19 +65,44 @@ expect_pass "an explicitly local-only deployment is allowed when no offsite copy
 expect_failure "a missing offsite directory fails when a copy is required" "offsite copies are required" \
   env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_MIN_OFFSITE_COPIES=1 bash "$CHECK"
 
+expect_failure "a non-existent backup root is rejected" "Backup root does not exist" \
+  env PROMOGEST_BACKUP_ROOT="$WORK/does-not-exist-root" PROMOGEST_BACKUP_MIN_OFFSITE_COPIES=0 bash "$CHECK"
+
+expect_failure "a non-existent configured offsite directory is rejected" "Offsite directory does not exist" \
+  env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_OFFSITE_DIR="$WORK/does-not-exist-offsite" bash "$CHECK"
+
+empty_offsite="$WORK/empty-offsite"
+mkdir -p "$empty_offsite"
+expect_failure "an empty offsite directory is rejected" "No PROMO GEST backup artefact" \
+  env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_OFFSITE_DIR="$empty_offsite" bash "$CHECK"
+
 stale_root="$WORK/stale-root"
 make_artifact "$stale_root" "promogest_backup_20261101_220000.tar.gz.cms"
 touch -d '3 days ago' "$stale_root/promogest_backup_20261101_220000.tar.gz.cms"
 
-expect_failure "a stale artefact fails the freshness window" "is stale" \
-  env PROMOGEST_BACKUP_ROOT="$stale_root" PROMOGEST_BACKUP_OFFSITE_DIR="$stale_root" bash "$CHECK"
+expect_failure "a stale local artefact fails the freshness window" "Local backup is stale" \
+  env PROMOGEST_BACKUP_ROOT="$stale_root" PROMOGEST_BACKUP_OFFSITE_DIR="$fresh_offsite" bash "$CHECK"
+
+stale_offsite="$WORK/stale-offsite"
+make_artifact "$stale_offsite" "promogest_backup_20261101_220000.tar.gz.cms"
+touch -d '3 days ago' "$stale_offsite/promogest_backup_20261101_220000.tar.gz.cms"
+
+expect_failure "a stale offsite artefact fails even when local backup is fresh" "Offsite backup is stale" \
+  env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_OFFSITE_DIR="$stale_offsite" bash "$CHECK"
 
 corrupt_root="$WORK/corrupt-root"
 make_artifact "$corrupt_root" "promogest_backup_20261120_220000.tar.gz.cms"
 printf 'tampered\n' >> "$corrupt_root/promogest_backup_20261120_220000.tar.gz.cms"
 
-expect_failure "a tampered artefact fails sidecar verification" "failed SHA-256 verification" \
-  env PROMOGEST_BACKUP_ROOT="$corrupt_root" PROMOGEST_BACKUP_OFFSITE_DIR="$corrupt_root" bash "$CHECK"
+expect_failure "a tampered local artefact fails sidecar verification" "Local artifact failed SHA-256 verification" \
+  env PROMOGEST_BACKUP_ROOT="$corrupt_root" PROMOGEST_BACKUP_OFFSITE_DIR="$fresh_offsite" bash "$CHECK"
+
+corrupt_offsite="$WORK/corrupt-offsite"
+make_artifact "$corrupt_offsite" "promogest_backup_20261120_220000.tar.gz.cms"
+printf 'tampered\n' >> "$corrupt_offsite/promogest_backup_20261120_220000.tar.gz.cms"
+
+expect_failure "a tampered offsite artefact fails sidecar verification" "Offsite artifact failed SHA-256 verification" \
+  env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_OFFSITE_DIR="$corrupt_offsite" bash "$CHECK"
 
 no_sidecar_root="$WORK/no-sidecar-root"
 make_artifact "$no_sidecar_root" "promogest_backup_20261120_220000.tar.gz.cms"
@@ -92,8 +117,14 @@ mkdir -p "$empty_root"
 expect_failure "an empty backup root is rejected" "No PROMO GEST backup artefact" \
   env PROMOGEST_BACKUP_ROOT="$empty_root" PROMOGEST_BACKUP_MIN_OFFSITE_COPIES=0 bash "$CHECK"
 
-expect_failure "an out-of-range freshness window is rejected" "MAX_AGE_HOURS must be an integer" \
+expect_failure "an out-of-range low freshness window is rejected" "MAX_AGE_HOURS must be an integer" \
   env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_MAX_AGE_HOURS=0 bash "$CHECK"
+
+expect_failure "an out-of-range high freshness window is rejected" "MAX_AGE_HOURS must be an integer" \
+  env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_MAX_AGE_HOURS=721 bash "$CHECK"
+
+expect_failure "an out-of-range offsite copy threshold is rejected" "MIN_OFFSITE_COPIES must be an integer" \
+  env PROMOGEST_BACKUP_ROOT="$fresh_root" PROMOGEST_BACKUP_MIN_OFFSITE_COPIES=31 bash "$CHECK"
 
 mixed_root="$WORK/mixed-root"
 make_artifact "$mixed_root" "promogest_backup_20261101_220000.tar.gz"
@@ -109,3 +140,4 @@ if (( failures > 0 )); then
 fi
 
 echo "All $checks backup freshness checks passed."
+

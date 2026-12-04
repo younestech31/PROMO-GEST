@@ -120,4 +120,51 @@ test('external preview requires exact non-wildcard host and origin allowlists', 
     }),
     /Invalid PROMOGEST_VITE_ALLOWED_ORIGINS/
   );
+  assert.throws(
+    () => resolveVitePreviewPolicy({
+      command: 'serve',
+      viteOnlyPreview: true,
+      allowExternalPreview: true,
+      allowedHosts: 'preview.example.test',
+      allowedOrigins: '',
+    }),
+    /requires non-empty/
+  );
+  for (const badOrigin of [
+    'https://preview.example.test/path',
+    'https://preview.example.test?query=1',
+    'https://user:pass@preview.example.test',
+    'ftp://preview.example.test',
+  ]) {
+    assert.throws(
+      () => resolveVitePreviewPolicy({
+        command: 'serve',
+        viteOnlyPreview: true,
+        allowExternalPreview: true,
+        allowedHosts: 'preview.example.test',
+        allowedOrigins: badOrigin,
+      }),
+      /Invalid PROMOGEST_VITE_ALLOWED_ORIGINS/
+    );
+  }
 });
+
+test('vite build and static vite preview never enable the dev preview API simulator', () => {
+  const buildPolicy = resolveVitePreviewPolicy({
+    command: 'build',
+    viteOnlyPreview: true,
+    allowExternalPreview: false,
+  });
+  assert.equal(buildPolicy.previewEnabled, false);
+  assert.equal(buildPolicy.host, '127.0.0.1');
+
+  const staticPreviewPolicy = resolveVitePreviewPolicy({
+    command: 'serve',
+    staticPreview: true,
+    viteOnlyPreview: true,
+    allowExternalPreview: false,
+  });
+  assert.equal(staticPreviewPolicy.previewEnabled, false);
+  assert.equal(staticPreviewPolicy.host, '127.0.0.1');
+});
+

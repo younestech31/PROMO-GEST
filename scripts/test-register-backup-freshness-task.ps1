@@ -152,6 +152,30 @@ try {
     } "check script is missing"
     Write-Result ($missingScriptRejected -and $global:PromoGestBackupMonitorTestCaptured.RegisterCalls -eq $callsBeforeInvalid) "a missing monitor script is rejected before registration"
 
+    $volumeRoot = [IO.Path]::GetPathRoot($workRoot)
+    $volumeRootRejected = Test-ThrowsContaining {
+        & $registerScript -BackupRoot $volumeRoot -OffsiteDir $offsiteDir -CheckScriptPath $checkScript
+    } "not volume roots"
+    Write-Result ($volumeRootRejected -and $global:PromoGestBackupMonitorTestCaptured.RegisterCalls -eq $callsBeforeInvalid) "a volume root is rejected before registration"
+
+    if ($IsWindows) {
+        $junctionTarget = Join-Path $workRoot "junction-target"
+        $junctionPath = Join-Path $workRoot "junction-offsite"
+        New-Item -ItemType Directory -Force -Path $junctionTarget | Out-Null
+        New-Item -ItemType Junction -Path $junctionPath -Target $junctionTarget | Out-Null
+        try {
+            $junctionRejected = Test-ThrowsContaining {
+                & $registerScript -BackupRoot $backupRoot -OffsiteDir $junctionPath -CheckScriptPath $checkScript
+            } "junctions or symbolic links"
+            Write-Result ($junctionRejected -and $global:PromoGestBackupMonitorTestCaptured.RegisterCalls -eq $callsBeforeInvalid) "a junction or symbolic-link offsite directory is rejected before registration"
+        }
+        finally {
+            if (Test-Path -LiteralPath $junctionPath) {
+                Remove-Item -LiteralPath $junctionPath -Force
+            }
+        }
+    }
+
     if ($global:PromoGestBackupMonitorTestFailures -gt 0) {
         throw "FAILED: $($global:PromoGestBackupMonitorTestFailures) of $($global:PromoGestBackupMonitorTestChecks) Task Scheduler registration checks failed."
     }

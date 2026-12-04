@@ -95,6 +95,74 @@ public sealed partial class PostgresEndToEndTests
         Assert.Equal(2, remainingRows);
     }
 
+    [Fact]
+    public async Task PhoneNormalizationPreflight_ReportsLegacyDriftAndInvalidPhonesWithoutPii_AndMigratesCleanly()
+    {
+        var runtimeConnection = await _fixture.CreateIsolatedDatabaseConnectionStringAsync(PreviousPhoneMigration);
+        var migrationConnection = _fixture.GetMigrationConnectionString(runtimeConnection);
+
+        var localMobile = await SeedProjectCustomerAsync(
+            migrationConnection,
+            displayName: "Karim Mansouri",
+            normalizedDisplayName: "KARIM MANSOURI",
+            phone: "0555 12 34 56",
+            legacyNormalizedPhone: "0555999999");
+        var internationalMobile = await SeedProjectCustomerAsync(
+            migrationConnection,
+            displayName: "Nadia Benali",
+            normalizedDisplayName: "NADIA BENALI",
+            phone: "+213 661 22 33 44",
+            legacyNormalizedPhone: "213661223344",
+            existingUserId: localMobile.UserId,
+            existingProjectId: localMobile.ProjectId);
+        var shortInvalid = await SeedProjectCustomerAsync(
+            migrationConnection,
+            displayName: "Short Phone Entry",
+            normalizedDisplayName: "SHORT PHONE ENTRY",
+            phone: "123",
+            legacyNormalizedPhone: "0555000000",
+            existingUserId: localMobile.UserId,
+            existingProjectId: localMobile.ProjectId);
+
+        var report = await RunPhonePreflightAsync(migrationConnection);
+        Assert.Equal(3L, report.CustomerRows);
+        Assert.Equal(2L, report.RowsToRewrite);
+        Assert.Equal(2L, report.LegacyKeyDriftRows);
+        Assert.Equal(1L, report.InvalidPhoneRows);
+        Assert.Empty(report.Collisions);
+        Assert.Equal(new[] { "project_id", "customer_count", "customer_ids", "party_ids" }, report.CollisionColumns);
+
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(migrationConnection, npgsql =>
+                npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName))
+            .Options;
+
+        await using var db = new AppDbContext(options);
+        var invalidEx = await Assert.ThrowsAsync<PostgresException>(() => db.Database.MigrateAsync());
+        Assert.Contains("invalid digit length", invalidEx.Message.ToLowerInvariant());
+        Assert.Equal("0555999999", await ReadNormalizedPhoneAsync(migrationConnection, localMobile.CustomerId));
+
+        // Reconcile the invalid source phone and re-run preflight + migration.
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE project_customers SET phone = {"0770 11 22 33"} WHERE id = {shortInvalid.CustomerId}");
+
+        var reconciledReport = await RunPhonePreflightAsync(migrationConnection);
+        Assert.Equal(0L, reconciledReport.InvalidPhoneRows);
+        Assert.Equal(2L, reconciledReport.RowsToRewrite);
+
+        await db.Database.MigrateAsync();
+
+        Assert.Equal("213555123456", await ReadNormalizedPhoneAsync(migrationConnection, localMobile.CustomerId));
+        Assert.Equal("213661223344", await ReadNormalizedPhoneAsync(migrationConnection, internationalMobile.CustomerId));
+        Assert.Equal("213770112233", await ReadNormalizedPhoneAsync(migrationConnection, shortInvalid.CustomerId));
+        Assert.Equal("0555 12 34 56", await ReadSourcePhoneAsync(migrationConnection, localMobile.CustomerId));
+
+        await db.Database.MigrateAsync(PreviousPhoneMigration);
+        Assert.Equal("0555123456", await ReadNormalizedPhoneAsync(migrationConnection, localMobile.CustomerId));
+        Assert.Equal("0770112233", await ReadNormalizedPhoneAsync(migrationConnection, shortInvalid.CustomerId));
+        Assert.Equal("0555 12 34 56", await ReadSourcePhoneAsync(migrationConnection, localMobile.CustomerId));
+    }
+
     private static async Task<(Guid UserId, Guid ProjectId, Guid CustomerId)> SeedProjectCustomerAsync(
         string connectionString,
         string displayName,

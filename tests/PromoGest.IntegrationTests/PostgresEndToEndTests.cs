@@ -49,8 +49,13 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
     private string _provisionConnectionString = string.Empty;
     private string _migrationConnectionString = string.Empty;
     private string _runtimeConnectionString = string.Empty;
+    private string _ownerRoleName = "promogest_owner";
+    private string _runtimeRoleName = "promogest_app";
+    private readonly List<string> _createdDatabases = [];
     private readonly Dictionary<string, string?> _previousEnvironment = new(StringComparer.Ordinal);
     private string? _dataProtectionTestRoot;
+
+    internal string RuntimeRoleName => _runtimeRoleName;
 
     public async Task InitializeAsync()
     {
@@ -75,6 +80,12 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
             _provisionConnectionString = provision;
             _migrationConnectionString = migration;
             _runtimeConnectionString = runtime;
+            _ownerRoleName = ValidateRoleIdentifier(
+                new NpgsqlConnectionStringBuilder(migration).Username,
+                "PROMOGEST_TEST_MIGRATE_DB_CONNECTION");
+            _runtimeRoleName = ValidateRoleIdentifier(
+                new NpgsqlConnectionStringBuilder(runtime).Username,
+                "PROMOGEST_TEST_DB_CONNECTION");
             return;
         }
 
@@ -120,26 +131,43 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
 
     public async Task<string> CreateIsolatedDatabaseConnectionStringAsync(string? targetMigration = null)
     {
-        var dbName = $"promogest_it_{Guid.NewGuid():N}"[..28];
-
-        await using (var provisionConnection = new NpgsqlConnection(_provisionConnectionString))
+        if (_container is null)
         {
-            await provisionConnection.OpenAsync();
-            await using var createDatabase = new NpgsqlCommand(
-                $"CREATE DATABASE \"{dbName}\" OWNER promogest_owner;",
-                provisionConnection);
-            await createDatabase.ExecuteNonQueryAsync();
+            NpgsqlConnection.ClearAllPools();
         }
 
-        // Each test uses a unique database. A pooled connection is retained per
-        // connection string after the test ends, eventually exhausting the server's
-        // connection slots. Disable pooling for these disposable databases; live
-        // concurrent test operations still use separate real connections.
+        var dbName = $"promogest_it_{Guid.NewGuid():N}"[..28];
+
+        await ExecuteWithExternalRetryAsync(async () =>
+        {
+            await using var provisionConnection = new NpgsqlConnection(
+                new NpgsqlConnectionStringBuilder(_provisionConnectionString) { Pooling = false }.ConnectionString);
+            await provisionConnection.OpenAsync();
+            await using var createDatabase = new NpgsqlCommand(
+                $"CREATE DATABASE \"{dbName}\" OWNER \"{_ownerRoleName}\";",
+                provisionConnection);
+            await createDatabase.ExecuteNonQueryAsync();
+        });
+        _createdDatabases.Add(dbName);
+
+        // Keep Pooling = false on the connection strings returned to tests so
+        // each disposable DB does not retain idle pool slots across tests (and
+        // satisfies SessionManagementTests pooling assertions). When targeting an
+        // external Cloud SQL proxy, pool only the internal MigrateAsync pass and
+        // clear it immediately afterward to avoid burst handshake throttling.
         var migrationConnection = new NpgsqlConnectionStringBuilder(_migrationConnectionString)
         {
             Database = dbName,
             Pooling = false
         }.ConnectionString;
+        var bootstrapMigrationConnection = _container is null
+            ? new NpgsqlConnectionStringBuilder(_migrationConnectionString)
+            {
+                Database = dbName,
+                Pooling = true,
+                MaxPoolSize = 4
+            }.ConnectionString
+            : migrationConnection;
         var runtimeConnection = new NpgsqlConnectionStringBuilder(_runtimeConnectionString)
         {
             Database = dbName,
@@ -147,7 +175,7 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
         }.ConnectionString;
 
         var migrationOptions = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(migrationConnection, npgsql =>
+            .UseNpgsql(bootstrapMigrationConnection, npgsql =>
                 npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName))
             .Options;
 
@@ -216,9 +244,14 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
             }
         }
 
+        if (_container is null)
+        {
+            NpgsqlConnection.ClearAllPools();
+        }
+
         // Apply the same post-migration grants used by the Google AI Studio Cloud SQL path.
         // This also sets least-privilege defaults for tables created by later migrations.
-        await CloudSqlRuntimePermissions.ApplyAsync(migrationConnection, "promogest_app");
+        await CloudSqlRuntimePermissions.ApplyAsync(migrationConnection, _runtimeRoleName);
         await VerifyFutureTableDefaultsAsync(migrationConnection, runtimeConnection);
 
         // Prove the restricted runtime identity can authenticate before any ASP.NET Core test host is created.
@@ -227,9 +260,9 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
             await runtimeProbe.OpenAsync();
             await using var identityCommand = new NpgsqlCommand("SELECT current_user;", runtimeProbe);
             var currentUser = (string?)await identityCommand.ExecuteScalarAsync();
-            if (!string.Equals(currentUser, "promogest_app", StringComparison.Ordinal))
+            if (!string.Equals(currentUser, _runtimeRoleName, StringComparison.Ordinal))
             {
-                throw new InvalidOperationException($"Expected runtime database identity 'promogest_app', got '{currentUser}'.");
+                throw new InvalidOperationException($"Expected runtime database identity '{_runtimeRoleName}', got '{currentUser}'.");
             }
         }
 
@@ -304,6 +337,10 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
             {
                 await _container.DisposeAsync();
             }
+            else
+            {
+                await CleanupCreatedExternalDatabasesAsync();
+            }
         }
         finally
         {
@@ -317,6 +354,72 @@ public sealed class PostgreSql18IntegrationFixture : IAsyncLifetime
                 Directory.Delete(_dataProtectionTestRoot, recursive: true);
             }
         }
+    }
+
+    private async Task CleanupCreatedExternalDatabasesAsync()
+    {
+        if (_createdDatabases.Count == 0 || string.IsNullOrWhiteSpace(_provisionConnectionString))
+        {
+            return;
+        }
+
+        NpgsqlConnection.ClearAllPools();
+        await ExecuteWithExternalRetryAsync(async () =>
+        {
+            await using var provisionConnection = new NpgsqlConnection(
+                new NpgsqlConnectionStringBuilder(_provisionConnectionString) { Pooling = false }.ConnectionString);
+            await provisionConnection.OpenAsync();
+            foreach (var dbName in _createdDatabases.ToArray())
+            {
+                try
+                {
+                    await using var terminate = new NpgsqlCommand(
+                        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = @db AND pid <> pg_backend_pid();",
+                        provisionConnection);
+                    terminate.Parameters.AddWithValue("db", dbName);
+                    await terminate.ExecuteNonQueryAsync();
+                }
+                catch (PostgresException)
+                {
+                    // Least-privilege Cloud SQL provisioners may not hold pg_signal_backend on runtime roles.
+                }
+
+                await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{dbName}\";", provisionConnection);
+                await drop.ExecuteNonQueryAsync();
+                _createdDatabases.Remove(dbName);
+            }
+        });
+    }
+
+    private async Task ExecuteWithExternalRetryAsync(Func<Task> action)
+    {
+        var maxAttempts = _container is null ? 4 : 1;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await action();
+                return;
+            }
+            catch (NpgsqlException ex) when (ex is not PostgresException && attempt < maxAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2 * attempt));
+            }
+        }
+    }
+
+    private static string ValidateRoleIdentifier(string? value, string sourceName)
+    {
+        if (string.IsNullOrWhiteSpace(value) ||
+            value.Length > 63 ||
+            !(char.IsAsciiLetter(value[0]) || value[0] == '_') ||
+            value.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '_')))
+        {
+            throw new InvalidOperationException(
+                $"{sourceName} must configure a simple PostgreSQL role identifier.");
+        }
+
+        return value;
     }
 
     private void ConfigureLinuxDataProtectionEnvironment()
@@ -448,6 +551,14 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
         ISaveChangesInterceptor? saveChangesInterceptor = null)
     {
         Directory.CreateDirectory(tempRoot);
+        var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
+        var factoryConnectionString = Path.IsPathRooted(connectionBuilder.Host)
+            ? new NpgsqlConnectionStringBuilder(connectionString)
+            {
+                Pooling = true,
+                MaxPoolSize = 4
+            }.ConnectionString
+            : connectionString;
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environmentName);
@@ -460,7 +571,7 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
             {
                 var settings = new Dictionary<string, string?>
                 {
-                    ["ConnectionStrings:DefaultConnection"] = connectionString,
+                    ["ConnectionStrings:DefaultConnection"] = factoryConnectionString,
                     ["Security:RequireHttpsCookies"] = "false",
                     ["Storage:RootDirectory"] = Path.Combine(tempRoot, "storage"),
                     ["Sales:ReservationExpiryWorkerEnabled"] = "false",
@@ -481,7 +592,7 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.AddDbContext<AppDbContext>(options =>
                 {
-                    options.UseNpgsql(connectionString, npgsql =>
+                    options.UseNpgsql(factoryConnectionString, npgsql =>
                         npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
                     if (saveChangesInterceptor is not null)
                     {

@@ -170,11 +170,12 @@ public sealed partial class PostgresEndToEndTests
             await owner.OpenAsync();
             foreach (var table in ReferenceTables)
             {
-                await using var grant = new NpgsqlCommand($"GRANT INSERT, UPDATE, DELETE, TRUNCATE ON public.{table} TO promogest_app", owner);
+                await using var grant = new NpgsqlCommand(
+                    $"GRANT INSERT, UPDATE, DELETE, TRUNCATE ON public.{table} TO \"{_fixture.RuntimeRoleName}\"", owner);
                 await grant.ExecuteNonQueryAsync();
             }
         }
-        await CloudSqlRuntimePermissions.ApplyAsync(migration, "promogest_app");
+        await CloudSqlRuntimePermissions.ApplyAsync(migration, _fixture.RuntimeRoleName);
         await AssertReferenceRuntimeGrantsAsync(runtime);
     }
 

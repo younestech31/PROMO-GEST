@@ -1,3 +1,7 @@
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc;
@@ -66,4 +70,58 @@ public sealed class HttpSecurityDefaultsTests
         Assert.NotNull(error);
         Assert.Equal(expectedErrorCode, error!.Code);
     }
+
+    [Fact]
+    public async Task LiveKestrel_RejectsChunkedOversizedBodyWithStructured413()
+    {
+        var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder();
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.Listen(System.Net.IPAddress.Loopback, 0);
+            options.Limits.MaxRequestBodySize = 1024;
+        });
+
+        await using var app = builder.Build();
+        app.UseMiddleware<PromoGest.Api.Middleware.ExceptionHandlingMiddleware>();
+        app.MapPost("/payload", async (Microsoft.AspNetCore.Http.HttpContext context) =>
+        {
+            await context.Request.Body.CopyToAsync(Stream.Null);
+            return Microsoft.AspNetCore.Http.Results.Ok();
+        });
+
+        await app.StartAsync();
+
+        var server = app.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.Server.IServer>();
+        var addresses = server.Features
+            .Get<Microsoft.AspNetCore.Hosting.Server.Features.IServerAddressesFeature>();
+        Assert.NotNull(addresses);
+        var address = Assert.Single(addresses!.Addresses);
+
+        using var client = new HttpClient
+        {
+            DefaultRequestVersion = System.Net.HttpVersion.Version11,
+            DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
+        };
+        // Chunked transfer forces Kestrel to enforce the configured limit while the body is streamed.
+        using var content = new ChunkedPayloadContent(new byte[1025]);
+        using var response = await client.PostAsync(new Uri(new Uri(address), "/payload"), content);
+
+        Assert.Equal(System.Net.HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<PromoGest.Contracts.Common.ApiErrorResponse>();
+        Assert.NotNull(error);
+        Assert.Equal("PAYLOAD_TOO_LARGE", error!.Code);
+    }
+
+    private sealed class ChunkedPayloadContent(byte[] payload) : HttpContent
+    {
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
+            => stream.WriteAsync(payload, 0, payload.Length);
+    }
+
 }

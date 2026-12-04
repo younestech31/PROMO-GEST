@@ -48,8 +48,8 @@ export const ERP_MODULE_REGISTRY: readonly ErpModuleDefinition[] = [
       fr: 'Identité légale et fiscale, comptes employés et référentiel des 69 wilayas.',
     },
     scopeNote: {
-      ar: 'مفعّل للمؤسسة والولايات الـ69 والمستخدمين؛ قائمة 1,541 بلدية وسجل الموظفين HR قيد التطوير.',
-      fr: 'Actif pour l’organisation, 69 wilayas et comptes ; catalogue 1 541 communes et dossier RH Employés planifiés.',
+      ar: 'مفعّل للمؤسسة والولايات الـ69 والمستخدمين؛ تبقى البلدية نصاً حراً، وقد استُبعد كتالوج البلديات بقرار سحب P1-02.',
+      fr: 'Actif pour l’organisation, les 69 wilayas et les comptes ; la commune reste en texte libre, le catalogue communal étant exclu après le retrait de P1-02.'
     },
     requiredPermissions: ['org.read', 'org.manage', 'users.manage'],
     implementedEndpoints: [
@@ -61,13 +61,12 @@ export const ERP_MODULE_REGISTRY: readonly ErpModuleDefinition[] = [
     plannedEndpoints: [
       'GET /api/employees',
       'POST /api/employees',
-      'GET /api/reference/communes?wilayaCode=',
     ],
     orgTargetRoute: { kind: 'org', section: 'organizationProfile' },
     subScreens: [
       { id: 'org-profile', label: { ar: 'ملف المؤسسة القانوني والجبائي', fr: 'Profil légal & fiscal' }, state: 'IMPLEMENTED_AND_VERIFIED' },
       { id: 'parties', label: { ar: 'دليل الأطراف المركزي', fr: 'Répertoire central des tiers' }, state: 'PARTIALLY_IMPLEMENTED' },
-      { id: 'territorial', label: { ar: 'المرجع الإقليمي (69 ولاية / البلديات)', fr: 'Référentiel territorial (69 wilayas / communes)' }, state: 'PARTIALLY_IMPLEMENTED' },
+      { id: 'territorial', label: { ar: 'مرجع الولايات الـ69 (البلديات خارج النطاق)', fr: 'Référentiel des 69 wilayas (communes hors périmètre)' }, state: 'PARTIALLY_IMPLEMENTED' },
       { id: 'users-admin', label: { ar: 'حسابات المستخدمين والأدوار', fr: 'Comptes & rôles (Admin)' }, state: 'IMPLEMENTED_AND_VERIFIED' },
       {
         id: 'employees-hr',

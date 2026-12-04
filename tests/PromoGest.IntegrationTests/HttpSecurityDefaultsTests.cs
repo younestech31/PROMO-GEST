@@ -101,6 +101,7 @@ public sealed class HttpSecurityDefaultsTests
             DefaultRequestVersion = System.Net.HttpVersion.Version11,
             DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
         };
+        // Chunked transfer forces Kestrel to enforce the configured limit while the body is streamed.
         using var content = new ChunkedPayloadContent(new byte[1025]);
         using var response = await client.PostAsync(new Uri(new Uri(address), "/payload"), content);
 

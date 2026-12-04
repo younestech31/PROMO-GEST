@@ -2,11 +2,11 @@
 
 > يجمع هذا الجدول البوابات الفعلية التي تمنع إغلاق Phase 1، ويميّز بين ما أُنجز، وما سُحب من النطاق، وما ينتظر قبولاً أو تشغيلاً مخوّلاً. إغلاق Phase 1 قرار موثق، وليس نتيجة CI أو دمج PR وحده.
 
-**مرجع main بعد مصالحة 4 ديسمبر 2026 (PR #359 / PR #358 / PR #357):** `0b5823a7dd78e24fcbf864742f2d8d7a576460a6` (على أساس التحقق من `dc551929f45eee0a2e6c9fab8c413cbf75607fbe`).
-**فحوص exact-main المرجعية لـPR #358:** CI run [47318565896](https://github.com/younestech31/PROMO-GEST/actions/runs/47318565896) SUCCESS 5/5 وCodeQL run [47318565953](https://github.com/younestech31/PROMO-GEST/actions/runs/47318565953) SUCCESS 2/2 على `8c1b9eb9f8ca17d7f188f1b0c161c3762b305ca9` و`3caa4231becd899e183a78e657fc46b3d4469547` (CI [47311799517](https://github.com/younestech31/PROMO-GEST/actions/runs/47311799517) 5/5 وCodeQL [47311799458](https://github.com/younestech31/PROMO-GEST/actions/runs/47311799458) 2/2).
+**مرجع main بعد مصالحة 4 ديسمبر 2026 (PR #362):** `2f9d79e641dc61b3bfe048332846e86652b0ec89`.
+**فحوص exact-main بعد PR #362:** CI run [47415539494](https://github.com/younestech31/PROMO-GEST/actions/runs/47415539494) SUCCESS 5/5 وCodeQL run [47415539513](https://github.com/younestech31/PROMO-GEST/actions/runs/47415539513) SUCCESS 2/2. وفحوص PR #362 الدقيقة: CI [47410478803](https://github.com/younestech31/PROMO-GEST/actions/runs/47410478803) SUCCESS 6/6 وCodeQL [47410478783](https://github.com/younestech31/PROMO-GEST/actions/runs/47410478783) SUCCESS 2/2.
 **حالة Phase 1:** `IN_PROGRESS`.
 
-**مصالحة الدمج غير المرتبط بـPR — 4 ديسمبر 2026:** commit [d5f0682](https://github.com/younestech31/PROMO-GEST/commit/d5f068288b68acbb23d27a465a47b939ec26bdc7) دخل مباشرة بعد `6dadd8d` خلال نافذة تعطيل PR enforcement المؤقتة وفق إفادة المالك، ثم أُعيد تفعيل الحماية وأُثبت المسار عبر PRs #352–#359. PR #355 أضاف اختبار Kestrel 413 الفعلي، وPR #357 أزال سطح `P1-02` المسحوب بالكامل، وPR #358/#359 عكسا إغلاق `P1-34` وتزامن الوثائق الحاكمة.
+**مصالحة الدمج غير المرتبط بـPR — 4 ديسمبر 2026:** commit [d5f0682](https://github.com/younestech31/PROMO-GEST/commit/d5f068288b68acbb23d27a465a47b939ec26bdc7) دخل مباشرة بعد `6dadd8d` خلال نافذة تعطيل PR enforcement المؤقتة وفق إفادة المالك، ثم أُعيد تفعيل الحماية وأُثبت المسار عبر PRs #352–#359. PR #355 أضاف اختبار Kestrel 413 الفعلي، وPR #357 أزال سطح `P1-02` المسحوب بالكامل، وPR #358/#359 عكسا إغلاق `P1-34` وتزامن الوثائق الحاكمة. وPR #362 نظّف مدخل README وأزال ملف scratch متقادماً دون تغيير سلوك النظام.
 
 ## حالات البوابة
 

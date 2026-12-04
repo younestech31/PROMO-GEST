@@ -1,6 +1,6 @@
 # PROMO GEST
 
-Local-first, self-hosted, multi-user ERP for Algerian real-estate development organizations (*promoteurs immobiliers*). The target product is a modular ERP with organization-wide modules and a contextual project workspace; the current implementation status is tracked in `docs/ROADMAP.md`.
+Local-first, self-hosted, multi-user ERP for Algerian real-estate development organizations (*promoteurs immobiliers*). The target product is a modular ERP with organization-wide modules and a contextual project workspace; the current phased implementation status is tracked in `docs/MASTER-ROADMAP.md`, with Phase 1 closure gates in `docs/PHASE-1-CLOSURE-GATES.ar.md`.
 
 ## Product and architecture
 
@@ -13,12 +13,12 @@ Local-first, self-hosted, multi-user ERP for Algerian real-estate development or
 
 Read these documents before making architectural or data-model changes:
 
-1. [System architecture](docs/ARCHITECTURE.md)
+1. [System architecture](docs/SYSTEM-ARCHITECTURE.md)
 2. [Enterprise module boundaries and master-data ownership](docs/ERP-MODULE-ARCHITECTURE.md)
 3. [Project navigation and active-context UX](docs/PROJECT-NAVIGATION-UX.md)
 4. [Security model](docs/SECURITY.md)
 5. [Database design and trust boundaries](docs/DATABASE-DESIGN.md)
-6. [Product milestones and delivery gates](docs/ROADMAP.md)
+6. [Product milestones and delivery gates](docs/MASTER-ROADMAP.md)
 7. [Current repository foundation audit](docs/FOUNDATION-AUDIT-2026-11.md)
 8. [Organization-wide Party and master-data design](docs/PARTY-MASTER-DATA.md)
 9. [Algerian administrative reference-data governance](docs/REFERENCE-DATA-GOVERNANCE.md)

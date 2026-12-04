@@ -1,5 +1,8 @@
 # P1-02 — read-only staged reference inspection
 
+> **RETIRED — OWNER WITHDRAWAL (2026-11-29):** P1-02 was permanently withdrawn from PROMO-GEST scope. This document is retained as historical/audit context only. Its capture, packaging, import, staged-inspection and activation procedures are not operational instructions and must not be run. No commune export/import/seed/migration, staged API/UI serving or activation is authorized under P1-02. The separate public `GET /api/reference/administrative-units` remains limited to the approved static 69-Wilaya catalogue with `communesCount = 0`. Existing PostgreSQL schema/migrations and historical evidence are retained unchanged; their presence does not authorize use.
+
+
 ## Delivered boundary
 
 An active **System Administrator** can inspect a staged snapshot from the

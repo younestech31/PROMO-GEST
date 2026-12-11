@@ -3,7 +3,7 @@ import test from 'node:test';
 import { act, createElement } from 'react';
 import { ProjectDocumentsModal } from '../modules/module-k-documents';
 import { apiClient, ApiError } from '../core/api/apiClient';
-import type { AppLanguage, ProjectDocumentDto, ProjectDto } from '../types/erp';
+import type { AppLanguage, DocumentLinkDto, PartyDirectoryItemDto, ProjectDocumentDto, ProjectDto, ProjectSalesReservationDto } from '../types/erp';
 import { deferred, renderReact } from './testSupport/renderReact';
 
 function document(id: string, category = 'Plans'): ProjectDocumentDto {
@@ -297,5 +297,173 @@ test('metadata lifecycle Arabic labels enforce the required lifecycle reason', a
     assert.equal(ui.state.archives.length, 1);
     assert.equal(ui.state.archives[0].reason, 'نسخة قديمة');
     assert.match(ui.container.querySelector('[role="status"]')?.textContent ?? '', /تمت أرشفة/);
+  } finally { await ui.cleanup(); }
+});
+
+// ===== P2-02b: typed DocumentLink panel =====
+
+function linkRow(id: string, overrides: Partial<DocumentLinkDto> = {}): DocumentLinkDto {
+  return {
+    id, projectId: 'project', storedFileId: 'plan', storedFileName: 'plan.pdf', storedFileLifecycleState: 'Active',
+    linkRole: 'HOLD_ATTACHMENT', reservationId: 'res-1', salesContractId: null, contractVersionId: null,
+    milestoneEvidenceId: null, paymentReceiptId: null, partyId: null,
+    createdByUserId: 'operator', createdByFullName: 'Operator', createdAtUtc: '2026-12-10T10:00:00Z',
+    supersededAtUtc: null, supersededByUserId: null, supersedeReason: null, ...overrides,
+  };
+}
+
+async function mountLinks(language: AppLanguage = 'fr') {
+  const original = {
+    listProjectDocuments: apiClient.listProjectDocuments,
+    listDocumentLinks: apiClient.listDocumentLinks,
+    createDocumentLink: apiClient.createDocumentLink,
+    supersedeDocumentLink: apiClient.supersedeDocumentLink,
+    listProjectSalesReservations: apiClient.listProjectSalesReservations,
+    searchPartyDirectory: apiClient.searchPartyDirectory,
+    listDocumentLinksByTarget: apiClient.listDocumentLinksByTarget,
+  };
+  const state = {
+    linkReads: [] as { fileId: string; includeSuperseded: boolean }[],
+    creates: [] as { fileId: string; payload: { linkRole: string; reservationId?: string | null; partyId?: string | null } }[],
+    supersedes: [] as { fileId: string; linkId: string; reason: string }[],
+    partySearches: [] as string[],
+    links: [] as DocumentLinkDto[],
+    createResult: async (_payload: unknown): Promise<DocumentLinkDto> => linkRow('created-link'),
+    supersedeResult: async (_linkId: string, _reason: string): Promise<DocumentLinkDto> => linkRow('superseded-link'),
+  };
+  apiClient.listProjectDocuments = async () => [document('plan'), document('permit', 'Permits')];
+  apiClient.listDocumentLinks = (_project, fileId, includeSuperseded) => {
+    state.linkReads.push({ fileId, includeSuperseded: includeSuperseded ?? false });
+    return Promise.resolve(state.links);
+  };
+  apiClient.createDocumentLink = (_project, fileId, payload) => {
+    state.creates.push({ fileId, payload: payload as { linkRole: string; reservationId?: string | null; partyId?: string | null } });
+    return state.createResult(payload);
+  };
+  apiClient.supersedeDocumentLink = (_project, fileId, linkId, reason) => {
+    state.supersedes.push({ fileId, linkId, reason });
+    return state.supersedeResult(linkId, reason);
+  };
+  apiClient.listProjectSalesReservations = () => Promise.resolve([
+    {
+      id: 'res-1', projectId: 'project', propertyUnitId: 'unit-1', unitNumber: 'A-01', projectCustomerId: 'cust-1',
+      customerName: 'Amine Client', reservationNumber: 'RES-0001', status: 'Active',
+      reservedAtUtc: '2026-12-01T09:00:00Z', expiresAtUtc: '2026-12-20T09:00:00Z', closedAtUtc: null,
+      closedByUserId: null, closeReason: null, createdByUserId: 'operator', createdAtUtc: '2026-12-01T09:00:00Z',
+      concurrencyStamp: 'r1', reviewRequiredAtUtc: null, reviewCompletedAtUtc: null, isAwaitingReview: false,
+    } as ProjectSalesReservationDto,
+  ]);
+  apiClient.searchPartyDirectory = (query) => {
+    state.partySearches.push(query);
+    return Promise.resolve([{ id: 'party-1', kind: 'Person', displayName: 'Karima Client', concurrencyStamp: 'p1' } as PartyDirectoryItemDto]);
+  };
+  apiClient.listDocumentLinksByTarget = () => Promise.resolve([]);
+  const element = () => createElement(ProjectDocumentsModal, {
+    project: { id: 'project', code: 'project' } as ProjectDto, language, canUpload: true, mode: 'embedded',
+  });
+  const ui = await renderReact(element());
+  return {
+    ...ui, state,
+    cleanup: async () => { await ui.cleanup(); Object.assign(apiClient, original); },
+  };
+}
+
+test('document links create a typed HOLD_ATTACHMENT link and reveal superseded history on demand', async () => {
+  const ui = await mountLinks('fr');
+  try {
+    ui.state.links = [linkRow('l1'), linkRow('l2', {
+      supersededAtUtc: '2026-12-11T09:00:00Z', supersededByUserId: 'operator', supersedeReason: 'Renumbered',
+    })];
+    await ui.click('Liens structurés DocumentLink');
+    await ui.change('select[aria-label="Document du lien"]', 'plan');
+    assert.equal(ui.state.linkReads.at(-1)?.includeSuperseded, false, 'default listing hides superseded rows');
+    await ui.change('select[aria-label="Cible réservation"]', 'res-1');
+    await ui.submit('select[aria-label="Rôle du lien"]');
+    assert.equal(ui.state.creates.length, 1);
+    assert.equal(ui.state.creates[0].fileId, 'plan');
+    assert.equal(ui.state.creates[0].payload.linkRole, 'HOLD_ATTACHMENT');
+    assert.equal(ui.state.creates[0].payload.reservationId, 'res-1');
+    assert.equal(ui.state.creates[0].payload.partyId, undefined, 'only the typed role target is sent');
+    assert.match(ui.container.querySelector('[role="status"]')?.textContent ?? '', /créé/);
+    const historyToggle = ui.container.querySelector('input[aria-label="Afficher les liens remplacés"]') as HTMLInputElement;
+    assert.ok(historyToggle, 'superseded-history toggle is available');
+    await act(async () => historyToggle.click());
+    assert.equal(ui.state.linkReads.at(-1)?.includeSuperseded, true, 'history toggle reloads with includeSuperseded=true');
+  } finally { await ui.cleanup(); }
+});
+
+test('document links 400 keeps the create form open while 409 resets the draft and refreshes once', async () => {
+  const ui = await mountLinks('fr');
+  try {
+    await ui.click('Liens structurés DocumentLink');
+    await ui.change('select[aria-label="Document du lien"]', 'plan');
+    const readsBeforeDenial = ui.state.linkReads.length;
+    ui.state.createResult = async () => { throw new ApiError(400, 'DOCUMENT_LINK_TARGET_INVALID', 'Invalid'); };
+    await ui.change('select[aria-label="Cible réservation"]', 'res-1');
+    await ui.submit('select[aria-label="Rôle du lien"]');
+    assert.equal(ui.state.creates.length, 1);
+    assert.match(ui.container.querySelector('[role="alert"]')?.textContent ?? '', /cible|target/i);
+    assert.ok(ui.container.querySelector('select[aria-label="Rôle du lien"]'), '400/403 keep the form open');
+    assert.equal(ui.state.linkReads.length, readsBeforeDenial, 'validation failures do not trigger a reload');
+
+    ui.state.createResult = async () => { throw new ApiError(409, 'DOCUMENT_LINK_EXISTS', 'Exists'); };
+    await ui.submit('select[aria-label="Rôle du lien"]');
+    assert.equal(ui.state.creates.length, 2);
+    assert.equal(ui.state.linkReads.length, readsBeforeDenial + 1, 'conflicts refresh exactly once');
+    const reservationSelect = ui.container.querySelector('select[aria-label="Cible réservation"]') as HTMLSelectElement;
+    assert.equal(reservationSelect.value, '', 'the conflicted target draft is reset — never a blind retry');
+  } finally { await ui.cleanup(); }
+});
+
+test('document links supersede requires a documented reason and closes on stale conflicts', async () => {
+  const ui = await mountLinks('fr');
+  try {
+    ui.state.links = [linkRow('l1')];
+    await ui.click('Liens structurés DocumentLink');
+    await ui.change('select[aria-label="Document du lien"]', 'plan');
+    await ui.click('Remplacer le lien (motif requis)');
+    await ui.submit('form textarea');
+    assert.equal(ui.state.supersedes.length, 0, 'empty reason is rejected client-side');
+    assert.match(ui.container.querySelector('[role="alert"]')?.textContent ?? '', /motif/);
+    await ui.change('form textarea', 'Réservation renumérotée');
+    await ui.submit('form textarea');
+    assert.equal(ui.state.supersedes.length, 1);
+    assert.equal(ui.state.supersedes[0].linkId, 'l1');
+    assert.equal(ui.state.supersedes[0].reason, 'Réservation renumérotée');
+    assert.match(ui.container.querySelector('[role="status"]')?.textContent ?? '', /remplacé/);
+
+    await ui.click('Remplacer le lien (motif requis)');
+    ui.state.supersedeResult = async () => { throw new ApiError(409, 'DOCUMENT_LINK_ALREADY_SUPERSEDED', 'Stale'); };
+    const readsBefore = ui.state.linkReads.length;
+    await ui.change('form textarea', 'Trop tard');
+    await ui.submit('form textarea');
+    assert.equal(ui.state.supersedes.length, 2);
+    assert.ok(ui.container.querySelector('[role="alert"]'));
+    assert.equal(ui.container.querySelector('form[aria-label="Formulaire de remplacement du lien"]'), null,
+      'the conflicted supersede form must close');
+    assert.equal(ui.state.linkReads.length, readsBefore + 1, 'state drift triggers exactly one refresh');
+  } finally { await ui.cleanup(); }
+});
+
+test('document links Arabic labels, disabled planned roles and PARTY_KYC party search', async () => {
+  const ui = await mountLinks('ar');
+  try {
+    ui.state.links = [linkRow('k1', { linkRole: 'PARTY_KYC', reservationId: null, partyId: 'party-1' })];
+    await ui.click('الروابط المهيكلة DocumentLink');
+    await ui.change('select[aria-label="وثيقة الرابط"]', 'plan');
+    assert.match(ui.container.textContent ?? '', /وثائق هوية طرف/);
+    await ui.change('select[aria-label="دور الرابط"]', 'PARTY_KYC');
+    const roleSelect = ui.container.querySelector('select[aria-label="دور الرابط"]') as HTMLSelectElement;
+    const planned = roleSelect.querySelector('option[value="CONTRACT_ATTACHMENT"]') as HTMLOptionElement;
+    assert.ok(planned.disabled, 'planned module roles stay disabled');
+    await ui.change('input[aria-label="بحث عن الطرف"]', 'Karima');
+    await ui.click('بحث');
+    assert.deepEqual(ui.state.partySearches, ['Karima']);
+    await ui.click('Karima Client');
+    await ui.submit('select[aria-label="دور الرابط"]');
+    assert.equal(ui.state.creates.length, 1);
+    assert.equal(ui.state.creates[0].payload.linkRole, 'PARTY_KYC');
+    assert.equal(ui.state.creates[0].payload.partyId, 'party-1');
+    assert.match(ui.container.querySelector('[role="status"]')?.textContent ?? '', /تم إنشاء الرابط/);
   } finally { await ui.cleanup(); }
 });

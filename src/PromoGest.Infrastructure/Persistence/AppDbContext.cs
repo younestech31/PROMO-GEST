@@ -27,6 +27,7 @@ public sealed class AppDbContext : DbContext
     public DbSet<CustomerInteraction> CustomerInteractions => Set<CustomerInteraction>();
     public DbSet<ProjectSalesReservation> ProjectSalesReservations => Set<ProjectSalesReservation>();
     public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<DocumentLink> DocumentLinks => Set<DocumentLink>();
 
     // Staged, server-owned reference storage. No active-version selection or legacy rewrite.
     public DbSet<AdministrativeReferenceVersion> AdministrativeReferenceVersions => Set<AdministrativeReferenceVersion>();

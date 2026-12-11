@@ -249,6 +249,123 @@ public sealed class StoredFile : BaseEntity
     }
 }
 
+// P2-02: structured, typed document links. One real FK column per allowed target
+// type, guarded by a single-target CHECK — deliberately not a weak polymorphic
+// (entity_type, entity_id) pair. A link is not a permission: reaching the file
+// through a link always re-applies the full file-read gate set.
+public sealed class DocumentLink : BaseEntity
+{
+    public const int MaxSupersedeReasonLength = 500;
+
+    public const string RoleHoldAttachment = "HOLD_ATTACHMENT";
+    public const string RoleContractAttachment = "CONTRACT_ATTACHMENT";
+    public const string RoleContractVersionAttachment = "CONTRACT_VERSION_ATTACHMENT";
+    public const string RoleMilestoneEvidence = "MILESTONE_EVIDENCE";
+    public const string RoleReceiptAttachment = "RECEIPT_ATTACHMENT";
+    public const string RolePartyKyc = "PARTY_KYC";
+
+    private DocumentLink() { }
+
+    public Guid StoredFileId { get; private set; }
+    public Guid ProjectId { get; private set; }
+    public string LinkRole { get; private set; } = string.Empty;
+    public Guid? ReservationId { get; private set; }
+    public Guid? SalesContractId { get; private set; }
+    public Guid? ContractVersionId { get; private set; }
+    public Guid? MilestoneEvidenceId { get; private set; }
+    public Guid? PaymentReceiptId { get; private set; }
+    public Guid? PartyId { get; private set; }
+    public Guid CreatedByUserId { get; private set; }
+    public DateTimeOffset? SupersededAtUtc { get; private set; }
+    public Guid? SupersededByUserId { get; private set; }
+    public string? SupersedeReason { get; private set; }
+
+    public bool IsSuperseded => SupersededAtUtc is not null;
+
+    public static DocumentLink Create(
+        Guid id,
+        Guid storedFileId,
+        Guid projectId,
+        string? linkRole,
+        Guid? reservationId,
+        Guid? salesContractId,
+        Guid? contractVersionId,
+        Guid? milestoneEvidenceId,
+        Guid? paymentReceiptId,
+        Guid? partyId,
+        Guid createdByUserId,
+        DateTimeOffset nowUtc)
+    {
+        var role = (linkRole ?? string.Empty).Trim().ToUpperInvariant();
+        if (!IsKnownRole(role))
+            throw new DomainException(
+                "DOCUMENT_LINK_ROLE_UNKNOWN",
+                "Unknown document link role.");
+
+        var targets = new[]
+        {
+            reservationId, salesContractId, contractVersionId,
+            milestoneEvidenceId, paymentReceiptId, partyId
+        };
+        if (targets.Count(target => target is not null) != 1)
+            throw new DomainException(
+                "DOCUMENT_LINK_TARGET_INVALID",
+                "A document link must reference exactly one typed target.");
+
+        // Role↔target pairing is structural: the role decides which typed FK is used.
+        var paired =
+            (role == RoleHoldAttachment && reservationId is not null) ||
+            (role == RoleContractAttachment && salesContractId is not null) ||
+            (role == RoleContractVersionAttachment && contractVersionId is not null) ||
+            (role == RoleMilestoneEvidence && milestoneEvidenceId is not null) ||
+            (role == RoleReceiptAttachment && paymentReceiptId is not null) ||
+            (role == RolePartyKyc && partyId is not null);
+        if (!paired)
+            throw new DomainException(
+                "DOCUMENT_LINK_TARGET_INVALID",
+                "The link role does not match the typed target.");
+
+        return new DocumentLink
+        {
+            Id = id,
+            StoredFileId = storedFileId,
+            ProjectId = projectId,
+            LinkRole = role,
+            ReservationId = reservationId,
+            SalesContractId = salesContractId,
+            ContractVersionId = contractVersionId,
+            MilestoneEvidenceId = milestoneEvidenceId,
+            PaymentReceiptId = paymentReceiptId,
+            PartyId = partyId,
+            CreatedByUserId = createdByUserId,
+            CreatedAtUtc = nowUtc,
+            UpdatedAtUtc = nowUtc
+        };
+    }
+
+    public static bool IsKnownRole(string role) =>
+        role is RoleHoldAttachment or RoleContractAttachment or RoleContractVersionAttachment
+            or RoleMilestoneEvidence or RoleReceiptAttachment or RolePartyKyc;
+
+    // Link retirement is an explicit audited supersede; rows are never deleted.
+    public void Supersede(Guid actorUserId, string? reason, DateTimeOffset nowUtc)
+    {
+        if (IsSuperseded)
+            throw new ConflictDomainException(
+                "DOCUMENT_LINK_ALREADY_SUPERSEDED",
+                "This document link has already been superseded.");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > MaxSupersedeReasonLength)
+            throw new DomainException(
+                "DOCUMENT_LINK_SUPERSEDE_REASON_REQUIRED",
+                "A supersede reason is required.");
+
+        SupersededAtUtc = nowUtc;
+        SupersededByUserId = actorUserId;
+        SupersedeReason = reason.Trim();
+        Touch(nowUtc);
+    }
+}
+
 public sealed class UserSession
 {
     private UserSession() { }

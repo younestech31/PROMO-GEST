@@ -5,6 +5,8 @@ import type {
   PartyDirectoryItemDto,
   UpdatePartyIdentityRequest,
   ProjectDocumentDto,
+  DocumentLinkDto,
+  CreateDocumentLinkRequest,
   ProjectCustomerDto,
   ProjectSalesReservationDto,
   CreateProjectSalesReservationRequest,
@@ -442,6 +444,35 @@ export const apiClient = {
 
   downloadProjectDocument: (projectId: string, fileId: string) =>
     requestBlob(`/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/download`),
+
+  // P2-02 typed document links
+  createDocumentLink: (projectId: string, fileId: string, payload: CreateDocumentLinkRequest) =>
+    requestJson<DocumentLinkDto>(
+      `/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/links`,
+      { method: 'POST', body: JSON.stringify(payload) }),
+
+  listDocumentLinks: (projectId: string, fileId: string, includeSuperseded = false) =>
+    requestJson<DocumentLinkDto[]>(
+      `/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/links${includeSuperseded ? '?includeSuperseded=true' : ''}`,
+      { method: 'GET', cache: 'no-store' }),
+
+  listDocumentLinksByTarget: (projectId: string, targetType?: string, targetId?: string, includeSuperseded = false) => {
+    const params = new URLSearchParams();
+    if (targetType && targetId) {
+      params.set('targetType', targetType);
+      params.set('targetId', targetId);
+    }
+    if (includeSuperseded) params.set('includeSuperseded', 'true');
+    const query = params.toString();
+    return requestJson<DocumentLinkDto[]>(
+      `/api/projects/${encodeURIComponent(projectId)}/links${query ? `?${query}` : ''}`,
+      { method: 'GET', cache: 'no-store' });
+  },
+
+  supersedeDocumentLink: (projectId: string, fileId: string, linkId: string, reason: string) =>
+    requestJson<DocumentLinkDto>(
+      `/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/links/${encodeURIComponent(linkId)}/supersede`,
+      { method: 'POST', body: JSON.stringify({ reason }) }),
 
   searchPartyDirectory: (query: string) =>
     requestJson<PartyDirectoryItemDto[]>(`/api/parties?query=${encodeURIComponent(query)}`, {

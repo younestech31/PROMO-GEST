@@ -140,6 +140,15 @@ public interface IProjectDocumentRepository
     Task<IReadOnlySet<Guid>> ListCustomerIdentityDocumentIdsAsync(Guid projectId, CancellationToken ct = default);
     Task<bool> IsCustomerIdentityDocumentAsync(Guid projectId, Guid fileId, CancellationToken ct = default);
     Task AddAsync(StoredFile file, CancellationToken ct = default);
+
+    // P2-02 typed document links.
+    Task AddLinkAsync(DocumentLink link, CancellationToken ct = default);
+    Task<DocumentLink?> GetLinkAsync(Guid projectId, Guid linkId, CancellationToken ct = default);
+    Task<IReadOnlyList<DocumentLink>> ListLinksAsync(Guid projectId, Guid fileId, bool includeSuperseded, CancellationToken ct = default);
+    Task<IReadOnlyList<DocumentLink>> ListLinksByTargetAsync(Guid projectId, bool includeSuperseded, string? targetType, Guid? targetId, CancellationToken ct = default);
+    Task<DocumentLink?> FindActiveLinkAsync(Guid fileId, string linkRole, Guid? reservationId, Guid? salesContractId, Guid? contractVersionId, Guid? milestoneEvidenceId, Guid? paymentReceiptId, Guid? partyId, CancellationToken ct = default);
+    Task<bool> ReservationBelongsToProjectAsync(Guid reservationId, Guid projectId, CancellationToken ct = default);
+
     Task SaveChangesAsync(CancellationToken ct = default);
 }
 

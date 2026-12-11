@@ -940,6 +940,46 @@ const API_ERROR_MESSAGES: Record<string, { ar: string; fr: string }> = {
     ar: 'لا يمكن حذف الوثائق نهائياً. استخدم الأرشفة بدلاً من ذلك.',
     fr: 'La suppression définitive des documents n’est pas prise en charge. Archivez le document à la place.',
   },
+  DOCUMENT_LINK_ROLE_UNKNOWN: {
+    ar: 'دور رابط الوثيقة غير معروف.',
+    fr: 'Le rôle du lien documentaire est inconnu.',
+  },
+  DOCUMENT_LINK_TARGET_INVALID: {
+    ar: 'يجب أن يشير رابط الوثيقة إلى هدف مُصنَّف واحد فقط مطابق لدوره.',
+    fr: 'Un lien documentaire doit référencer exactement une cible typée correspondant à son rôle.',
+  },
+  DOCUMENT_LINK_TARGET_UNSUPPORTED: {
+    ar: 'هذا الهدف ينتمي إلى وحدة لم تُطلق بعد.',
+    fr: 'Cette cible appartient à un module qui n’est pas encore disponible.',
+  },
+  DOCUMENT_LINK_TARGET_PROJECT_MISMATCH: {
+    ar: 'هدف الرابط لا ينتمي إلى هذا المشروع.',
+    fr: 'La cible du lien n’appartient pas à ce projet.',
+  },
+  DOCUMENT_LINK_EXISTS: {
+    ar: 'يوجد رابط نشط بنفس الدور والهدف.',
+    fr: 'Un lien actif avec ce rôle et cette cible existe déjà.',
+  },
+  DOCUMENT_LINK_NOT_FOUND: {
+    ar: 'رابط الوثيقة غير موجود.',
+    fr: 'Le lien documentaire est introuvable.',
+  },
+  DOCUMENT_LINK_ALREADY_SUPERSEDED: {
+    ar: 'تم استبدال هذا الرابط مسبقاً.',
+    fr: 'Ce lien documentaire a déjà été remplacé.',
+  },
+  DOCUMENT_LINK_SUPERSEDE_REASON_REQUIRED: {
+    ar: 'سبب استبدال الرابط إلزامي.',
+    fr: 'Le motif du remplacement du lien est obligatoire.',
+  },
+  DOCUMENT_LINK_ACCESS_DENIED: {
+    ar: 'لا تملك صلاحية الوصول إلى روابط هذه الوثيقة.',
+    fr: 'Vous n’avez pas accès aux liens de ce document.',
+  },
+  DOCUMENT_LINK_CREATE_DENIED: {
+    ar: 'لا تملك صلاحية إنشاء روابط لهذه الوثيقة.',
+    fr: 'Vous n’avez pas le droit de créer des liens pour ce document.',
+  },
   CUSTOMER_IDENTITY_DOCUMENT_CLASSIFICATION_REQUIRED: {
     ar: 'لا يمكن ربط الملف إلا بعد تصنيفه كوثيقة هوية زبون؛ يجب مراجعة الملفات القديمة أولاً.',
     fr: 'Seul un document classifié comme pièce d’identité client peut être lié ; les anciens fichiers doivent d’abord être examinés.',

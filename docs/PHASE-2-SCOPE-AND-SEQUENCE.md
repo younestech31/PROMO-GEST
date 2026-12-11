@@ -83,9 +83,9 @@ P2-03 ─────┴── statutory-rule sign-off gate for P2-04 / P2-05 / 
 | 2 | `P2-01-KMIN-METADATA-LIFECYCLE.md` | StoredFile metadata model, category taxonomy, soft-archive lifecycle, audit, K-Min/K-Full boundary | ✅ |
 | 3 | `P2-02-DOCUMENT-LINK-ACCESS.md` | `DocumentLink` entity, link targets, permission matrix, PII/KYC isolation | ✅ |
 | 4 | `P2-03-LEGAL-REVIEW-PACKAGE.md` (+ Arabic operator copy) | Reviewable rule matrix, structured practitioner questions, sign-off register template | ✅ |
-| 5 | `P2-04-STATUTORY-RESERVATION.md` | Reservation aggregate state machine, FGCMPI escrow advances, cancellation/expiry, separation from internal holds | 2nd batch |
-| 6 | `P2-05-VSP-CONTRACT-VERSIONING.md` | Contract/`ContractVersion` immutability, version chain, co-buyer shares, cession/résiliation, price-revision deltas | 2nd batch |
-| 7 | `P2-06-FINAL-SALE-HANDOVER.md` | Notarial-deed metadata, registration/publicity references, handover evidence, unit lifecycle closure | 2nd batch |
+| 5 | `P2-04-STATUTORY-RESERVATION.md` | Reservation aggregate state machine, FGCMPI escrow advances, cancellation/expiry, separation from internal holds | ✅ (2nd batch, PR #372) |
+| 6 | `P2-05-VSP-CONTRACT-VERSIONING.md` | Contract/`ContractVersion` immutability, version chain, co-buyer shares, cession/résiliation, price-revision deltas | ✅ (2nd batch, PR #372) |
+| 7 | `P2-06-FINAL-SALE-HANDOVER.md` | Notarial-deed metadata, registration/publicity references, handover evidence, unit lifecycle closure | ✅ (2nd batch, PR #372) |
 | 8 | Cross-document sync | REQ-F/G/H/K rows in REQUIREMENT-TRACEABILITY, planned-schema section of DOMAIN-MODEL, MODULE-CATALOG Domain F/K, roadmap checkpoints | With each batch |
 
 Every document that states a legal rule must mark it **PROPOSED — pending P2-03 sign-off** and cite the source instrument (Law 11-04, Decree 13-431, Finance Laws 2025/2026, FGCMPI rules) as recorded in [ALGERIAN-REAL-ESTATE-LEGAL-DOMAIN.md](ALGERIAN-REAL-ESTATE-LEGAL-DOMAIN.md).

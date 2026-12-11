@@ -1,4 +1,26 @@
-## Current operating checkpoint — PR #362 merged; canonical baseline synchronized — 4 December 2026
+## Current operating checkpoint — PR #364 merged; Phase 1 frozen and Phase 2 delivery authorized by owner decision D-016 — 11 December 2026
+
+- **Verified live source:** GitHub `main` is now `0ee6fe7693738df4ebcb3aae4ae80c93de714b49`, the merge of [PR #364](https://github.com/younestech31/PROMO-GEST/pull/364) (4 December 2026), whose recorded checks all passed.
+- **Owner decision D-016 (11 December 2026):** the product owner directed that Phase 1 be frozen and Phase 2 delivery begin. Full record: [DECISION-LOG.md](DECISION-LOG.md) (D-016) and [PHASE-2-SCOPE-AND-SEQUENCE.md](PHASE-2-SCOPE-AND-SEQUENCE.md).
+- **Freeze truth boundary:** freezing is not completion. P1-11, P1-14, P1-16, P1-25, P1-36 and P1-38 keep their recorded In Review / Blocked states and the P1-05 phase-closure record stays Blocked / Not Started; all are deferred, not closed, and their outstanding operational-acceptance evidence remains an open residual-risk register in D-016. The Manual Verification Register is unchanged.
+- **Phase 2 boundary:** documentation, design and implementation of P2-01 through P2-06 are authorized. The P2-03 qualified Algerian legal/notarial sign-off remains a hard gate before any statutory rule is encoded; the 3 December 2026 owner decision (no AI-driven product functionality) stands; no production deployment or release is authorized.
+- This checkpoint supersedes the PR #362 checkpoint below; earlier checkpoints remain historical context and are not the current repository baseline.
+
+---
+
+## Owner decision — Phase 1 frozen and Phase 2 delivery authorized (D-016) — 11 December 2026
+
+- **Decision:** The product owner directed that Phase 1 be frozen and that Phase 2 delivery begin. Phase 1 is administratively suspended, not completed: P1-11, P1-14, P1-16, P1-25, P1-36 and P1-38 remain In Review / Blocked, and the P1-05 phase-closure record remains Blocked / Not Started. Nothing is upgraded to Done; the Manual Verification Register is unchanged; the recorded verification states and capability labels stay as they are.
+- **Phase 2 authorization:** documentation, design and implementation of P2-01 (K-Min lifecycle and metadata), P2-02 (DocumentLink and file-access isolation), P2-03 (qualified Algerian legal review), P2-04 (statutory reservation contract), P2-05 (VSP and immutable ContractVersion) and P2-06 (final sale and handover) are authorized under the repository's normal branch/PR/CI discipline. Scope, dependency order, work packages and exit criteria: [PHASE-2-SCOPE-AND-SEQUENCE.md](PHASE-2-SCOPE-AND-SEQUENCE.md).
+- **Hard gate preserved:** qualified Algerian legal/notarial sign-off (P2-03) remains required before any statutory rule is encoded, per the Phase 2 gate in the master roadmap and [ALGERIAN-REAL-ESTATE-LEGAL-DOMAIN.md](ALGERIAN-REAL-ESTATE-LEGAL-DOMAIN.md) §11. Structural preparation (tables, state containers, document links) is permitted with statutory rules left unencoded and marked PROPOSED.
+- **Unchanged boundaries:** the 3 December 2026 owner decision (no AI-driven product functionality; AI allowed for development and testing only); the six-state taxonomy and evidence discipline (CI is not manual/institutional acceptance); explicit permission seeding for any future `contracts.manage` / `payments.manage`; the nine-document baseline consistency rule; no production deployment, organization-database migration or release authorization; Phases 3A–5 remain gated.
+- **Residual risk register (frozen, not closed):** P1-11 organization-DB preflight/rehearsal and approved migration; P1-14 platform evidence (hostname, ingress, IAM, Origin/port restrictions); P1-16 Linux staging acceptance; P1-25 Windows backup-monitor install and restore proof; P1-36 and P1-38 live HTTPS header/cookie acceptance on Linux and Windows; G14 practitioner legal/tax/accounting review. Each item keeps its recorded state and requires a new owner decision plus its evidence before any acceptance is claimed.
+- **Reactivation rule:** Phase 1 work resumes only by a new explicit owner decision naming the resumed items; the residual risk register above is the checklist for that decision.
+- **Evidence boundary:** this record captures a product-owner instruction given in the working session of 11 December 2026. It is retained as an owner instruction, not represented as a signed instrument or practitioner review, and it authorizes no data, schema, permission or deployment change by itself.
+
+---
+
+## Historical operating checkpoint — PR #362 merged; canonical baseline synchronized — 4 December 2026
 
 - **Verified live source:** GitHub `main` is now `2f9d79e641dc61b3bfe048332846e86652b0ec89`, the squash merge of [PR #362](https://github.com/younestech31/PROMO-GEST/pull/362). Branch metadata reports `protected=true`; the five required protection contexts remain enforced.
 - **PR #362 exact-head verification:** head `25448f904186a48473b43cbe2395539d361e6942`; CI [47410478803](https://github.com/younestech31/PROMO-GEST/actions/runs/47410478803) passed all 6 jobs, including the five protected-main contexts and Production HTTPS evidence export. CodeQL [47410478783](https://github.com/younestech31/PROMO-GEST/actions/runs/47410478783) passed 2/2 (C# and JavaScript/TypeScript).

@@ -26,6 +26,7 @@ public sealed partial class PostgresEndToEndTests
         var runtime = await _fixture.CreateIsolatedDatabaseConnectionStringAsync(PreviousMigrationId);
         var owner = _fixture.GetMigrationConnectionString(runtime);
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(runtime).Options;
+        var ownerOptions = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(owner).Options;
         var now = DateTimeOffset.UtcNow;
         Guid userId;
         Guid projectId;
@@ -62,7 +63,7 @@ public sealed partial class PostgresEndToEndTests
         }
 
         // Up: every pre-existing row is backfilled as an active document.
-        await using (var db = new AppDbContext(options))
+        await using (var db = new AppDbContext(ownerOptions))
         {
             await db.Database.MigrateAsync();
             var file = await db.StoredFiles.AsNoTracking().SingleAsync(f => f.Id == legacyId);
@@ -80,7 +81,7 @@ public sealed partial class PostgresEndToEndTests
         }
 
         // Down: the legacy shape returns and stays writable.
-        await using (var db = new AppDbContext(options))
+        await using (var db = new AppDbContext(ownerOptions))
         {
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(PreviousMigrationId);
@@ -102,7 +103,7 @@ public sealed partial class PostgresEndToEndTests
         }
 
         // Up again: schema is stable and both legacy rows remain readable.
-        await using (var db = new AppDbContext(options))
+        await using (var db = new AppDbContext(ownerOptions))
         {
             await db.Database.MigrateAsync();
             var files = await db.StoredFiles.AsNoTracking().ToListAsync();

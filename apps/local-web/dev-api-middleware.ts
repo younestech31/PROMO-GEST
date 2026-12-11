@@ -3026,6 +3026,22 @@ export function createPromoGestDevMiddleware(): (
               });
             }
           }
+          if (body.description !== undefined &&
+              body.description !== null &&
+              typeof body.description === 'string' &&
+              body.description.trim().length > 500)
+            return sendJson(res, 400, {
+              code: 'FILE_DESCRIPTION_TOO_LONG',
+              message: 'Document description must not exceed 500 characters.',
+            });
+          if (body.retentionClass !== undefined &&
+              body.retentionClass !== null &&
+              typeof body.retentionClass === 'string' &&
+              body.retentionClass.trim().length > 64)
+            return sendJson(res, 400, {
+              code: 'FILE_RETENTION_CLASS_INVALID',
+              message: 'Retention class must not exceed 64 characters.',
+            });
           if (body.description !== undefined)
             entry.meta.description = body.description === null ? null : body.description.trim() || null;
           if (body.retentionClass !== undefined)
@@ -3099,7 +3115,7 @@ export function createPromoGestDevMiddleware(): (
             });
           }
           const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
-          if (!reason)
+          if (!reason || reason.length > 500)
             return sendJson(res, 400, {
               code: isArchive ? 'FILE_ARCHIVE_REASON_REQUIRED' : 'FILE_RESTORE_REASON_REQUIRED',
               message: isArchive ? 'An archive reason is required.' : 'A restore reason is required.',

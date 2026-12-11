@@ -81,6 +81,18 @@ export function ProjectDocumentsModal({
   const fileInput = useRef<HTMLInputElement | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  // P2-01 lifecycle: metadata edit + soft archive/restore.
+  const [showArchived, setShowArchived] = useState(false);
+  const [lifecycleTarget, setLifecycleTarget] = useState<
+    { document: ProjectDocumentDto; kind: 'edit' | 'archive' | 'restore' } | null>(null);
+  const [editDescription, setEditDescription] = useState('');
+  const [editCategory, setEditCategory] = useState('Other');
+  const [editRetention, setEditRetention] = useState('');
+  const [lifecycleReason, setLifecycleReason] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
+  const actionRequest = useRef<object | null>(null);
   const [pendingAction, setPendingAction] = useState<
     | { kind: 'close' }
     | { kind: 'subView'; target: 'vault' | 'metadataPlanned' | 'linksPlanned' | 'retentionPlanned' }
@@ -114,8 +126,8 @@ export function ProjectDocumentsModal({
   };
 
   const requestClose = () => {
-    if (uploadRequest.current || reviewRequest.current) return;
-    if (isDirty) {
+    if (uploadRequest.current || reviewRequest.current || actionRequest.current) return;
+    if (isDirty || lifecycleTarget) {
       setPendingAction({ kind: 'close' });
       return;
     }
@@ -123,8 +135,8 @@ export function ProjectDocumentsModal({
   };
 
   const requestSwitchSubView = (target: 'vault' | 'metadataPlanned' | 'linksPlanned' | 'retentionPlanned') => {
-    if (uploadRequest.current || reviewRequest.current || target === subView) return;
-    if (isDirty) {
+    if (uploadRequest.current || reviewRequest.current || actionRequest.current || target === subView) return;
+    if (isDirty || lifecycleTarget) {
       setPendingAction({ kind: 'subView', target });
       return;
     }
@@ -137,7 +149,7 @@ export function ProjectDocumentsModal({
     setLoading(true);
     setLoadError(null);
     try {
-      const result = await apiClient.listProjectDocuments(project.id);
+      const result = await apiClient.listProjectDocuments(project.id, showArchived);
       if (request === listRequest.current) setDocuments(result);
     } catch (err) {
       if (request !== listRequest.current) return;
@@ -147,7 +159,7 @@ export function ProjectDocumentsModal({
     } finally {
       if (request === listRequest.current) setLoading(false);
     }
-  }, [project.id, isArabic]);
+  }, [project.id, isArabic, showArchived]);
 
   useEffect(() => {
     viewLifetime.current = { projectId: project.id };
@@ -166,6 +178,16 @@ export function ProjectDocumentsModal({
     setQuery('');
     setCategoryFilter('');
     setSubView('vault');
+    setShowArchived(false);
+    setLifecycleTarget(null);
+    setEditDescription('');
+    setEditCategory('Other');
+    setEditRetention('');
+    setLifecycleReason('');
+    setActionError(null);
+    setActionSuccess(null);
+    setActionBusy(false);
+    actionRequest.current = null;
     setPendingAction(null);
     setError(null);
     setUploadSuccess(null);
@@ -276,6 +298,312 @@ export function ProjectDocumentsModal({
     }
   };
 
+  const startLifecycle = (kind: 'edit' | 'archive' | 'restore', item: ProjectDocumentDto) => {
+    setActionError(null);
+    setActionSuccess(null);
+    setEditDescription(item.description ?? '');
+    setEditCategory(item.category);
+    setEditRetention(item.retentionClass ?? '');
+    setLifecycleReason('');
+    setLifecycleTarget({ document: item, kind });
+  };
+
+  const handleLifecycleAction = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!lifecycleTarget || actionRequest.current || uploadRequest.current || reviewRequest.current) return;
+    const { document: target, kind } = lifecycleTarget;
+    const reason = lifecycleReason.trim();
+    if (kind !== 'edit' && !reason) {
+      setActionError(isArabic
+        ? 'السبب مطلوب ولا يتجاوز 500 حرف.'
+        : 'Une raison est requise et ne doit pas dépasser 500 caractères.');
+      return;
+    }
+    const lifetime = viewLifetime.current;
+    const request = {};
+    actionRequest.current = request;
+    setActionBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      if (kind === 'edit') {
+        await apiClient.updateProjectDocumentMetadata(project.id, target.id, {
+          description: editDescription.trim() || null,
+          category: editCategory,
+          retentionClass: editRetention.trim() || null,
+          expectedConcurrencyStamp: target.concurrencyStamp,
+        });
+      } else if (kind === 'archive') {
+        await apiClient.archiveProjectDocument(project.id, target.id, reason, target.concurrencyStamp);
+      } else {
+        await apiClient.restoreProjectDocument(project.id, target.id, reason, target.concurrencyStamp);
+      }
+      if (lifetime !== viewLifetime.current) return;
+      setActionSuccess(kind === 'edit'
+        ? (isArabic ? `تم تحديث بيانات «${target.originalFileName}».` : `Métadonnées de « ${target.originalFileName} » mises à jour.`)
+        : kind === 'archive'
+          ? (isArabic ? `تمت أرشفة «${target.originalFileName}» بنجاح.` : `« ${target.originalFileName} » a été archivé.`)
+          : (isArabic ? `تمت استعادة «${target.originalFileName}» من الأرشيف.` : `« ${target.originalFileName} » a été restauré.`));
+      setLifecycleTarget(null);
+      await loadDocuments();
+    } catch (err) {
+      if (lifetime !== viewLifetime.current) return;
+      const code = err instanceof ApiError ? err.code : null;
+      setActionError(err instanceof ApiError
+        ? translateApiError(err.code, err.message, language)
+        : (isArabic
+            ? 'تعذّر إتمام العملية. حدّث القائمة قبل المحاولة مجدداً.'
+            : 'Action impossible. Rechargez la liste avant de réessayer.'));
+      // Conflicts or unknown failures may mean the server state moved on: never offer a blind retry.
+      if (code === null || code === 'CONCURRENCY_CONFLICT' || code === 'FILE_STALE_METADATA_UPDATE' ||
+          code === 'FILE_ALREADY_ARCHIVED' || code === 'FILE_NOT_ARCHIVED' || code === 'FILE_ARCHIVED_METADATA_FROZEN') {
+        setLifecycleTarget(null);
+        await loadDocuments();
+      }
+    } finally {
+      if (actionRequest.current === request) actionRequest.current = null;
+      if (lifetime === viewLifetime.current) setActionBusy(false);
+    }
+  };
+
+  const canListArchived = canUpload || canReviewSensitivity;
+
+  const lifecycleForm = lifecycleTarget ? (
+    <form
+      onSubmit={handleLifecycleAction}
+      aria-label={isArabic ? 'نموذج دورة حياة الوثيقة' : 'Formulaire du cycle de vie du document'}
+      className="space-y-3 rounded-md border border-teal-300 bg-teal-50/60 p-4"
+    >
+      <fieldset disabled={actionBusy} className="space-y-3">
+        <h3 className="text-sm font-bold text-slate-900">
+          {lifecycleTarget.kind === 'edit'
+            ? (isArabic ? 'تحرير البيانات الوصفية' : 'Modifier les métadonnées')
+            : lifecycleTarget.kind === 'archive'
+              ? (isArabic ? 'أرشفة مرنة (قابلة للاستعادة)' : 'Archivage souple (restaurable)')
+              : (isArabic ? 'استعادة من الأرشيف' : 'Restaurer depuis les archives')}
+          {' — '}
+          <span className="font-normal break-all">{lifecycleTarget.document.originalFileName}</span>
+        </h3>
+        {lifecycleTarget.kind === 'edit' ? (
+          <>
+            <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+              <span>{isArabic ? 'الوصف' : 'Description'}</span>
+              <input
+                type="text" maxLength={500} value={editDescription}
+                onChange={(event) => setEditDescription(event.target.value)}
+                placeholder={isArabic ? 'وصف مختصر للوثيقة...' : 'Brève description du document...'}
+                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs"
+              />
+            </label>
+            <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+              <span>{isArabic ? 'تصنيف الوثيقة' : 'Catégorie'}</span>
+              <select
+                value={editCategory}
+                disabled={lifecycleTarget.document.lifecycleState === 'Archived'}
+                onChange={(event) => setEditCategory(event.target.value)}
+                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs disabled:bg-slate-100"
+              >
+                {CATEGORIES.map((item) => (
+                  <option key={item.code} value={item.code}>{isArabic ? item.ar : item.fr}</option>
+                ))}
+              </select>
+              {lifecycleTarget.document.lifecycleState === 'Archived' && (
+                <span className="text-[11px] font-normal text-amber-800">
+                  {isArabic
+                    ? 'الوثيقة المؤرشفة لا يُعاد تصنيفها — استعدها أولًا.'
+                    : 'Un document archivé ne peut pas être reclassifié — restaurez-le d’abord.'}
+                </span>
+              )}
+            </label>
+            <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+              <span>{isArabic ? 'صنف الاحتفاظ (اختياري، يدوي)' : 'Classe de rétention (facultative, manuelle)'}</span>
+              <input
+                type="text" maxLength={64} value={editRetention}
+                onChange={(event) => setEditRetention(event.target.value)}
+                placeholder={isArabic ? 'مثال: statutory-7y' : 'Ex. : statutory-7y'}
+                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs"
+              />
+              <span className="text-[11px] font-normal text-slate-500">
+                {isArabic
+                  ? 'قيمة يدوية بحد أقصى 64 محرفًا. الألزامات القانونية الاحتفاظية غير مفعّلة قبل مراجعة P2-03.'
+                  : 'Valeur manuelle de 64 caractères maximum. Aucune durée réglementaire n’est contraignante avant la revue P2-03.'}
+              </span>
+            </label>
+          </>
+        ) : (
+          <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+            <span>{lifecycleTarget.kind === 'archive'
+              ? (isArabic ? 'سبب الأرشفة (مطلوب)' : 'Motif de l’archivage (obligatoire)')
+              : (isArabic ? 'سبب الاستعادة (مطلوب)' : 'Motif de la restauration (obligatoire)')}</span>
+            <textarea
+              rows={3} maxLength={500} value={lifecycleReason}
+              onChange={(event) => setLifecycleReason(event.target.value)}
+              placeholder={isArabic ? 'توثيق السبب يُحفظ في سجل التدقيق...' : 'Le motif est conservé dans le journal d’audit...'}
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs"
+            />
+            <span className="text-[11px] font-normal text-slate-500">
+              {isArabic ? 'حتى 500 حرف.' : '500 caractères maximum.'}
+            </span>
+          </label>
+        )}
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => { setLifecycleTarget(null); setActionError(null); }}
+            className="rounded border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            {isArabic ? 'إلغاء' : 'Annuler'}
+          </button>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded bg-teal-800 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-50"
+          >
+            {actionBusy && <LoaderCircle className="h-4 w-4 animate-spin" />}
+            {lifecycleTarget.kind === 'edit'
+              ? (isArabic ? 'حفظ التعديلات' : 'Enregistrer')
+              : lifecycleTarget.kind === 'archive'
+                ? (isArabic ? 'تأكيد الأرشفة' : 'Confirmer l’archivage')
+                : (isArabic ? 'تأكيد الاستعادة' : 'Confirmer la restauration')}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  ) : null;
+
+  const metadataBody = (
+    <div className="flex-1 space-y-5 overflow-y-auto p-5">
+      {actionError && (
+        <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+          {actionError}
+        </div>
+      )}
+      {actionSuccess && (
+        <p role="status" className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-xs text-teal-950">
+          {actionSuccess}
+        </p>
+      )}
+      <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        {isArabic
+          ? 'الحذف الفعلي غير مدعوم إطلاقًا. الأرشفة المرنة مع توثيق السبب هي البديل المعتمد، وكل حلقة (أرشفة/استعادة) تبقى مسجّلة في سجل التدقيق مع الطابع الزمني.'
+          : 'La suppression définitive n’est jamais proposée. L’archivage souple avec motif documenté est la seule voie ; chaque épisode (archivage/restauration) reste tracé dans le journal d’audit.'}
+      </p>
+      {loadError && (
+        <div role="alert" className="space-y-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+          <p>{loadError}</p>
+          <button type="button" disabled={loading || submitting || actionBusy} onClick={() => void loadDocuments()} className="rounded border border-red-300 px-3 py-2">
+            {isArabic ? 'إعادة تحميل الوثائق' : 'Recharger les documents'}
+          </button>
+        </div>
+      )}
+      {lifecycleForm}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-sm font-bold text-slate-900">
+            {isArabic ? 'إدارة دورة حياة الوثائق' : 'Gestion du cycle de vie des documents'} ({documents.length})
+          </h3>
+          <div className="flex flex-wrap items-center gap-3">
+            {canListArchived && (
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={showArchived}
+                  onChange={(event) => setShowArchived(event.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                {isArabic ? 'عرض الوثائق المؤرشفة' : 'Afficher les documents archivés'}
+              </label>
+            )}
+            <button
+              type="button"
+              onClick={() => void loadDocuments()}
+              disabled={loading || submitting || actionBusy}
+              className="text-xs font-medium text-teal-800 hover:underline disabled:opacity-50"
+            >
+              {isArabic ? 'تحديث القائمة' : 'Actualiser'}
+            </button>
+          </div>
+        </div>
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500">
+            <LoaderCircle className="h-4 w-4 animate-spin" />
+            {isArabic ? 'جارٍ تحميل الوثائق...' : 'Chargement des documents...'}
+          </div>
+        ) : loadError ? null : visibleDocuments.length === 0 ? (
+          <div className="rounded border border-dashed border-slate-300 px-4 py-10 text-center text-xs text-slate-500">
+            {showArchived
+              ? (isArabic ? 'لا توجد وثائق للعرض.' : 'Aucun document à afficher.')
+              : canListArchived
+                ? (isArabic
+                    ? 'لا توجد وثائق نشطة حاليًا. فعّل «عرض الوثائق المؤرشفة» لعرض الأرشيف.'
+                    : 'Aucun document actif. Cochez « Afficher les documents archivés » pour voir les archives.')
+                : (isArabic ? 'لا توجد وثائق مسجلة لهذا المشروع بعد.' : 'Aucun document enregistré pour ce projet.')}
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 rounded border border-slate-200">
+            {visibleDocuments.map((item) => (
+              <article key={item.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <div className="break-all text-xs font-semibold text-slate-900">{item.originalFileName}</div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">{categoryLabel(item.category, language)}</span>
+                    {item.lifecycleState === 'Archived'
+                      ? <span className="rounded bg-slate-300 px-2 py-0.5 font-bold text-slate-800">{isArabic ? 'مؤرشف' : 'Archivé'}{item.archivedAtUtc ? ` · ${formatDate(item.archivedAtUtc, language)}` : ''}</span>
+                      : <span className="rounded bg-teal-100 px-2 py-0.5 font-bold text-teal-900">{isArabic ? 'نشط' : 'Actif'}</span>}
+                    {item.retentionClass && (
+                      <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-800">
+                        {isArabic ? 'صنف حفظ' : 'Rétention'}: {item.retentionClass}
+                      </span>
+                    )}
+                    {item.restoredAtUtc && (
+                      <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-800">
+                        {isArabic ? 'آخر استعادة' : 'Dernière restauration'}: {formatDate(item.restoredAtUtc, language)}
+                      </span>
+                    )}
+                  </div>
+                  {item.description && <p className="text-[11px] text-slate-500">{item.description}</p>}
+                  <div className="text-[11px] text-slate-400">
+                    {item.uploadedByFullName} · {formatDate(item.createdAtUtc, language)}
+                  </div>
+                </div>
+                {canUpload && (
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={actionBusy || loading}
+                      onClick={() => startLifecycle('edit', item)}
+                      className="rounded border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      {isArabic ? 'تحرير البيانات الوصفية' : 'Modifier les métadonnées'}
+                    </button>
+                    {item.lifecycleState === 'Archived' ? (
+                      <button
+                        type="button"
+                        disabled={actionBusy || loading}
+                        onClick={() => startLifecycle('restore', item)}
+                        className="rounded border border-teal-400 px-3 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                      >
+                        {isArabic ? 'استعادة' : 'Restaurer'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={actionBusy || loading}
+                        onClick={() => startLifecycle('archive', item)}
+                        className="rounded border border-amber-400 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-50 disabled:opacity-50"
+                      >
+                        {isArabic ? 'أرشفة' : 'Archiver'}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+
   const title = isArabic ? 'وثائق المشروع' : 'Documents du projet';
   const closeLabel = isArabic ? 'إغلاق' : 'Fermer';
 
@@ -285,7 +613,7 @@ export function ProjectDocumentsModal({
         <div className="flex flex-wrap gap-1.5 border-b border-slate-200 px-4 pt-3 bg-slate-50/70">
           {[
             { id: 'vault' as const, ar: 'وثائق المشروع (رفع/عرض/تنزيل)', fr: 'Documents projet (dépôt/lecture/téléchargement)' },
-            { id: 'metadataPlanned' as const, ar: 'تحرير البيانات الوصفية والأرشفة المرنة (مخطط)', fr: 'Édition métadonnées & archivage souple (Planifié)' },
+            { id: 'metadataPlanned' as const, ar: 'تحرير البيانات الوصفية والأرشفة المرنة', fr: 'Édition métadonnées & archivage souple' },
             { id: 'linksPlanned' as const, ar: 'الروابط المهيكلة DocumentLink (مخطط)', fr: 'Liens DocumentLink (Planifié)' },
             { id: 'retentionPlanned' as const, ar: 'سياسات الحفظ K-Full (مخطط)', fr: 'Rétention K-Full (Planifié)' },
           ].map((tab) => (
@@ -305,20 +633,20 @@ export function ProjectDocumentsModal({
         </div>
       )}
 
-      {mode === 'embedded' && subView !== 'vault' ? (
+      {mode === 'embedded' && subView === 'metadataPlanned' ? (
+        metadataBody
+      ) : mode === 'embedded' && subView !== 'vault' ? (
         <div className="p-5 text-xs text-slate-600">
           <div className="rounded-md border border-amber-200 bg-amber-50/70 p-4 text-amber-950 space-y-1.5">
             <div className="font-bold">
-              {subView === 'metadataPlanned'
-                ? (isArabic ? 'تحديث البيانات الوصفية والوسوم والأرشفة المرنة — مخطط' : 'Mise à jour des métadonnées, indexation & archivage souple — Planifié')
-                : subView === 'linksPlanned'
-                  ? (isArabic ? 'الربط المهيكل بالسجلات التجارية والهندسية (DocumentLink) — مخطط' : 'Liens structurés vers contrats, lots et chantiers (DocumentLink) — Planifié')
-                  : (isArabic ? 'سياسات الاحتفاظ والأرشيف القانوني (K-Full) — مخطط' : 'Politiques de rétention et archivage probant (K-Full) — Planifié')}
+              {subView === 'linksPlanned'
+                ? (isArabic ? 'الربط المهيكل بالسجلات التجارية والهندسية (DocumentLink) — مخطط' : 'Liens structurés vers contrats, lots et chantiers (DocumentLink) — Planifié')
+                : (isArabic ? 'سياسات الاحتفاظ والأرشيف القانوني (K-Full) — مخطط' : 'Politiques de rétention et archivage probant (K-Full) — Planifié')}
             </div>
             <p className="leading-relaxed">
               {isArabic
-                ? 'طبقة K-Min الحالية مفعّلة لرفع وثائق المشروع وعرضها وتنزيلها والتحقق التلقائي من بصمة SHA-256. تحرير البيانات الوصفية بعد الرفع والأرشفة المرنة (soft-archive) والروابط المهيكلة DocumentLink وسياسات الحفظ K-Full ما زالت مخططة للمرحلة القادمة.'
-                : 'Le socle K-Min actif couvre le dépôt, la consultation, le téléchargement sécurisé et le contrôle SHA-256 des documents. L’édition des métadonnées après dépôt, l’archivage souple (soft-archive), les liens DocumentLink et les politiques K-Full restent planifiés.'}
+                ? 'طبقة K-Min الحالية مفعّلة لرفع وثائق المشروع وعرضها وتنزيلها والتحقق التلقائي من بصمة SHA-256، وتحرير البيانات الوصفية والأرشفة المرنة (soft-archive). الروابط المهيكلة DocumentLink وسياسات الحفظ K-Full ما زالت مخططة للمرحلة القادمة.'
+                : 'Le socle K-Min actif couvre le dépôt, la consultation, le téléchargement sécurisé, le contrôle SHA-256, l’édition des métadonnées après dépôt et l’archivage souple (soft-archive). Les liens DocumentLink et les politiques K-Full restent planifiés.'}
             </p>
           </div>
         </div>
@@ -476,6 +804,18 @@ export function ProjectDocumentsModal({
                         <div className="text-[11px] text-slate-600">
                           {categoryLabel(item.category, language)} · {formatBytes(item.sizeBytes)}
                         </div>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          {item.lifecycleState === 'Archived' && (
+                            <span className="rounded bg-slate-300 px-2 py-0.5 font-bold text-slate-800">
+                              {isArabic ? 'مؤرشف' : 'Archivé'}
+                            </span>
+                          )}
+                          {item.retentionClass && (
+                            <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-800">
+                              {isArabic ? 'صنف حفظ' : 'Rétention'}: {item.retentionClass}
+                            </span>
+                          )}
+                        </div>
                         {item.requiresSensitivityReview && <p className="text-[11px] font-semibold text-amber-800">{isArabic ? 'ملف قديم مقيّد — يحتاج مراجعة مدير النظام' : 'Ancien fichier restreint — revue administrateur requise'}</p>}
                         {!item.requiresSensitivityReview && item.isCustomerIdentitySensitive && <p className="text-[11px] text-amber-800">{isArabic ? 'وثيقة هوية زبون مقيّدة' : 'Pièce d’identité client restreinte'}</p>}
                         {item.description && <p className="text-[11px] text-slate-500">{item.description}</p>}
@@ -520,17 +860,24 @@ export function ProjectDocumentsModal({
       open={pendingAction !== null}
       title={isArabic ? 'تغييرات غير محفوظة' : 'Modifications non enregistrées'}
       message={
-        isArabic
-          ? 'اخترت ملفاً أو أدخلت بيانات وثيقة لم تُرفع بعد. هل تريد تجاهلها والمتابعة؟'
-          : 'Un fichier sélectionné ou une description n’a pas encore été téléversé. Voulez-vous l’abandonner ?'
+        lifecycleTarget
+          ? (isArabic
+              ? 'لديك نموذج تحرير أو أرشفة مفتوحًا لم يُرسل بعد. هل تريد تجاهله والمتابعة؟'
+              : 'Un formulaire de métadonnées ou d’archivage est ouvert et non envoyé. Voulez-vous l’abandonner ?')
+          : (isArabic
+              ? 'اخترت ملفاً أو أدخلت بيانات وثيقة لم تُرفع بعد. هل تريد تجاهلها والمتابعة؟'
+              : 'Un fichier sélectionné ou une description n’a pas encore été téléversé. Voulez-vous l’abandonner ?')
       }
       confirmLabel={isArabic ? 'تجاهل والمتابعة' : 'Abandonner et continuer'}
       cancelLabel={isArabic ? 'البقاء في النموذج' : 'Rester sur le formulaire'}
       onConfirm={() => {
-        if (uploadRequest.current) return;
+        if (uploadRequest.current || actionRequest.current) return;
         const next = pendingAction;
         setPendingAction(null);
         resetUploadDraft();
+        setLifecycleTarget(null);
+        setLifecycleReason('');
+        setActionError(null);
         if (next?.kind === 'close') {
           onClose?.();
         } else if (next?.kind === 'subView') {

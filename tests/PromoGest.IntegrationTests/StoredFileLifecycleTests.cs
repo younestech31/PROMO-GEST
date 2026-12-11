@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection;
 using PromoGest.Contracts.Auth;
 using PromoGest.Contracts.Common;
 using PromoGest.Contracts.Projects;
@@ -137,7 +138,7 @@ public sealed partial class PostgresEndToEndTests
             new AssignProjectMemberRequest(siteUser!.Id, "SiteSupervisor", false, false, true, true))).StatusCode);
 
         Guid docId;
-        string docStamp;
+        Guid docStamp;
         string docSha;
         using (var form = new MultipartFormDataContent())
         {
@@ -158,7 +159,7 @@ public sealed partial class PostgresEndToEndTests
         // Case 1: metadata edit succeeds, bytes metadata is untouched, audit is written.
         var edit = await adminClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}",
-            new UpdateProjectDocumentMetadataRequest("Dossier mis à jour", "Financial", "statutory-7y", Guid.Parse(docStamp)));
+            new UpdateProjectDocumentMetadataRequest("Dossier mis à jour", "Financial", "statutory-7y", docStamp));
         Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
         var edited = await edit.Content.ReadFromJsonAsync<ProjectDocumentDto>();
         Assert.Equal("Dossier mis à jour", edited!.Description);
@@ -170,7 +171,7 @@ public sealed partial class PostgresEndToEndTests
         // Case 2: a stale stamp is rejected with a specific conflict.
         var stale = await adminClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}",
-            new UpdateProjectDocumentMetadataRequest("Too late", null, null, Guid.Parse(docStamp)));
+            new UpdateProjectDocumentMetadataRequest("Too late", null, null, docStamp));
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         var staleError = await stale.Content.ReadFromJsonAsync<ApiErrorResponse>();
         Assert.Equal("FILE_STALE_METADATA_UPDATE", staleError!.Code);
@@ -181,7 +182,7 @@ public sealed partial class PostgresEndToEndTests
         await CompleteMandatoryPasswordChangeAsync(siteClient, "site.life", "SitePass#2026", "SitePersonal#2026");
         var deniedReclass = await siteClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}",
-            new UpdateProjectDocumentMetadataRequest(null, "Commercial", null, Guid.Parse(edited.ConcurrencyStamp)));
+            new UpdateProjectDocumentMetadataRequest(null, "Commercial", null, edited.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.Forbidden, deniedReclass.StatusCode);
         var deniedError = await deniedReclass.Content.ReadFromJsonAsync<ApiErrorResponse>();
         Assert.Equal("FILE_RECLASSIFY_DENIED", deniedError!.Code);
@@ -189,7 +190,7 @@ public sealed partial class PostgresEndToEndTests
         // The same actor may reclassify into a category whose read gate is satisfiable.
         var allowedReclass = await siteClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}",
-            new UpdateProjectDocumentMetadataRequest(null, "Other", null, Guid.Parse(edited.ConcurrencyStamp)));
+            new UpdateProjectDocumentMetadataRequest(null, "Other", null, edited.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.OK, allowedReclass.StatusCode);
         var reclassified = await allowedReclass.Content.ReadFromJsonAsync<ProjectDocumentDto>();
         Assert.Equal("Other", reclassified!.Category);
@@ -252,14 +253,14 @@ public sealed partial class PostgresEndToEndTests
         // An archive reason is mandatory.
         var noReason = await adminClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}/archive",
-            new ArchiveProjectDocumentRequest("  ", Guid.Parse(current.ConcurrencyStamp)));
+            new ArchiveProjectDocumentRequest("  ", current.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.BadRequest, noReason.StatusCode);
         Assert.Equal("FILE_ARCHIVE_REASON_REQUIRED", (await noReason.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 
         // Archive succeeds and the default listing hides the document.
         var archive = await adminClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}/archive",
-            new ArchiveProjectDocumentRequest("Superseded revision", Guid.Parse(current.ConcurrencyStamp)));
+            new ArchiveProjectDocumentRequest("Superseded revision", current.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.OK, archive.StatusCode);
         var archived = await archive.Content.ReadFromJsonAsync<ProjectDocumentDto>();
         Assert.Equal("Archived", archived!.LifecycleState);
@@ -287,20 +288,20 @@ public sealed partial class PostgresEndToEndTests
         // Description edits stay allowed while archived; category is frozen.
         var frozenEdit = await adminClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}",
-            new UpdateProjectDocumentMetadataRequest("Kept for litigation", null, "legal-hold", Guid.Parse(archived.ConcurrencyStamp)));
+            new UpdateProjectDocumentMetadataRequest("Kept for litigation", null, "legal-hold", archived.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.OK, frozenEdit.StatusCode);
         var frozen = await frozenEdit.Content.ReadFromJsonAsync<ProjectDocumentDto>();
         Assert.Equal("legal-hold", frozen!.RetentionClass);
         var frozenReclass = await adminClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}",
-            new UpdateProjectDocumentMetadataRequest(null, "Legal", null, Guid.Parse(frozen.ConcurrencyStamp)));
+            new UpdateProjectDocumentMetadataRequest(null, "Legal", null, frozen.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.Conflict, frozenReclass.StatusCode);
         Assert.Equal("FILE_ARCHIVED_METADATA_FROZEN", (await frozenReclass.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 
         // Case 5: restore, double restore, re-archive episode.
         var restore = await adminClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}/restore",
-            new RestoreProjectDocumentRequest("Needed again", Guid.Parse(frozen.ConcurrencyStamp)));
+            new RestoreProjectDocumentRequest("Needed again", frozen.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
         var restored = await restore.Content.ReadFromJsonAsync<ProjectDocumentDto>();
         Assert.Equal("Active", restored!.LifecycleState);
@@ -308,13 +309,13 @@ public sealed partial class PostgresEndToEndTests
 
         var doubleRestore = await adminClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}/restore",
-            new RestoreProjectDocumentRequest("Again", Guid.Parse(restored.ConcurrencyStamp)));
+            new RestoreProjectDocumentRequest("Again", restored.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.Conflict, doubleRestore.StatusCode);
         Assert.Equal("FILE_NOT_ARCHIVED", (await doubleRestore.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 
         var reArchive = await adminClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{docId}/archive",
-            new ArchiveProjectDocumentRequest("Second archive episode", Guid.Parse(restored.ConcurrencyStamp)));
+            new ArchiveProjectDocumentRequest("Second archive episode", restored.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.OK, reArchive.StatusCode);
         Assert.Equal("Archived", (await reArchive.Content.ReadFromJsonAsync<ProjectDocumentDto>())!.LifecycleState);
 
@@ -384,13 +385,13 @@ public sealed partial class PostgresEndToEndTests
 
         var editDenied = await siteClient.PutAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{identityDocId}",
-            new UpdateProjectDocumentMetadataRequest("Should not stick", null, null, Guid.Parse(identityStamp)));
+            new UpdateProjectDocumentMetadataRequest("Should not stick", null, null, identityStamp));
         Assert.Equal(HttpStatusCode.Forbidden, editDenied.StatusCode);
         Assert.Equal("PROJECT_DOCUMENT_ACCESS_DENIED", (await editDenied.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 
         var archiveDenied = await siteClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{identityDocId}/archive",
-            new ArchiveProjectDocumentRequest("Attempt", Guid.Parse(identityStamp)));
+            new ArchiveProjectDocumentRequest("Attempt", identityStamp));
         Assert.Equal(HttpStatusCode.Forbidden, archiveDenied.StatusCode);
         Assert.Equal("PROJECT_DOCUMENT_ACCESS_DENIED", (await archiveDenied.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 
@@ -412,19 +413,19 @@ public sealed partial class PostgresEndToEndTests
 
         var financeArchiveDenied = await siteClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{financialDocId}/archive",
-            new ArchiveProjectDocumentRequest("Attempt", Guid.Parse(financialStamp)));
+            new ArchiveProjectDocumentRequest("Attempt", financialStamp));
         Assert.Equal(HttpStatusCode.Forbidden, financeArchiveDenied.StatusCode);
         Assert.Equal("FILE_ARCHIVE_DENIED", (await financeArchiveDenied.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 
         var adminArchive = await adminClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{financialDocId}/archive",
-            new ArchiveProjectDocumentRequest("Year-end close", Guid.Parse(financialStamp)));
+            new ArchiveProjectDocumentRequest("Year-end close", financialStamp));
         Assert.Equal(HttpStatusCode.OK, adminArchive.StatusCode);
         var archivedFinancial = await adminArchive.Content.ReadFromJsonAsync<ProjectDocumentDto>();
 
         var restoreDenied = await siteClient.PostAsJsonAsync(
             $"/api/projects/{project.Id}/documents/{financialDocId}/restore",
-            new RestoreProjectDocumentRequest("Attempt", Guid.Parse(archivedFinancial!.ConcurrencyStamp)));
+            new RestoreProjectDocumentRequest("Attempt", archivedFinancial!.ConcurrencyStamp));
         Assert.Equal(HttpStatusCode.Forbidden, restoreDenied.StatusCode);
         Assert.Equal("FILE_RESTORE_DENIED", (await restoreDenied.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
 

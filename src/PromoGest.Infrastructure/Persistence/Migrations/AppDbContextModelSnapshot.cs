@@ -296,6 +296,141 @@ namespace PromoGest.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PromoGest.Domain.Entities.DocumentLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_stamp");
+
+                    b.Property<Guid?>("ContractVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contract_version_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("LinkRole")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("link_role");
+
+                    b.Property<Guid?>("MilestoneEvidenceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("milestone_evidence_id");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<Guid?>("PaymentReceiptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_receipt_id");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<Guid?>("SalesContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_contract_id");
+
+                    b.Property<Guid>("StoredFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stored_file_id");
+
+                    b.Property<string>("SupersedeReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("supersede_reason");
+
+                    b.Property<DateTimeOffset?>("SupersededAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("superseded_at_utc");
+
+                    b.Property<Guid?>("SupersededByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("superseded_by_user_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_document_links_created_by_user_id");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_document_links_party_id");
+
+                    b.HasIndex("ProjectId")
+                        .HasDatabaseName("ix_document_links_project_id");
+
+                    b.HasIndex("ReservationId")
+                        .HasDatabaseName("ix_document_links_reservation_id");
+
+                    b.HasIndex("StoredFileId")
+                        .HasDatabaseName("ix_document_links_stored_file_id");
+
+                    b.HasIndex("SupersededByUserId")
+                        .HasDatabaseName("ix_document_links_superseded_by_user_id");
+
+                    b.HasIndex("StoredFileId", "LinkRole", "ContractVersionId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_document_links_active_contract_version")
+                        .HasFilter("superseded_at_utc IS NULL AND contract_version_id IS NOT NULL");
+
+                    b.HasIndex("StoredFileId", "LinkRole", "MilestoneEvidenceId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_document_links_active_milestone_evidence")
+                        .HasFilter("superseded_at_utc IS NULL AND milestone_evidence_id IS NOT NULL");
+
+                    b.HasIndex("StoredFileId", "LinkRole", "PartyId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_document_links_active_party")
+                        .HasFilter("superseded_at_utc IS NULL AND party_id IS NOT NULL");
+
+                    b.HasIndex("StoredFileId", "LinkRole", "PaymentReceiptId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_document_links_active_payment_receipt")
+                        .HasFilter("superseded_at_utc IS NULL AND payment_receipt_id IS NOT NULL");
+
+                    b.HasIndex("StoredFileId", "LinkRole", "ReservationId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_document_links_active_reservation")
+                        .HasFilter("superseded_at_utc IS NULL AND reservation_id IS NOT NULL");
+
+                    b.HasIndex("StoredFileId", "LinkRole", "SalesContractId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_document_links_active_sales_contract")
+                        .HasFilter("superseded_at_utc IS NULL AND sales_contract_id IS NOT NULL");
+
+                    b.ToTable("document_links", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_document_links_role_target", "(link_role = 'HOLD_ATTACHMENT' AND reservation_id IS NOT NULL AND sales_contract_id IS NULL AND contract_version_id IS NULL AND milestone_evidence_id IS NULL AND payment_receipt_id IS NULL AND party_id IS NULL) OR (link_role = 'CONTRACT_ATTACHMENT' AND sales_contract_id IS NOT NULL AND reservation_id IS NULL AND contract_version_id IS NULL AND milestone_evidence_id IS NULL AND payment_receipt_id IS NULL AND party_id IS NULL) OR (link_role = 'CONTRACT_VERSION_ATTACHMENT' AND contract_version_id IS NOT NULL AND reservation_id IS NULL AND sales_contract_id IS NULL AND milestone_evidence_id IS NULL AND payment_receipt_id IS NULL AND party_id IS NULL) OR (link_role = 'MILESTONE_EVIDENCE' AND milestone_evidence_id IS NOT NULL AND reservation_id IS NULL AND sales_contract_id IS NULL AND contract_version_id IS NULL AND payment_receipt_id IS NULL AND party_id IS NULL) OR (link_role = 'RECEIPT_ATTACHMENT' AND payment_receipt_id IS NOT NULL AND reservation_id IS NULL AND sales_contract_id IS NULL AND contract_version_id IS NULL AND milestone_evidence_id IS NULL AND party_id IS NULL) OR (link_role = 'PARTY_KYC' AND party_id IS NOT NULL AND reservation_id IS NULL AND sales_contract_id IS NULL AND contract_version_id IS NULL AND milestone_evidence_id IS NULL AND payment_receipt_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_document_links_single_target", "(CASE WHEN reservation_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN sales_contract_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN contract_version_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN milestone_evidence_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN payment_receipt_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN party_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+
+                            t.HasCheckConstraint("ck_document_links_supersede_fields", "(superseded_at_utc IS NULL) = (superseded_by_user_id IS NULL) AND (superseded_at_utc IS NULL) = (supersede_reason IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("PromoGest.Domain.Entities.OrganizationSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1742,6 +1877,42 @@ namespace PromoGest.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UploadedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PromoGest.Domain.Entities.DocumentLink", b =>
+                {
+                    b.HasOne("PromoGest.Domain.Entities.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PromoGest.Domain.Entities.ProjectSalesReservation", null)
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PromoGest.Domain.Entities.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PromoGest.Domain.Entities.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("StoredFileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PromoGest.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PromoGest.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("SupersededByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("PromoGest.Domain.Entities.UserRole", b =>

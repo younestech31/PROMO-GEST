@@ -733,6 +733,355 @@ public sealed class ProjectDocumentService
         await _documentRepository.SaveChangesAsync(ct);
     }
 
+    // ===== P2-02 typed document links (DocumentLink) =====
+    // A link is not a permission: every read path re-applies the full file-read
+    // gate set (membership, files.read, category, sensitivity) before exposing
+    // link metadata, and link rows are retired only by audited supersede.
+
+    public async Task<DocumentLinkDto> CreateLinkAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        CreateDocumentLinkRequest request,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+    {
+        var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
+            actorUserId, projectId, canWrite: true, metadata, ct);
+        var file = await _documentRepository.GetProjectDocumentAsync(project.Id, fileId, ct)
+            ?? throw new NotFoundDomainException("PROJECT_DOCUMENT_NOT_FOUND", "Project document was not found.");
+
+        // P2-02 §4: create = files.write + CanManageDocuments + the file's category
+        // gate + (for PARTY_KYC) customers.read. The category gate uses the read
+        // variant, matching the P2-01 management operations.
+        if (!CanAccessCategory(actor.IsSystemAdministrator, membership, forUpload: false, file.Category))
+        {
+            await AuditDocumentLinkDeniedAsync(
+                actor, project, file, "DOCUMENT_LINK_CREATE_DENIED",
+                $"Category gate denied document-link creation by '{actor.Username}' for '{file.OriginalFileName}' (category '{file.Category}').",
+                metadata, ct);
+            throw new ForbiddenDomainException(
+                "DOCUMENT_LINK_CREATE_DENIED",
+                "You do not have permission to link documents in this category.");
+        }
+
+        if (string.Equals((request.LinkRole ?? string.Empty).Trim(), DocumentLink.RolePartyKyc, StringComparison.OrdinalIgnoreCase) &&
+            !CanReadCustomerIdentityDocuments(actor, permissions))
+        {
+            await AuditDocumentLinkDeniedAsync(
+                actor, project, file, "DOCUMENT_LINK_CREATE_DENIED",
+                $"Customer read permission denied Party KYC link creation by '{actor.Username}'.",
+                metadata, ct);
+            throw new ForbiddenDomainException(
+                "DOCUMENT_LINK_CREATE_DENIED",
+                "Customer read permission is required to create Party KYC links.");
+        }
+
+        // P2-02 §8: the four contract/milestone/receipt FK columns exist but stay
+        // inactive until their modules ship.
+        if (request.SalesContractId is not null || request.ContractVersionId is not null ||
+            request.MilestoneEvidenceId is not null || request.PaymentReceiptId is not null)
+            throw new DomainException(
+                "DOCUMENT_LINK_TARGET_UNSUPPORTED",
+                "This link target belongs to a module that has not shipped yet.");
+
+        // P2-02 §2: cross-project links are impossible.
+        if (request.ReservationId is not null &&
+            !await _documentRepository.ReservationBelongsToProjectAsync(request.ReservationId.Value, project.Id, ct))
+            throw new DomainException(
+                "DOCUMENT_LINK_TARGET_PROJECT_MISMATCH",
+                "The link target does not belong to this project.");
+
+        var link = DocumentLink.Create(
+            Guid.NewGuid(),
+            file.Id,
+            project.Id,
+            request.LinkRole,
+            request.ReservationId,
+            request.SalesContractId,
+            request.ContractVersionId,
+            request.MilestoneEvidenceId,
+            request.PaymentReceiptId,
+            request.PartyId,
+            actor.Id,
+            _clock.UtcNow);
+
+        if (await _documentRepository.FindActiveLinkAsync(
+                file.Id,
+                link.LinkRole,
+                link.ReservationId,
+                link.SalesContractId,
+                link.ContractVersionId,
+                link.MilestoneEvidenceId,
+                link.PaymentReceiptId,
+                link.PartyId,
+                ct) is not null)
+            throw new ConflictDomainException(
+                "DOCUMENT_LINK_EXISTS",
+                "An active link with this role and target already exists.");
+
+        await _documentRepository.AddLinkAsync(link, ct);
+        await _auditWriter.WriteAsync(
+            AuditLog.Record(
+                _clock.UtcNow,
+                actor.Id,
+                actor.Username,
+                "DOCUMENT_LINK_CREATED",
+                AuditSeverity.Security,
+                "DocumentLink",
+                link.Id.ToString(),
+                $"Created {link.LinkRole} link for document '{file.OriginalFileName}'.",
+                JsonSerializer.Serialize(new
+                {
+                    projectId = project.Id,
+                    fileId = file.Id,
+                    linkId = link.Id,
+                    linkRole = link.LinkRole,
+                    reservationId = link.ReservationId,
+                    partyId = link.PartyId
+                }),
+                metadata.IpAddress,
+                metadata.UserAgent),
+            ct);
+        await _documentRepository.SaveChangesAsync(ct);
+
+        return MapLink(link, file, await ResolveUserFullNameAsync(link.CreatedByUserId, ct));
+    }
+
+    public async Task<IReadOnlyList<DocumentLinkDto>> ListLinksAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        bool includeSuperseded,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+    {
+        var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
+            actorUserId, projectId, canWrite: false, metadata, ct);
+        var file = await _documentRepository.GetProjectDocumentAsync(project.Id, fileId, ct)
+            ?? throw new NotFoundDomainException("PROJECT_DOCUMENT_NOT_FOUND", "Project document was not found.");
+
+        // P2-02 §5: link listing applies the full file-read gate set, including the
+        // customer-identity sensitivity gate. A refusal leaks no file metadata.
+        var isBlockedIdentityDocument = !CanReadCustomerIdentityDocuments(actor, permissions) &&
+            (file.IsCustomerIdentitySensitive ||
+             await _documentRepository.IsCustomerIdentityDocumentAsync(project.Id, file.Id, ct));
+        if (!CanAccessCategory(actor.IsSystemAdministrator, membership, forUpload: false, file.Category) ||
+            isBlockedIdentityDocument)
+        {
+            await AuditDocumentLinkDeniedAsync(
+                actor, project, file, "DOCUMENT_LINK_ACCESS_DENIED",
+                $"Unauthorized document-link list attempt by '{actor.Username}' for '{file.OriginalFileName}' (category '{file.Category}').",
+                metadata, ct);
+            throw new ForbiddenDomainException(
+                "DOCUMENT_LINK_ACCESS_DENIED",
+                "You do not have permission to view links for this project document.");
+        }
+
+        var links = await _documentRepository.ListLinksAsync(project.Id, file.Id, includeSuperseded, ct);
+        return await MapLinksAsync(links, file, ct);
+    }
+
+    public async Task<IReadOnlyList<DocumentLinkDto>> ListLinksByTargetAsync(
+        Guid actorUserId,
+        Guid projectId,
+        string? targetType,
+        Guid? targetId,
+        bool includeSuperseded,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+    {
+        var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
+            actorUserId, projectId, canWrite: false, metadata, ct);
+
+        if ((targetType is null) != (targetId is null))
+            throw new DomainException(
+                "DOCUMENT_LINK_TARGET_INVALID",
+                "Reverse lookup requires both a target type and a target id.");
+
+        var links = await _documentRepository.ListLinksByTargetAsync(
+            project.Id, includeSuperseded, targetType, targetId, ct);
+
+        // Each resolved link re-applies the file gate set (P2-02 §5); hidden links
+        // are dropped and the refusal is audited without leaking metadata.
+        var canReadCustomerIdentity = CanReadCustomerIdentityDocuments(actor, permissions);
+        var hiddenCount = 0;
+        var result = new List<DocumentLinkDto>();
+        foreach (var link in links)
+        {
+            var file = await _documentRepository.GetProjectDocumentAsync(project.Id, link.StoredFileId, ct);
+            if (file is null)
+                continue;
+            var categoryAllowed = CanAccessCategory(
+                actor.IsSystemAdministrator, membership, forUpload: false, file.Category);
+            var isBlockedIdentityDocument = !canReadCustomerIdentity &&
+                (file.IsCustomerIdentitySensitive ||
+                 await _documentRepository.IsCustomerIdentityDocumentAsync(project.Id, file.Id, ct));
+            if (!categoryAllowed || isBlockedIdentityDocument)
+            {
+                ++hiddenCount;
+                continue;
+            }
+
+            result.Add(MapLink(link, file, await ResolveUserFullNameAsync(link.CreatedByUserId, ct)));
+        }
+
+        if (hiddenCount > 0)
+        {
+            await _auditWriter.WriteAsync(
+                AuditLog.Record(
+                    _clock.UtcNow,
+                    actor.Id,
+                    actor.Username,
+                    "DOCUMENT_LINK_ACCESS_DENIED",
+                    AuditSeverity.Security,
+                    "DocumentLink",
+                    project.Id.ToString(),
+                    $"Unauthorized document-link reverse lookup by '{actor.Username}' on project '{project.Code}' ({hiddenCount} link(s) hidden).",
+                    JsonSerializer.Serialize(new { projectId = project.Id, targetType, targetId, hiddenCount }),
+                    metadata.IpAddress,
+                    metadata.UserAgent),
+                ct);
+            await _documentRepository.SaveChangesAsync(ct);
+        }
+
+        return result;
+    }
+
+    public async Task<DocumentLinkDto> SupersedeLinkAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        Guid linkId,
+        SupersedeDocumentLinkRequest request,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+    {
+        var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
+            actorUserId, projectId, canWrite: true, metadata, ct);
+        var file = await _documentRepository.GetProjectDocumentAsync(project.Id, fileId, ct)
+            ?? throw new NotFoundDomainException("PROJECT_DOCUMENT_NOT_FOUND", "Project document was not found.");
+
+        // P2-02 §4: supersede carries the same gates as create, plus a reason.
+        if (!CanAccessCategory(actor.IsSystemAdministrator, membership, forUpload: false, file.Category))
+        {
+            await AuditDocumentLinkDeniedAsync(
+                actor, project, file, "DOCUMENT_LINK_ACCESS_DENIED",
+                $"Category gate denied document-link supersede by '{actor.Username}' for '{file.OriginalFileName}' (category '{file.Category}').",
+                metadata, ct);
+            throw new ForbiddenDomainException(
+                "DOCUMENT_LINK_ACCESS_DENIED",
+                "You do not have permission to change links on documents in this category.");
+        }
+
+        var link = await _documentRepository.GetLinkAsync(project.Id, linkId, ct);
+        if (link is null || link.StoredFileId != file.Id)
+            throw new NotFoundDomainException("DOCUMENT_LINK_NOT_FOUND", "Document link was not found.");
+
+        if (link.LinkRole == DocumentLink.RolePartyKyc &&
+            !CanReadCustomerIdentityDocuments(actor, permissions))
+        {
+            await AuditDocumentLinkDeniedAsync(
+                actor, project, file, "DOCUMENT_LINK_ACCESS_DENIED",
+                $"Customer read permission denied Party KYC link supersede by '{actor.Username}'.",
+                metadata, ct);
+            throw new ForbiddenDomainException(
+                "DOCUMENT_LINK_ACCESS_DENIED",
+                "Customer read permission is required to change Party KYC links.");
+        }
+
+        link.Supersede(actor.Id, request.Reason, _clock.UtcNow);
+        await _auditWriter.WriteAsync(
+            AuditLog.Record(
+                _clock.UtcNow,
+                actor.Id,
+                actor.Username,
+                "DOCUMENT_LINK_SUPERSEDED",
+                AuditSeverity.Security,
+                "DocumentLink",
+                link.Id.ToString(),
+                $"Superseded {link.LinkRole} link on document '{file.OriginalFileName}'.",
+                JsonSerializer.Serialize(new
+                {
+                    projectId = project.Id,
+                    fileId = file.Id,
+                    linkId = link.Id,
+                    linkRole = link.LinkRole,
+                    reason = link.SupersedeReason
+                }),
+                metadata.IpAddress,
+                metadata.UserAgent),
+            ct);
+        await _documentRepository.SaveChangesAsync(ct);
+
+        return MapLink(link, file, await ResolveUserFullNameAsync(link.CreatedByUserId, ct));
+    }
+
+    private async Task AuditDocumentLinkDeniedAsync(
+        User actor,
+        Project project,
+        StoredFile file,
+        string eventName,
+        string summary,
+        RequestMetadata metadata,
+        CancellationToken ct)
+    {
+        await _auditWriter.WriteAsync(
+            AuditLog.Record(
+                _clock.UtcNow,
+                actor.Id,
+                actor.Username,
+                eventName,
+                AuditSeverity.Security,
+                "DocumentLink",
+                file.Id.ToString(),
+                summary,
+                JsonSerializer.Serialize(new { projectId = project.Id, fileId = file.Id }),
+                metadata.IpAddress,
+                metadata.UserAgent),
+            ct);
+        await _documentRepository.SaveChangesAsync(ct);
+    }
+
+    private async Task<IReadOnlyList<DocumentLinkDto>> MapLinksAsync(
+        IReadOnlyList<DocumentLink> links,
+        StoredFile file,
+        CancellationToken ct)
+    {
+        var creatorNames = new Dictionary<Guid, string>();
+        var mapped = new List<DocumentLinkDto>(links.Count);
+        foreach (var link in links)
+        {
+            if (!creatorNames.TryGetValue(link.CreatedByUserId, out var name))
+                creatorNames[link.CreatedByUserId] = name =
+                    await ResolveUserFullNameAsync(link.CreatedByUserId, ct);
+            mapped.Add(MapLink(link, file, name));
+        }
+
+        return mapped;
+    }
+
+    private static DocumentLinkDto MapLink(DocumentLink link, StoredFile file, string createdByFullName)
+        => new(
+            link.Id,
+            link.ProjectId,
+            link.StoredFileId,
+            file.OriginalFileName,
+            file.LifecycleState.ToString(),
+            link.LinkRole,
+            link.ReservationId,
+            link.SalesContractId,
+            link.ContractVersionId,
+            link.MilestoneEvidenceId,
+            link.PaymentReceiptId,
+            link.PartyId,
+            link.CreatedByUserId,
+            createdByFullName,
+            link.CreatedAtUtc,
+            link.SupersededAtUtc,
+            link.SupersededByUserId,
+            link.SupersedeReason);
+
     private static ProjectDocumentDto Map(StoredFile file, string uploadedByFullName)
         => new(
             file.Id,

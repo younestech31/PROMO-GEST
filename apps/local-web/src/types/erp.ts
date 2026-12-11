@@ -250,6 +250,43 @@ export interface ProjectDocumentDto {
   retentionClass: string | null;
 }
 
+// P2-02 typed document links. Exactly one target id is present; the role decides
+// which typed target is valid. Superseded rows stay as history.
+export interface DocumentLinkDto {
+  id: string;
+  projectId: string;
+  storedFileId: string;
+  storedFileName: string;
+  storedFileLifecycleState: string;
+  linkRole: string;
+  reservationId: string | null;
+  salesContractId: string | null;
+  contractVersionId: string | null;
+  milestoneEvidenceId: string | null;
+  paymentReceiptId: string | null;
+  partyId: string | null;
+  createdByUserId: string;
+  createdByFullName: string;
+  createdAtUtc: string;
+  supersededAtUtc: string | null;
+  supersededByUserId: string | null;
+  supersedeReason: string | null;
+}
+
+export interface CreateDocumentLinkRequest {
+  linkRole: string;
+  reservationId?: string | null;
+  salesContractId?: string | null;
+  contractVersionId?: string | null;
+  milestoneEvidenceId?: string | null;
+  paymentReceiptId?: string | null;
+  partyId?: string | null;
+}
+
+export interface SupersedeDocumentLinkRequest {
+  reason: string;
+}
+
 export interface ProjectCustomerListItemDto {
   id: string;
   partyId?: string;

@@ -16,7 +16,9 @@ import type {
   ChangePropertyUnitStatusRequest,
   CreateBuildingFloorRequest,
   CreateBuildingRequest,
+  CreateDocumentLinkRequest,
   CreatePropertyUnitRequest,
+  DocumentLinkDto,
   InitializeInstallationRequest,
   OrganizationSummary,
   PartyDirectoryItemDto,
@@ -360,6 +362,8 @@ export function createPromoGestDevMiddleware(): (
   const isPreviewReservationAwaitingReview = (row: ProjectSalesReservationDto): boolean =>
     row.status === 'Active' && Boolean(row.reviewRequiredAtUtc) && !row.reviewCompletedAtUtc;
   const projectDocuments = new Map<string, Array<{ meta: ProjectDocumentDto; content: Buffer }>>();
+  // P2-02 typed document links (supersede-only lifecycle; rows are never deleted).
+  const projectDocumentLinks = new Map<string, DocumentLinkDto[]>();
   const auditLogs: AuditLogDto[] = [];
   const csrfSecret = crypto.randomBytes(32);
 
@@ -3186,6 +3190,333 @@ export function createPromoGestDevMiddleware(): (
           res.setHeader('Content-Disposition', `attachment; filename="${entry.meta.originalFileName}"`);
           res.end(entry.content);
           return;
+        }
+
+        // P2-02 typed document links (DocumentLink). A link is not a permission:
+        // every list/reverse-lookup path re-applies the full file-read gate set,
+        // and links are retired only by audited supersede (never deleted).
+        type DocumentLinkTargetKey =
+          | 'reservationId'
+          | 'salesContractId'
+          | 'contractVersionId'
+          | 'milestoneEvidenceId'
+          | 'paymentReceiptId'
+          | 'partyId';
+        const DOCUMENT_LINK_ROLES: Record<string, DocumentLinkTargetKey> = {
+          HOLD_ATTACHMENT: 'reservationId',
+          CONTRACT_ATTACHMENT: 'salesContractId',
+          CONTRACT_VERSION_ATTACHMENT: 'contractVersionId',
+          MILESTONE_EVIDENCE: 'milestoneEvidenceId',
+          RECEIPT_ATTACHMENT: 'paymentReceiptId',
+          PARTY_KYC: 'partyId',
+        };
+        const DOCUMENT_LINK_TARGET_TYPES: Record<string, DocumentLinkTargetKey> = {
+          reservation: 'reservationId',
+          salesContract: 'salesContractId',
+          contractVersion: 'contractVersionId',
+          milestoneEvidence: 'milestoneEvidenceId',
+          paymentReceipt: 'paymentReceiptId',
+          party: 'partyId',
+        };
+
+        const docLinksMatch = pathname.match(/^\/api\/projects\/([^/]+)\/documents\/([^/]+)\/links$/);
+        if (docLinksMatch && (method === 'GET' || method === 'POST')) {
+          const scope = authorizeProjectDocumentScope(docLinksMatch[1], method === 'POST');
+          if (!scope) return;
+          const docId = decodeURIComponent(docLinksMatch[2]);
+          const entry = (projectDocuments.get(scope.project.id) ?? []).find((d) => d.meta.id === docId);
+          if (!entry) return sendJson(res, 404, { code: 'PROJECT_DOCUMENT_NOT_FOUND', message: 'Project document was not found.' });
+
+          const canReadCustomers =
+            currentUser.isSystemAdministrator ||
+            (Boolean(scope.member) && currentPerms.includes('customers.read'));
+          const categoryAllowed = canAccessDocumentCategory(scope.member, entry.meta.category, false);
+          const identityBlocked =
+            (entry.meta.isCustomerIdentitySensitive || isCustomerIdentityDoc(scope.project.id, entry.meta.id)) &&
+            !canReadCustomers;
+
+          if (method === 'GET') {
+            if (!categoryAllowed || identityBlocked) {
+              addAudit(
+                'DOCUMENT_LINK_ACCESS_DENIED',
+                'Security',
+                `User '${currentUser.username}' attempted unauthorized document-link listing for '${entry.meta.originalFileName}' (${entry.meta.category}).`,
+                currentUser,
+                'DocumentLink',
+                entry.meta.id
+              );
+              return sendJson(res, 403, {
+                code: 'DOCUMENT_LINK_ACCESS_DENIED',
+                message: 'You do not have permission to view links for this project document.',
+              });
+            }
+            const includeSuperseded = parsedUrl.searchParams.get('includeSuperseded') === 'true';
+            const links = (projectDocumentLinks.get(scope.project.id) ?? []).filter(
+              (l) => l.storedFileId === docId && (includeSuperseded || !l.supersededAtUtc)
+            );
+            return sendJson(res, 200, links, { 'Cache-Control': 'no-store' });
+          }
+
+          // Create gate: files.write + CanManageDocuments + category gate + (PARTY_KYC) customers.read.
+          const body = await readJsonBody<CreateDocumentLinkRequest>(req);
+          const role = String(body.linkRole ?? '').trim().toUpperCase();
+          if (!categoryAllowed) {
+            addAudit(
+              'DOCUMENT_LINK_CREATE_DENIED',
+              'Security',
+              `Category gate denied document-link creation by '${currentUser.username}' for '${entry.meta.originalFileName}' (${entry.meta.category}).`,
+              currentUser,
+              'DocumentLink',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: 'DOCUMENT_LINK_CREATE_DENIED',
+              message: 'You do not have permission to link documents in this category.',
+            });
+          }
+          if (role === 'PARTY_KYC' && !canReadCustomers) {
+            addAudit(
+              'DOCUMENT_LINK_CREATE_DENIED',
+              'Security',
+              `Customer read permission denied Party KYC link creation by '${currentUser.username}'.`,
+              currentUser,
+              'DocumentLink',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: 'DOCUMENT_LINK_CREATE_DENIED',
+              message: 'Customer read permission is required to create Party KYC links.',
+            });
+          }
+          const targetKey = DOCUMENT_LINK_ROLES[role];
+          const targetValues: Record<DocumentLinkTargetKey, string | null> = {
+            reservationId: body.reservationId ?? null,
+            salesContractId: body.salesContractId ?? null,
+            contractVersionId: body.contractVersionId ?? null,
+            milestoneEvidenceId: body.milestoneEvidenceId ?? null,
+            paymentReceiptId: body.paymentReceiptId ?? null,
+            partyId: body.partyId ?? null,
+          };
+          // Backend gate order parity: unsupported module targets first, then the
+          // cross-project reservation check, then role/target validation.
+          if (
+            targetValues.salesContractId ||
+            targetValues.contractVersionId ||
+            targetValues.milestoneEvidenceId ||
+            targetValues.paymentReceiptId
+          ) {
+            return sendJson(res, 400, {
+              code: 'DOCUMENT_LINK_TARGET_UNSUPPORTED',
+              message: 'This link target belongs to a module that has not shipped yet.',
+            });
+          }
+          // Cross-project links are impossible: reservation targets must belong to this project.
+          if (
+            targetValues.reservationId &&
+            !(projectReservations.get(scope.project.id) ?? []).some((r) => r.id === targetValues.reservationId)
+          ) {
+            return sendJson(res, 400, {
+              code: 'DOCUMENT_LINK_TARGET_PROJECT_MISMATCH',
+              message: 'The link target does not belong to this project.',
+            });
+          }
+          if (!targetKey) {
+            return sendJson(res, 400, { code: 'DOCUMENT_LINK_ROLE_UNKNOWN', message: 'Unknown document link role.' });
+          }
+          const presentTargets = (Object.values(targetValues) as Array<string | null>).filter(Boolean);
+          if (presentTargets.length !== 1) {
+            return sendJson(res, 400, {
+              code: 'DOCUMENT_LINK_TARGET_INVALID',
+              message: 'A document link must reference exactly one typed target.',
+            });
+          }
+          if (targetValues[targetKey] !== presentTargets[0]) {
+            return sendJson(res, 400, {
+              code: 'DOCUMENT_LINK_TARGET_INVALID',
+              message: 'The link role does not match the typed target.',
+            });
+          }
+
+          const links = projectDocumentLinks.get(scope.project.id) ?? [];
+          const duplicate = links.some(
+            (l) =>
+              !l.supersededAtUtc &&
+              l.storedFileId === docId &&
+              l.linkRole === role &&
+              l.reservationId === targetValues.reservationId &&
+              l.salesContractId === targetValues.salesContractId &&
+              l.contractVersionId === targetValues.contractVersionId &&
+              l.milestoneEvidenceId === targetValues.milestoneEvidenceId &&
+              l.paymentReceiptId === targetValues.paymentReceiptId &&
+              l.partyId === targetValues.partyId
+          );
+          if (duplicate) {
+            return sendJson(res, 409, {
+              code: 'DOCUMENT_LINK_EXISTS',
+              message: 'An active link with this role and target already exists.',
+            });
+          }
+
+          const created: DocumentLinkDto = {
+            id: crypto.randomUUID(),
+            projectId: scope.project.id,
+            storedFileId: docId,
+            storedFileName: entry.meta.originalFileName,
+            storedFileLifecycleState: entry.meta.lifecycleState ?? 'Active',
+            linkRole: role,
+            reservationId: targetValues.reservationId,
+            salesContractId: targetValues.salesContractId,
+            contractVersionId: targetValues.contractVersionId,
+            milestoneEvidenceId: targetValues.milestoneEvidenceId,
+            paymentReceiptId: targetValues.paymentReceiptId,
+            partyId: targetValues.partyId,
+            createdByUserId: currentUser.id,
+            createdByFullName: currentUser.fullName,
+            createdAtUtc: new Date().toISOString(),
+            supersededAtUtc: null,
+            supersededByUserId: null,
+            supersedeReason: null,
+          };
+          links.push(created);
+          projectDocumentLinks.set(scope.project.id, links);
+          addAudit(
+            'DOCUMENT_LINK_CREATED',
+            'Security',
+            `Created ${created.linkRole} link for document '${entry.meta.originalFileName}'.`,
+            currentUser,
+            'DocumentLink',
+            created.id
+          );
+          return sendJson(res, 201, created);
+        }
+
+        const docLinkSupersedeMatch = pathname.match(
+          /^\/api\/projects\/([^/]+)\/documents\/([^/]+)\/links\/([^/]+)\/supersede$/
+        );
+        if (docLinkSupersedeMatch && method === 'POST') {
+          const scope = authorizeProjectDocumentScope(docLinkSupersedeMatch[1], true);
+          if (!scope) return;
+          const docId = decodeURIComponent(docLinkSupersedeMatch[2]);
+          const linkId = decodeURIComponent(docLinkSupersedeMatch[3]);
+          const entry = (projectDocuments.get(scope.project.id) ?? []).find((d) => d.meta.id === docId);
+          if (!entry) return sendJson(res, 404, { code: 'PROJECT_DOCUMENT_NOT_FOUND', message: 'Project document was not found.' });
+
+          const canReadCustomers =
+            currentUser.isSystemAdministrator ||
+            (Boolean(scope.member) && currentPerms.includes('customers.read'));
+          if (!canAccessDocumentCategory(scope.member, entry.meta.category, false)) {
+            addAudit(
+              'DOCUMENT_LINK_ACCESS_DENIED',
+              'Security',
+              `Category gate denied document-link supersede by '${currentUser.username}' for '${entry.meta.originalFileName}' (${entry.meta.category}).`,
+              currentUser,
+              'DocumentLink',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: 'DOCUMENT_LINK_ACCESS_DENIED',
+              message: 'You do not have permission to change links on documents in this category.',
+            });
+          }
+          const links = projectDocumentLinks.get(scope.project.id) ?? [];
+          const link = links.find((l) => l.id === linkId);
+          if (!link || link.storedFileId !== docId) {
+            return sendJson(res, 404, { code: 'DOCUMENT_LINK_NOT_FOUND', message: 'Document link was not found.' });
+          }
+          if (link.linkRole === 'PARTY_KYC' && !canReadCustomers) {
+            addAudit(
+              'DOCUMENT_LINK_ACCESS_DENIED',
+              'Security',
+              `Customer read permission denied Party KYC link supersede by '${currentUser.username}'.`,
+              currentUser,
+              'DocumentLink',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: 'DOCUMENT_LINK_ACCESS_DENIED',
+              message: 'Customer read permission is required to change Party KYC links.',
+            });
+          }
+          const body = await readJsonBody<{ reason?: string }>(req);
+          const reason = String(body.reason ?? '').trim();
+          if (!reason || reason.length > 500) {
+            return sendJson(res, 400, {
+              code: 'DOCUMENT_LINK_SUPERSEDE_REASON_REQUIRED',
+              message: 'A supersede reason is required.',
+            });
+          }
+          if (link.supersededAtUtc) {
+            return sendJson(res, 409, {
+              code: 'DOCUMENT_LINK_ALREADY_SUPERSEDED',
+              message: 'This document link has already been superseded.',
+            });
+          }
+          link.supersededAtUtc = new Date().toISOString();
+          link.supersededByUserId = currentUser.id;
+          link.supersedeReason = reason;
+          addAudit(
+            'DOCUMENT_LINK_SUPERSEDED',
+            'Security',
+            `Superseded ${link.linkRole} link on document '${entry.meta.originalFileName}'.`,
+            currentUser,
+            'DocumentLink',
+            link.id
+          );
+          return sendJson(res, 200, link);
+        }
+
+        const projectLinksMatch = pathname.match(/^\/api\/projects\/([^/]+)\/links$/);
+        if (projectLinksMatch && method === 'GET') {
+          const scope = authorizeProjectDocumentScope(projectLinksMatch[1], false);
+          if (!scope) return;
+          const targetType = parsedUrl.searchParams.get('targetType');
+          const targetId = parsedUrl.searchParams.get('targetId');
+          if ((targetType && !targetId) || (!targetType && targetId)) {
+            return sendJson(res, 400, {
+              code: 'DOCUMENT_LINK_TARGET_INVALID',
+              message: 'Reverse lookup requires both a target type and a target id.',
+            });
+          }
+          if (targetType && !DOCUMENT_LINK_TARGET_TYPES[targetType]) {
+            return sendJson(res, 400, { code: 'DOCUMENT_LINK_TARGET_INVALID', message: 'Unknown link target type.' });
+          }
+          const includeSuperseded = parsedUrl.searchParams.get('includeSuperseded') === 'true';
+          let candidates = (projectDocumentLinks.get(scope.project.id) ?? []).filter(
+            (l) => includeSuperseded || !l.supersededAtUtc
+          );
+          if (targetType && targetId) {
+            const key = DOCUMENT_LINK_TARGET_TYPES[targetType];
+            candidates = candidates.filter((l) => l[key] === targetId);
+          }
+          const canReadCustomers =
+            currentUser.isSystemAdministrator ||
+            (Boolean(scope.member) && currentPerms.includes('customers.read'));
+          const visible: DocumentLinkDto[] = [];
+          let hiddenCount = 0;
+          for (const link of candidates) {
+            const entry = (projectDocuments.get(scope.project.id) ?? []).find((d) => d.meta.id === link.storedFileId);
+            if (!entry) continue;
+            const allowed =
+              canAccessDocumentCategory(scope.member, entry.meta.category, false) &&
+              (!(entry.meta.isCustomerIdentitySensitive || isCustomerIdentityDoc(scope.project.id, entry.meta.id)) ||
+                canReadCustomers);
+            if (!allowed) {
+              hiddenCount += 1;
+              continue;
+            }
+            visible.push(link);
+          }
+          if (hiddenCount > 0) {
+            addAudit(
+              'DOCUMENT_LINK_ACCESS_DENIED',
+              'Security',
+              `Unauthorized document-link reverse lookup by '${currentUser.username}' on project '${scope.project.code}' (${hiddenCount} link(s) hidden).`,
+              currentUser,
+              'DocumentLink',
+              scope.project.id
+            );
+          }
+          return sendJson(res, 200, visible, { 'Cache-Control': 'no-store' });
         }
 
         // Audit

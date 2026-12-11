@@ -28,3 +28,36 @@ public sealed record ProjectDocumentDto(
     DateTimeOffset? ArchivedAtUtc,
     DateTimeOffset? RestoredAtUtc,
     string? RetentionClass);
+
+// P2-02: typed document links. Exactly one target id must be present; the role
+// decides which typed target is valid.
+public sealed record CreateDocumentLinkRequest(
+    string? LinkRole,
+    Guid? ReservationId,
+    Guid? SalesContractId,
+    Guid? ContractVersionId,
+    Guid? MilestoneEvidenceId,
+    Guid? PaymentReceiptId,
+    Guid? PartyId);
+
+public sealed record SupersedeDocumentLinkRequest(string? Reason);
+
+public sealed record DocumentLinkDto(
+    Guid Id,
+    Guid ProjectId,
+    Guid StoredFileId,
+    string StoredFileName,
+    string StoredFileLifecycleState,
+    string LinkRole,
+    Guid? ReservationId,
+    Guid? SalesContractId,
+    Guid? ContractVersionId,
+    Guid? MilestoneEvidenceId,
+    Guid? PaymentReceiptId,
+    Guid? PartyId,
+    Guid CreatedByUserId,
+    string CreatedByFullName,
+    DateTimeOffset CreatedAtUtc,
+    DateTimeOffset? SupersededAtUtc,
+    Guid? SupersededByUserId,
+    string? SupersedeReason);

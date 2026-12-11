@@ -41,6 +41,17 @@ public sealed partial class ApplicationSecurityAndFoundationTests
         public Task<bool> IsCustomerIdentityDocumentAsync(Guid projectId, Guid fileId, CancellationToken ct = default)
             => _inner.IsCustomerIdentityDocumentAsync(projectId, fileId, ct);
         public Task AddAsync(StoredFile file, CancellationToken ct = default) => _inner.AddAsync(file, ct);
+        public Task AddLinkAsync(DocumentLink link, CancellationToken ct = default) => _inner.AddLinkAsync(link, ct);
+        public Task<DocumentLink?> GetLinkAsync(Guid projectId, Guid linkId, CancellationToken ct = default)
+            => _inner.GetLinkAsync(projectId, linkId, ct);
+        public Task<IReadOnlyList<DocumentLink>> ListLinksAsync(Guid projectId, Guid fileId, bool includeSuperseded, CancellationToken ct = default)
+            => _inner.ListLinksAsync(projectId, fileId, includeSuperseded, ct);
+        public Task<IReadOnlyList<DocumentLink>> ListLinksByTargetAsync(Guid projectId, bool includeSuperseded, string? targetType, Guid? targetId, CancellationToken ct = default)
+            => _inner.ListLinksByTargetAsync(projectId, includeSuperseded, targetType, targetId, ct);
+        public Task<DocumentLink?> FindActiveLinkAsync(Guid fileId, string linkRole, Guid? reservationId, Guid? salesContractId, Guid? contractVersionId, Guid? milestoneEvidenceId, Guid? paymentReceiptId, Guid? partyId, CancellationToken ct = default)
+            => _inner.FindActiveLinkAsync(fileId, linkRole, reservationId, salesContractId, contractVersionId, milestoneEvidenceId, paymentReceiptId, partyId, ct);
+        public Task<bool> ReservationBelongsToProjectAsync(Guid reservationId, Guid projectId, CancellationToken ct = default)
+            => _inner.ReservationBelongsToProjectAsync(reservationId, projectId, ct);
         public Task SaveChangesAsync(CancellationToken ct = default) => throw new IOException("Simulated ambiguous commit.");
     }
 
@@ -393,6 +404,43 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             => Task.FromResult(ProjectCustomers.Any(customer =>
                 customer.ProjectId == projectId && customer.IdentityDocumentStoredFileId == fileId));
         public Task AddAsync(StoredFile file, CancellationToken ct = default) { StoredFiles.Add(file); return Task.CompletedTask; }
+        public List<DocumentLink> DocumentLinks { get; } = new();
+        public List<ProjectSalesReservation> SalesReservations { get; } = new();
+        public Task AddLinkAsync(DocumentLink link, CancellationToken ct = default) { DocumentLinks.Add(link); return Task.CompletedTask; }
+        public Task<DocumentLink?> GetLinkAsync(Guid projectId, Guid linkId, CancellationToken ct = default)
+            => Task.FromResult(DocumentLinks.FirstOrDefault(l => l.Id == linkId && l.ProjectId == projectId));
+        public Task<IReadOnlyList<DocumentLink>> ListLinksAsync(Guid projectId, Guid fileId, bool includeSuperseded, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<DocumentLink>>(DocumentLinks
+                .Where(l => l.ProjectId == projectId && l.StoredFileId == fileId && (includeSuperseded || !l.IsSuperseded))
+                .OrderBy(l => l.CreatedAtUtc).ToList());
+        public Task<IReadOnlyList<DocumentLink>> ListLinksByTargetAsync(Guid projectId, bool includeSuperseded, string? targetType, Guid? targetId, CancellationToken ct = default)
+        {
+            IEnumerable<DocumentLink> query = DocumentLinks
+                .Where(l => l.ProjectId == projectId && (includeSuperseded || !l.IsSuperseded));
+            if (targetType is not null && targetId is not null)
+            {
+                var id = targetId.Value;
+                query = targetType switch
+                {
+                    "reservation" => query.Where(l => l.ReservationId == id),
+                    "salesContract" => query.Where(l => l.SalesContractId == id),
+                    "contractVersion" => query.Where(l => l.ContractVersionId == id),
+                    "milestoneEvidence" => query.Where(l => l.MilestoneEvidenceId == id),
+                    "paymentReceipt" => query.Where(l => l.PaymentReceiptId == id),
+                    "party" => query.Where(l => l.PartyId == id),
+                    _ => throw new DomainException("DOCUMENT_LINK_TARGET_INVALID", "Unknown link target type.")
+                };
+            }
+            return Task.FromResult<IReadOnlyList<DocumentLink>>(query.OrderBy(l => l.CreatedAtUtc).ToList());
+        }
+        public Task<DocumentLink?> FindActiveLinkAsync(Guid fileId, string linkRole, Guid? reservationId, Guid? salesContractId, Guid? contractVersionId, Guid? milestoneEvidenceId, Guid? paymentReceiptId, Guid? partyId, CancellationToken ct = default)
+            => Task.FromResult(DocumentLinks.FirstOrDefault(l =>
+                l.StoredFileId == fileId && l.LinkRole == linkRole && !l.IsSuperseded &&
+                l.ReservationId == reservationId && l.SalesContractId == salesContractId &&
+                l.ContractVersionId == contractVersionId && l.MilestoneEvidenceId == milestoneEvidenceId &&
+                l.PaymentReceiptId == paymentReceiptId && l.PartyId == partyId));
+        public Task<bool> ReservationBelongsToProjectAsync(Guid reservationId, Guid projectId, CancellationToken ct = default)
+            => Task.FromResult(SalesReservations.Any(r => r.Id == reservationId && r.ProjectId == projectId));
         public Task<Party?> GetByIdAsync(Guid partyId, CancellationToken ct = default)
             => Task.FromResult(Parties.FirstOrDefault(party => party.Id == partyId));
         public Task<IReadOnlyList<Party>> SearchDirectoryAsync(string normalizedPrefix, int limit, CancellationToken ct = default)

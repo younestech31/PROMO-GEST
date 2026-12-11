@@ -96,6 +96,62 @@ public sealed class ProjectDocumentsController : ControllerBase
         => Ok(await _documentService.RestoreAsync(
             GetActorUserId(), projectId, fileId, request, GetMetadata(), ct));
 
+    // ===== P2-02 typed document links =====
+
+    [HttpPost("{fileId:guid}/links")]
+    public async Task<ActionResult<DocumentLinkDto>> CreateLink(
+        Guid projectId,
+        Guid fileId,
+        [FromBody] CreateDocumentLinkRequest request,
+        CancellationToken ct)
+    {
+        var link = await _documentService.CreateLinkAsync(
+            GetActorUserId(), projectId, fileId, request, GetMetadata(), ct);
+        return CreatedAtAction(
+            nameof(ListLinks),
+            new { projectId, fileId },
+            link);
+    }
+
+    [HttpGet("{fileId:guid}/links")]
+    public async Task<ActionResult<IReadOnlyList<DocumentLinkDto>>> ListLinks(
+        Guid projectId,
+        Guid fileId,
+        [FromQuery] bool includeSuperseded,
+        CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store, no-cache";
+        Response.Headers.Pragma = "no-cache";
+        var links = await _documentService.ListLinksAsync(
+            GetActorUserId(), projectId, fileId, includeSuperseded, GetMetadata(), ct);
+        return Ok(links);
+    }
+
+    [HttpPost("{fileId:guid}/links/{linkId:guid}/supersede")]
+    public async Task<ActionResult<DocumentLinkDto>> SupersedeLink(
+        Guid projectId,
+        Guid fileId,
+        Guid linkId,
+        [FromBody] SupersedeDocumentLinkRequest request,
+        CancellationToken ct)
+        => Ok(await _documentService.SupersedeLinkAsync(
+            GetActorUserId(), projectId, fileId, linkId, request, GetMetadata(), ct));
+
+    [HttpGet("/api/projects/{projectId:guid}/links")]
+    public async Task<ActionResult<IReadOnlyList<DocumentLinkDto>>> ListLinksByTarget(
+        Guid projectId,
+        [FromQuery] string? targetType,
+        [FromQuery] Guid? targetId,
+        [FromQuery] bool includeSuperseded,
+        CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store, no-cache";
+        Response.Headers.Pragma = "no-cache";
+        var links = await _documentService.ListLinksByTargetAsync(
+            GetActorUserId(), projectId, targetType, targetId, includeSuperseded, GetMetadata(), ct);
+        return Ok(links);
+    }
+
     [HttpDelete("{fileId:guid}")]
     public IActionResult Delete(Guid projectId, Guid fileId)
     {

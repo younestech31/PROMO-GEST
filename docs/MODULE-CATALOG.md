@@ -1,4 +1,13 @@
-## Current operating checkpoint — PR #366 merged; Phase 2 first-batch design documents delivered under D-016 — 11 December 2026
+## Current operating checkpoint — PR #365 merged; P2-01 K-Min metadata and soft-archive lifecycle implemented — 11 December 2026
+
+- **Verified live source:** GitHub `main` is now `4a8ef74f396f4fa0c4ca618250c3eb1ced1f00ba`, the merge of [PR #365](https://github.com/younestech31/PROMO-GEST/pull/365) (11 December 2026), whose recorded checks all passed (8/8).
+- **P2-01 first vertical slice (technical coding authorized by D-016):** the K-Min metadata edit, reclassification capability gates and soft-archive/restore lifecycle are implemented end to end — additive `stored_files` migration (`lifecycle_state`, retention/archive/restore metadata with backfill and check constraints), `PUT /api/projects/{id}/documents/{fileId}`, `POST .../archive`, `POST .../restore`, `GET ...?includeArchived=`, `DELETE` → 405 `FILE_HARD_DELETE_NOT_SUPPORTED`, audited denial paths, and the P2-01 §11 test matrix (domain, application and PostgreSQL 18 integration). No statutory rule is encoded; every legal rule remains **PROPOSED — pending P2-03 sign-off**. The bilingual K-Min UI acceptance slice remains open and is recorded as pending in the Manual Verification Register.
+- **Owner decision D-016 (11 December 2026) stands:** Phase 1 frozen (deferred, not completed), Phase 2 delivery authorized; the P2-03 qualified Algerian legal/notarial sign-off is a hard gate before any statutory rule is encoded; the 3 December 2026 no-AI-product-functionality decision stands; no production deployment or release is authorized.
+- This checkpoint supersedes the PR #366 checkpoint below; earlier checkpoints remain historical context and are not the current repository baseline.
+
+---
+
+## Historical operating checkpoint — PR #366 merged; Phase 2 first-batch design documents delivered under D-016 — 11 December 2026
 
 - **Verified live source:** GitHub `main` is now `0614b487ffcf9744b886ad47cedfeca5b6c70af5`, the merge of [PR #366](https://github.com/younestech31/PROMO-GEST/pull/366) (11 December 2026), whose recorded checks all passed (8/8).
 - **Phase 2 first batch (documentation only):** `P2-01-KMIN-METADATA-LIFECYCLE.md`, `P2-02-DOCUMENT-LINK-ACCESS.md` and `P2-03-LEGAL-REVIEW-PACKAGE.md` (plus its Arabic operator copy) now specify the K-Min metadata/soft-archive lifecycle, `DocumentLink` typed links with access isolation, and the Algerian practitioner review package. No code, schema, permission or runtime change is included; every statutory rule remains **PROPOSED — pending P2-03 sign-off**.
@@ -518,7 +527,7 @@ All 12 functional ERP domains required by PROMO GEST, mapped strictly using the 
 | **H** | Construction Works & Chantier Tracking | `PLANNED` *(bilingual UI shell column previews only; zero backend workflow)* | Domains B, D, **K-Min** |
 | **I** | Procurement, Suppliers & Inventory | `PLANNED` *(bilingual UI shell column previews only; zero backend workflow)* | Domains B, D, H |
 | **J** | Algerian SCF Accounting & Tax | `PLANNED` *(bilingual UI shell column previews only; zero hardcoded tax rates; CPA sign-off required)* | Domains A, F, G, H, I |
-| **K** | Document Management & Archiving (**K-Min** upload/download active; **K-Min finish** & **K-Full** planned) | `PARTIALLY_IMPLEMENTED` | Domain A, B |
+| **K** | Document Management & Archiving (**K-Min** upload/download + metadata edit & soft-archive lifecycle active; `DocumentLink` (**K-Min finish**) & **K-Full** planned) | `PARTIALLY_IMPLEMENTED` | Domain A, B |
 | **L** | Reporting, Dashboards & Control | `PARTIALLY_IMPLEMENTED` | All active modules |
 
 ---
@@ -608,7 +617,7 @@ Promoter commitments must strictly distinguish **four separate record types** (n
 - **Scope:** SCF Classes 1–7 chart of accounts, double-entry balanced journals (`Debit == Credit` in DZD `numeric(18,2)`), fiscal periods & locks, non-destructive reversals (*extourne*), and separated `TaxEvent` tracking (statutory VAT/IBS/TAP/IRG rules and rates remain parameterized and **never hardcoded in the UI** pending CPA approval).
 
 ### K. Document Management & Archiving (`PARTIALLY_IMPLEMENTED` — Two-Stage Split)
-- **Frontend surface:** `ProjectDocumentsModal.tsx` (`K-Min` upload, category/description, list, and SHA-256 download) paired with planned sub-screen placeholders in `moduleCatalog.ts` separating active `K-Min` upload/list/download from planned metadata/soft-archive, `DocumentLink`, and `K-Full` retention workflows.
+- **Frontend surface:** `ProjectDocumentsModal.tsx` (`K-Min` upload, category/description, list, and SHA-256 download) paired with sub-screen placeholders in `moduleCatalog.ts` separating active `K-Min` upload/list/download and the implemented metadata/soft-archive lifecycle (P2-01 first slice: backend + Vite preview parity; bilingual UI sub-tabs pending) from planned `DocumentLink` and `K-Full` retention workflows.
 Resolves the former catalog vs roadmap dependency conflict by splitting Module K cleanly into **two explicit tiers**:
 1. **`K-Min` (Active upload/list/download verified; metadata/soft-archive/`DocumentLink` planned pre-Phase 2):**
    - **Current Reality (`IMPLEMENTED_AND_VERIFIED` for upload/list/download):** `stored_files` (`GET/POST /api/projects/{id}/documents`, `GET .../download`), `LocalFileStorageService`, SHA-256 verification on upload/download, whitelist (`pdf`, images, Office docs, txt/csv, max 25 MiB file-content limit inside the 26 MiB endpoint `[RequestSizeLimit]` and 30,000,000-byte Kestrel cap), capability category scoping, and `customers.read` KYC isolation (also mirrored in `dev-api-middleware.ts`).

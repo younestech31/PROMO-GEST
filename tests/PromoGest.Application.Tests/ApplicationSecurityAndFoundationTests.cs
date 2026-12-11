@@ -32,8 +32,8 @@ public sealed partial class ApplicationSecurityAndFoundationTests
     {
         private readonly IProjectDocumentRepository _inner;
         public FailingDocumentSaveRepository(IProjectDocumentRepository inner) => _inner = inner;
-        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, CancellationToken ct = default)
-            => _inner.ListProjectDocumentsAsync(projectId, ct);
+        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, bool includeArchived, CancellationToken ct = default)
+            => _inner.ListProjectDocumentsAsync(projectId, includeArchived, ct);
         public Task<StoredFile?> GetProjectDocumentAsync(Guid projectId, Guid fileId, CancellationToken ct = default)
             => _inner.GetProjectDocumentAsync(projectId, fileId, ct);
         public Task<IReadOnlySet<Guid>> ListCustomerIdentityDocumentIdsAsync(Guid projectId, CancellationToken ct = default)
@@ -370,10 +370,11 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 (!excludeCustomerId.HasValue || customer.Id != excludeCustomerId.Value)));
         public Task AddCustomerAsync(ProjectCustomer customer, CancellationToken ct = default) { ProjectCustomers.Add(customer); return Task.CompletedTask; }
         public Task AddInteractionAsync(CustomerInteraction interaction, CancellationToken ct = default) { CustomerInteractions.Add(interaction); return Task.CompletedTask; }
-        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, CancellationToken ct = default)
+        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, bool includeArchived, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<ProjectDocumentListItem>>(
                 StoredFiles
-                    .Where(file => file.Scope == StoredFileScope.Project && file.ProjectId == projectId)
+                    .Where(file => file.Scope == StoredFileScope.Project && file.ProjectId == projectId &&
+                          (includeArchived || file.LifecycleState == StoredFileLifecycleState.Active))
                     .OrderByDescending(file => file.CreatedAtUtc)
                     .Select(file => new ProjectDocumentListItem(
                         file,
@@ -2153,11 +2154,11 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             store.ProjectCustomers.Add(customer);
 
             // VIEWER lacks files.read and is denied listing and download
-            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.ListAsync(viewerUser.Id, project.Id, meta));
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.ListAsync(viewerUser.Id, project.Id, includeArchived: false, meta));
             await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.GetDownloadAsync(viewerUser.Id, project.Id, generalDoc.Id, meta));
 
             // FinanceOfficer (CanViewFinancials + CanManageDocuments) sees Financial, Legal, Engineering, Other, NOT Commercial
-            var financeList = await docSvc.ListAsync(financeUser.Id, project.Id, meta);
+            var financeList = await docSvc.ListAsync(financeUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(financeList, d => d.Id == financialDoc.Id);
             Assert.Contains(financeList, d => d.Id == legalDoc.Id);
             Assert.Contains(financeList, d => d.Id == generalDoc.Id);
@@ -2169,7 +2170,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
 
             // SiteEngineer (CanManageConstruction + CanManageDocuments, no CanViewFinancials, no customers.read)
             // sees Engineering, Legal, Other, NOT Financial or Commercial
-            var siteList = await docSvc.ListAsync(siteUser.Id, project.Id, meta);
+            var siteList = await docSvc.ListAsync(siteUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(siteList, d => d.Id == engineeringDoc.Id);
             Assert.Contains(siteList, d => d.Id == legalDoc.Id);
             Assert.DoesNotContain(siteList, d => d.Id == financialDoc.Id);
@@ -2195,7 +2196,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             store.Parties.Add(party2);
             store.ProjectCustomers.Add(customer2);
 
-            var siteListAfter = await docSvc.ListAsync(siteUser.Id, project.Id, meta);
+            var siteListAfter = await docSvc.ListAsync(siteUser.Id, project.Id, includeArchived: false, meta);
             Assert.DoesNotContain(siteListAfter, d => d.Id == disguisedIdDoc.Id);
             var piiDenied = await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.GetDownloadAsync(siteUser.Id, project.Id, disguisedIdDoc.Id, meta));
             Assert.Equal("PROJECT_DOCUMENT_ACCESS_DENIED", piiDenied.Code);
@@ -2205,7 +2206,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 entry.TargetEntityId == disguisedIdDoc.Id.ToString());
 
             // CommercialManager (CanManageSales + CanManageDocuments + customers.read) CAN list and download both customer identity documents
-            var commList = await docSvc.ListAsync(commUser.Id, project.Id, meta);
+            var commList = await docSvc.ListAsync(commUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(commList, d => d.Id == customerIdDoc.Id);
             Assert.Contains(commList, d => d.Id == disguisedIdDoc.Id);
             var commDownload = await docSvc.GetDownloadAsync(commUser.Id, project.Id, disguisedIdDoc.Id, meta);
@@ -2215,13 +2216,13 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             // P1-08 owner decision: reading is narrowed separately from management.
             // Actors holding CanManageDocuments read Permits (construction_or_documents)
             // and Correspondence/Other (documents_only).
-            var financeSeesNarrowed = await docSvc.ListAsync(financeUser.Id, project.Id, meta);
+            var financeSeesNarrowed = await docSvc.ListAsync(financeUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(financeSeesNarrowed, d => d.Id == permitsDoc.Id);
             Assert.Contains(financeSeesNarrowed, d => d.Id == correspondenceDoc.Id);
-            var siteSeesNarrowed = await docSvc.ListAsync(siteUser.Id, project.Id, meta);
+            var siteSeesNarrowed = await docSvc.ListAsync(siteUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(siteSeesNarrowed, d => d.Id == permitsDoc.Id);
             Assert.Contains(siteSeesNarrowed, d => d.Id == correspondenceDoc.Id);
-            var commSeesNarrowed = await docSvc.ListAsync(commUser.Id, project.Id, meta);
+            var commSeesNarrowed = await docSvc.ListAsync(commUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(commSeesNarrowed, d => d.Id == permitsDoc.Id);
             Assert.Contains(commSeesNarrowed, d => d.Id == correspondenceDoc.Id);
 
@@ -2237,7 +2238,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 new AssignProjectMemberRequest(constructionOnlyUser.Id, nameof(ProjectRole.SiteSupervisor), false, false, true, false),
                 meta);
 
-            var constructionOnlyList = await docSvc.ListAsync(constructionOnlyUser.Id, project.Id, meta);
+            var constructionOnlyList = await docSvc.ListAsync(constructionOnlyUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(constructionOnlyList, d => d.Id == permitsDoc.Id);
             Assert.DoesNotContain(constructionOnlyList, d => d.Id == correspondenceDoc.Id);
             Assert.DoesNotContain(constructionOnlyList, d => d.Id == generalDoc.Id);
@@ -2259,7 +2260,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 project.Id,
                 new AssignProjectMemberRequest(siteUser.Id, nameof(ProjectRole.ProjectManager), false, true, true, true),
                 meta);
-            var managerFinancialListDenied = await docSvc.ListAsync(siteUser.Id, project.Id, meta);
+            var managerFinancialListDenied = await docSvc.ListAsync(siteUser.Id, project.Id, includeArchived: false, meta);
             Assert.DoesNotContain(managerFinancialListDenied, item => item.Id == financialDoc.Id);
             Assert.Contains(store.AuditLogs, entry =>
                 entry.EventType == "ACCESS_DENIED" &&
@@ -2272,7 +2273,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
 
             // P1-07 is read-only: preserve existing ProjectManager Financial upload behavior.
             var managerUploadedFinancialDoc = await UploadTextAsync(siteUser.Id, "pm-upload.txt", "Financial");
-            var adminDocumentList = await docSvc.ListAsync(init.SystemAdminUserId, project.Id, meta);
+            var adminDocumentList = await docSvc.ListAsync(init.SystemAdminUserId, project.Id, includeArchived: true, meta);
             Assert.Contains(adminDocumentList, item => item.Id == managerUploadedFinancialDoc.Id);
 
             // Granting the explicit capability restores Financial list and download access.
@@ -2281,7 +2282,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 project.Id,
                 new AssignProjectMemberRequest(siteUser.Id, nameof(ProjectRole.ProjectManager), true, true, true, true),
                 meta);
-            var managerFinancialListAllowed = await docSvc.ListAsync(siteUser.Id, project.Id, meta);
+            var managerFinancialListAllowed = await docSvc.ListAsync(siteUser.Id, project.Id, includeArchived: false, meta);
             Assert.Contains(managerFinancialListAllowed, item => item.Id == financialDoc.Id);
             Assert.Contains(managerFinancialListAllowed, item => item.Id == managerUploadedFinancialDoc.Id);
             var managerFinancialDownloadAllowed = await docSvc.GetDownloadAsync(siteUser.Id, project.Id, financialDoc.Id, meta);
@@ -2300,7 +2301,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 project.Id,
                 new AssignProjectMemberRequest(pmNoCap.Id, nameof(ProjectRole.ProjectManager), false, false, false, false),
                 meta);
-            var pmNoCapList = await docSvc.ListAsync(pmNoCap.Id, project.Id, meta);
+            var pmNoCapList = await docSvc.ListAsync(pmNoCap.Id, project.Id, includeArchived: false, meta);
             Assert.DoesNotContain(pmNoCapList, d => d.Id == permitsDoc.Id);
             Assert.DoesNotContain(pmNoCapList, d => d.Id == correspondenceDoc.Id);
             Assert.DoesNotContain(pmNoCapList, d => d.Id == generalDoc.Id);
@@ -2313,7 +2314,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 init.SystemAdminUserId,
                 new CreateEmployeeRequest("finance.outsider", "Finance Outsider", "finance.outsider@elbahdja.dz", null, "StrongPass123", "fr", new[] { Role.FinanceOfficerCode }),
                 meta);
-            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.ListAsync(outsiderUser.Id, project.Id, meta));
+            await Assert.ThrowsAsync<ForbiddenDomainException>(() => docSvc.ListAsync(outsiderUser.Id, project.Id, includeArchived: false, meta));
             await Assert.ThrowsAsync<ForbiddenDomainException>(() =>
                 docSvc.GetDownloadAsync(outsiderUser.Id, project.Id, financialDoc.Id, meta));
 

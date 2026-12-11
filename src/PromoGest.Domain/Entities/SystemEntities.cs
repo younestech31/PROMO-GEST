@@ -121,16 +121,77 @@ public sealed class StoredFile : BaseEntity
     public StoredFileScope Scope { get; private set; }
     public Guid? ProjectId { get; private set; }
     public Guid UploadedByUserId { get; private set; }
+    public StoredFileLifecycleState LifecycleState { get; private set; } = StoredFileLifecycleState.Active;
+    public string? RetentionClass { get; private set; }
+    public DateTimeOffset? ArchivedAtUtc { get; private set; }
+    public Guid? ArchivedByUserId { get; private set; }
+    public string? ArchiveReason { get; private set; }
+    public DateTimeOffset? RestoredAtUtc { get; private set; }
+    public Guid? RestoredByUserId { get; private set; }
+    public string? RestoreReason { get; private set; }
 
     // Called before a new file is persisted. Unspecified uploads remain restricted.
     public void ClassifyNewUpload(bool isIdentity) => IsCustomerIdentitySensitive = isIdentity;
 
     public void ReviewLegacySensitivity(bool isIdentity, DateTimeOffset nowUtc)
     {
+        if (LifecycleState == StoredFileLifecycleState.Archived)
+            throw new ConflictDomainException("FILE_ARCHIVED_METADATA_FROZEN", "Archived documents cannot change sensitivity classification. Restore the document first.");
         if (!RequiresSensitivityReview)
             throw new ConflictDomainException("FILE_SENSITIVITY_ALREADY_REVIEWED", "This document has already been classified.");
         IsCustomerIdentitySensitive = isIdentity;
         RequiresSensitivityReview = false;
+        Touch(nowUtc);
+    }
+
+    // P2-01: description and retention-class edits. Bytes metadata is never touched here.
+    public void UpdateMetadata(string? description, string? retentionClass, DateTimeOffset nowUtc)
+    {
+        if (description is not null && description.Trim().Length > 500)
+            throw new DomainException("FILE_DESCRIPTION_TOO_LONG", "Document description must not exceed 500 characters.");
+        if (retentionClass is not null && retentionClass.Trim().Length > 64)
+            throw new DomainException("FILE_RETENTION_CLASS_INVALID", "Retention class must not exceed 64 characters.");
+        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        RetentionClass = string.IsNullOrWhiteSpace(retentionClass) ? null : retentionClass.Trim();
+        Touch(nowUtc);
+    }
+
+    // P2-01: category reclassification. The caller enforces the target-category capability gate.
+    public void Reclassify(string category, DateTimeOffset nowUtc)
+    {
+        if (LifecycleState == StoredFileLifecycleState.Archived)
+            throw new ConflictDomainException("FILE_ARCHIVED_METADATA_FROZEN", "Archived documents cannot be reclassified. Restore the document first.");
+        if (string.IsNullOrWhiteSpace(category) || category.Trim().Length > 40)
+            throw new DomainException("FILE_CATEGORY_INVALID", "A valid document category is required.");
+        Category = category.Trim();
+        Touch(nowUtc);
+    }
+
+    // P2-01: soft archive. File bytes stay on disk and are never rewritten.
+    public void Archive(Guid actorUserId, string? reason, DateTimeOffset nowUtc)
+    {
+        if (LifecycleState == StoredFileLifecycleState.Archived)
+            throw new ConflictDomainException("FILE_ALREADY_ARCHIVED", "This document is already archived.");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500)
+            throw new DomainException("FILE_ARCHIVE_REASON_REQUIRED", "An archive reason is required.");
+        LifecycleState = StoredFileLifecycleState.Archived;
+        ArchivedAtUtc = nowUtc;
+        ArchivedByUserId = actorUserId;
+        ArchiveReason = reason.Trim();
+        Touch(nowUtc);
+    }
+
+    // P2-01: restore. One restore per archive episode; history is append-only in audit_logs.
+    public void Restore(Guid actorUserId, string? reason, DateTimeOffset nowUtc)
+    {
+        if (LifecycleState != StoredFileLifecycleState.Archived)
+            throw new ConflictDomainException("FILE_NOT_ARCHIVED", "Only archived documents can be restored.");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500)
+            throw new DomainException("FILE_RESTORE_REASON_REQUIRED", "A restore reason is required.");
+        LifecycleState = StoredFileLifecycleState.Active;
+        RestoredAtUtc = nowUtc;
+        RestoredByUserId = actorUserId;
+        RestoreReason = reason.Trim();
         Touch(nowUtc);
     }
 

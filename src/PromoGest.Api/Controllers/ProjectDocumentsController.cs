@@ -20,11 +20,14 @@ public sealed class ProjectDocumentsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ProjectDocumentDto>>> List(Guid projectId, CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<ProjectDocumentDto>>> List(
+        Guid projectId,
+        [FromQuery] bool includeArchived,
+        CancellationToken ct)
     {
         Response.Headers.CacheControl = "no-store, no-cache";
         Response.Headers.Pragma = "no-cache";
-        var documents = await _documentService.ListAsync(GetActorUserId(), projectId, GetMetadata(), ct);
+        var documents = await _documentService.ListAsync(GetActorUserId(), projectId, includeArchived, GetMetadata(), ct);
         return Ok(documents);
     }
 
@@ -64,6 +67,48 @@ public sealed class ProjectDocumentsController : ControllerBase
     {
         await _documentService.ReviewSensitivityAsync(GetActorUserId(), projectId, fileId, request, GetMetadata(), ct);
         return NoContent();
+    }
+
+    [HttpPut("{fileId:guid}")]
+    public async Task<ActionResult<ProjectDocumentDto>> UpdateMetadata(
+        Guid projectId,
+        Guid fileId,
+        [FromBody] UpdateProjectDocumentMetadataRequest request,
+        CancellationToken ct)
+        => Ok(await _documentService.UpdateMetadataAsync(
+            GetActorUserId(), projectId, fileId, request, GetMetadata(), ct));
+
+    [HttpPost("{fileId:guid}/archive")]
+    public async Task<ActionResult<ProjectDocumentDto>> Archive(
+        Guid projectId,
+        Guid fileId,
+        [FromBody] ArchiveProjectDocumentRequest request,
+        CancellationToken ct)
+        => Ok(await _documentService.ArchiveAsync(
+            GetActorUserId(), projectId, fileId, request, GetMetadata(), ct));
+
+    [HttpPost("{fileId:guid}/restore")]
+    public async Task<ActionResult<ProjectDocumentDto>> Restore(
+        Guid projectId,
+        Guid fileId,
+        [FromBody] RestoreProjectDocumentRequest request,
+        CancellationToken ct)
+        => Ok(await _documentService.RestoreAsync(
+            GetActorUserId(), projectId, fileId, request, GetMetadata(), ct));
+
+    [HttpDelete("{fileId:guid}")]
+    public IActionResult Delete(Guid projectId, Guid fileId)
+    {
+        // P2-01 §9: the API surface intentionally hard-rejects document deletion.
+        // Retention is lifecycle-based (archive + retention class), never hard delete.
+        Response.Headers.Allow = "GET, POST, PUT";
+        return StatusCode(
+            StatusCodes.Status405MethodNotAllowed,
+            new
+            {
+                code = "FILE_HARD_DELETE_NOT_SUPPORTED",
+                message = "Documents cannot be hard deleted. Archive the document instead."
+            });
     }
 
     [HttpGet("{fileId:guid}/download")]

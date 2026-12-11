@@ -1172,6 +1172,19 @@ namespace PromoGest.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ArchiveReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("archive_reason");
+
+                    b.Property<DateTimeOffset?>("ArchivedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at_utc");
+
+                    b.Property<Guid?>("ArchivedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("archived_by_user_id");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -1202,6 +1215,12 @@ namespace PromoGest.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_customer_identity_sensitive");
 
+                    b.Property<string>("LifecycleState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("lifecycle_state");
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -1215,6 +1234,24 @@ namespace PromoGest.Infrastructure.Persistence.Migrations
                     b.Property<bool>("RequiresSensitivityReview")
                         .HasColumnType("boolean")
                         .HasColumnName("requires_sensitivity_review");
+
+                    b.Property<string>("RestoreReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("restore_reason");
+
+                    b.Property<DateTimeOffset?>("RestoredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("restored_at_utc");
+
+                    b.Property<Guid?>("RestoredByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("restored_by_user_id");
+
+                    b.Property<string>("RetentionClass")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("retention_class");
 
                     b.Property<string>("Scope")
                         .IsRequired()
@@ -1260,7 +1297,13 @@ namespace PromoGest.Infrastructure.Persistence.Migrations
 
                     b.ToTable("stored_files", null, t =>
                         {
+                            t.HasCheckConstraint("ck_stored_files_archive_fields", "lifecycle_state <> 'Archived' OR (archived_at_utc IS NOT NULL AND archived_by_user_id IS NOT NULL AND archive_reason IS NOT NULL)");
+
                             t.HasCheckConstraint("ck_stored_files_category", "category IN ('Legal', 'LandAndTitle', 'Permits', 'Plans', 'Engineering', 'Commercial', 'Financial', 'Correspondence', 'Other')");
+
+                            t.HasCheckConstraint("ck_stored_files_lifecycle_state", "lifecycle_state IN ('Active', 'Archived')");
+
+                            t.HasCheckConstraint("ck_stored_files_restore_fields", "restored_at_utc IS NULL OR (restored_by_user_id IS NOT NULL AND restore_reason IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_stored_files_review_restricted", "NOT requires_sensitivity_review OR is_customer_identity_sensitive");
 

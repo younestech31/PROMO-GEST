@@ -1,4 +1,13 @@
-## Current operating checkpoint — PR #364 merged; Phase 1 frozen and Phase 2 delivery authorized by owner decision D-016 — 11 December 2026
+## Current operating checkpoint — PR #366 merged; Phase 2 first-batch design documents delivered under D-016 — 11 December 2026
+
+- **Verified live source:** GitHub `main` is now `0614b487ffcf9744b886ad47cedfeca5b6c70af5`, the merge of [PR #366](https://github.com/younestech31/PROMO-GEST/pull/366) (11 December 2026), whose recorded checks all passed (8/8).
+- **Phase 2 first batch (documentation only):** `P2-01-KMIN-METADATA-LIFECYCLE.md`, `P2-02-DOCUMENT-LINK-ACCESS.md` and `P2-03-LEGAL-REVIEW-PACKAGE.md` (plus its Arabic operator copy) now specify the K-Min metadata/soft-archive lifecycle, `DocumentLink` typed links with access isolation, and the Algerian practitioner review package. No code, schema, permission or runtime change is included; every statutory rule remains **PROPOSED — pending P2-03 sign-off**.
+- **Owner decision D-016 (11 December 2026) stands:** Phase 1 frozen (deferred, not completed), Phase 2 delivery authorized; the P2-03 qualified Algerian legal/notarial sign-off is a hard gate before any statutory rule is encoded; the 3 December 2026 no-AI-product-functionality decision stands; no production deployment or release is authorized.
+- This checkpoint supersedes the PR #364 checkpoint below; earlier checkpoints remain historical context and are not the current repository baseline.
+
+---
+
+## Historical operating checkpoint — PR #364 merged; Phase 1 frozen and Phase 2 delivery authorized by owner decision D-016 — 11 December 2026
 
 - **Verified live source:** GitHub `main` is now `0ee6fe7693738df4ebcb3aae4ae80c93de714b49`, the merge of [PR #364](https://github.com/younestech31/PROMO-GEST/pull/364) (4 December 2026), whose recorded checks all passed.
 - **Owner decision D-016 (11 December 2026):** the product owner directed that Phase 1 be frozen and Phase 2 delivery begin. Full record: [DECISION-LOG.md](DECISION-LOG.md) (D-016) and [PHASE-2-SCOPE-AND-SEQUENCE.md](PHASE-2-SCOPE-AND-SEQUENCE.md).

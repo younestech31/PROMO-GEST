@@ -1,4 +1,14 @@
-## Current operating checkpoint — PR #362 merged; canonical baseline synchronized — 4 December 2026
+## Current operating checkpoint — PR #364 merged; Phase 1 frozen and Phase 2 delivery authorized by owner decision D-016 — 11 December 2026
+
+- **Verified live source:** GitHub `main` is now `0ee6fe7693738df4ebcb3aae4ae80c93de714b49`, the merge of [PR #364](https://github.com/younestech31/PROMO-GEST/pull/364) (4 December 2026), whose recorded checks all passed.
+- **Owner decision D-016 (11 December 2026):** the product owner directed that Phase 1 be frozen and Phase 2 delivery begin. Full record: [DECISION-LOG.md](DECISION-LOG.md) (D-016) and [PHASE-2-SCOPE-AND-SEQUENCE.md](PHASE-2-SCOPE-AND-SEQUENCE.md).
+- **Freeze truth boundary:** freezing is not completion. P1-11, P1-14, P1-16, P1-25, P1-36 and P1-38 keep their recorded In Review / Blocked states and the P1-05 phase-closure record stays Blocked / Not Started; all are deferred, not closed, and their outstanding operational-acceptance evidence remains an open residual-risk register in D-016. The Manual Verification Register is unchanged.
+- **Phase 2 boundary:** documentation, design and implementation of P2-01 through P2-06 are authorized. The P2-03 qualified Algerian legal/notarial sign-off remains a hard gate before any statutory rule is encoded; the 3 December 2026 owner decision (no AI-driven product functionality) stands; no production deployment or release is authorized.
+- This checkpoint supersedes the PR #362 checkpoint below; earlier checkpoints remain historical context and are not the current repository baseline.
+
+---
+
+## Historical operating checkpoint — PR #362 merged; canonical baseline synchronized — 4 December 2026
 
 - **Verified live source:** GitHub `main` is now `2f9d79e641dc61b3bfe048332846e86652b0ec89`, the squash merge of [PR #362](https://github.com/younestech31/PROMO-GEST/pull/362). Branch metadata reports `protected=true`; the five required protection contexts remain enforced.
 - **PR #362 exact-head verification:** head `25448f904186a48473b43cbe2395539d361e6942`; CI [47410478803](https://github.com/younestech31/PROMO-GEST/actions/runs/47410478803) passed all 6 jobs, including the five protected-main contexts and Production HTTPS evidence export. CodeQL [47410478783](https://github.com/younestech31/PROMO-GEST/actions/runs/47410478783) passed 2/2 (C# and JavaScript/TypeScript).

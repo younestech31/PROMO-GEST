@@ -161,12 +161,13 @@ public sealed class StoredFileLifecycleTests
         // The columns keep only the current episode; audit_logs keeps the full history.
         Assert.Equal("Superseded revision", file.ArchiveReason);
 
+        // A second restore without a new archive episode must fail.
+        var doubleRestore = Assert.Throws<ConflictDomainException>(
+            () => file.Restore(ActorId, "again", FixedNow.AddMinutes(15)));
+        Assert.Equal("FILE_NOT_ARCHIVED", doubleRestore.Code);
+
         file.Archive(ActorId, "Second archive episode", FixedNow.AddMinutes(20));
         Assert.Equal("Second archive episode", file.ArchiveReason);
-
-        var doubleRestore = Assert.Throws<ConflictDomainException>(
-            () => file.Restore(ActorId, "again", FixedNow.AddMinutes(30)));
-        Assert.Equal("FILE_NOT_ARCHIVED", doubleRestore.Code);
     }
 
     [Fact]

@@ -401,8 +401,10 @@ export const apiClient = {
       body: JSON.stringify(payload),
     }),
 
-  listProjectDocuments: (projectId: string) =>
-    requestJson<ProjectDocumentDto[]>(`/api/projects/${encodeURIComponent(projectId)}/documents`, { method: 'GET', cache: 'no-store' }),
+  listProjectDocuments: (projectId: string, includeArchived = false) =>
+    requestJson<ProjectDocumentDto[]>(
+      `/api/projects/${encodeURIComponent(projectId)}/documents${includeArchived ? '?includeArchived=true' : ''}`,
+      { method: 'GET', cache: 'no-store' }),
 
   uploadProjectDocument: (projectId: string, form: FormData) =>
     requestJson<ProjectDocumentDto>(`/api/projects/${encodeURIComponent(projectId)}/documents`, {
@@ -414,6 +416,28 @@ export const apiClient = {
     requestJson<void>(`/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/sensitivity-review`, {
       method: 'POST',
       body: JSON.stringify({ isCustomerIdentitySensitive, expectedConcurrencyStamp }),
+    }),
+
+  updateProjectDocumentMetadata: (
+    projectId: string,
+    fileId: string,
+    payload: { description?: string | null; category?: string | null; retentionClass?: string | null; expectedConcurrencyStamp: string },
+  ) =>
+    requestJson<ProjectDocumentDto>(`/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  archiveProjectDocument: (projectId: string, fileId: string, reason: string, expectedConcurrencyStamp: string) =>
+    requestJson<ProjectDocumentDto>(`/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/archive`, {
+      method: 'POST',
+      body: JSON.stringify({ reason, expectedConcurrencyStamp }),
+    }),
+
+  restoreProjectDocument: (projectId: string, fileId: string, reason: string, expectedConcurrencyStamp: string) =>
+    requestJson<ProjectDocumentDto>(`/api/projects/${encodeURIComponent(projectId)}/documents/${encodeURIComponent(fileId)}/restore`, {
+      method: 'POST',
+      body: JSON.stringify({ reason, expectedConcurrencyStamp }),
     }),
 
   downloadProjectDocument: (projectId: string, fileId: string) =>

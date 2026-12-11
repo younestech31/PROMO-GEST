@@ -892,6 +892,54 @@ const API_ERROR_MESSAGES: Record<string, { ar: string; fr: string }> = {
     ar: 'لا يمكن اعتبار وثيقة هوية مرتبطة وثيقة عامة.',
     fr: 'Une pièce d’identité liée ne peut pas être classifiée comme document général.',
   },
+  FILE_STALE_METADATA_UPDATE: {
+    ar: 'تم تعديل هذه الوثيقة بعد تحميلها. حدّث البيانات ثم أعد المحاولة.',
+    fr: 'Ce document a été modifié après son chargement. Actualisez les données puis réessayez.',
+  },
+  FILE_ARCHIVED_METADATA_FROZEN: {
+    ar: 'الوثائق المؤرشفة مجمّدة. استعدها أولاً قبل أي تعديل.',
+    fr: 'Les documents archivés sont gelés. Restaurez d’abord le document avant toute modification.',
+  },
+  FILE_RECLASSIFY_DENIED: {
+    ar: 'لا تملك صلاحية إعادة تصنيف الوثائق إلى الفئة المطلوبة.',
+    fr: 'Vous n’avez pas le droit de reclassifier les documents dans la catégorie demandée.',
+  },
+  FILE_ARCHIVE_DENIED: {
+    ar: 'لا تملك صلاحية أرشفة الوثائق في هذه الفئة.',
+    fr: 'Vous n’avez pas le droit d’archiver les documents de cette catégorie.',
+  },
+  FILE_RESTORE_DENIED: {
+    ar: 'لا تملك صلاحية استعادة الوثائق في هذه الفئة.',
+    fr: 'Vous n’avez pas le droit de restaurer les documents de cette catégorie.',
+  },
+  FILE_ALREADY_ARCHIVED: {
+    ar: 'هذه الوثيقة مؤرشفة مسبقاً.',
+    fr: 'Ce document est déjà archivé.',
+  },
+  FILE_NOT_ARCHIVED: {
+    ar: 'لا يمكن استعادة وثيقة غير مؤرشفة.',
+    fr: 'Seul un document archivé peut être restauré.',
+  },
+  FILE_ARCHIVE_REASON_REQUIRED: {
+    ar: 'سبب الأرشفة إلزامي.',
+    fr: 'Le motif d’archivage est obligatoire.',
+  },
+  FILE_RESTORE_REASON_REQUIRED: {
+    ar: 'سبب الاستعادة إلزامي.',
+    fr: 'Le motif de restauration est obligatoire.',
+  },
+  FILE_RETENTION_CLASS_INVALID: {
+    ar: 'فئة حفظ الوثيقة غير صالحة.',
+    fr: 'La classe de rétention du document est invalide.',
+  },
+  FILE_ARCHIVE_LIST_FORBIDDEN: {
+    ar: 'عرض الوثائق المؤرشفة يتطلب صلاحية إدارة الوثائق.',
+    fr: 'L’affichage des documents archivés nécessite le droit de gestion des documents.',
+  },
+  FILE_HARD_DELETE_NOT_SUPPORTED: {
+    ar: 'لا يمكن حذف الوثائق نهائياً. استخدم الأرشفة بدلاً من ذلك.',
+    fr: 'La suppression définitive des documents n’est pas prise en charge. Archivez le document à la place.',
+  },
   CUSTOMER_IDENTITY_DOCUMENT_CLASSIFICATION_REQUIRED: {
     ar: 'لا يمكن ربط الملف إلا بعد تصنيفه كوثيقة هوية زبون؛ يجب مراجعة الملفات القديمة أولاً.',
     fr: 'Seul un document classifié comme pièce d’identité client peut être lié ; les anciens fichiers doivent d’abord être examinés.',

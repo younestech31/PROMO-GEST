@@ -17,13 +17,15 @@ public sealed class EfProjectDocumentRepository : IProjectDocumentRepository
 
     public async Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(
         Guid projectId,
+        bool includeArchived,
         CancellationToken ct = default)
     {
         return await (
             from file in _dbContext.StoredFiles.AsNoTracking()
             join user in _dbContext.Users.AsNoTracking()
                 on file.UploadedByUserId equals user.Id
-            where file.Scope == StoredFileScope.Project && file.ProjectId == projectId
+            where file.Scope == StoredFileScope.Project && file.ProjectId == projectId &&
+                  (includeArchived || file.LifecycleState == StoredFileLifecycleState.Active)
             orderby file.CreatedAtUtc descending, file.Id
             select new ProjectDocumentListItem(file, user.FullName)
         ).ToListAsync(ct);

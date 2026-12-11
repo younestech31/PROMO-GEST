@@ -1,5 +1,15 @@
 namespace PromoGest.Contracts.Projects;
 
+public sealed record UploadProjectDocumentRequest(bool? IsCustomerIdentitySensitive);
+
+public sealed record ReviewProjectDocumentSensitivityRequest(bool? IsCustomerIdentitySensitive, Guid ExpectedConcurrencyStamp);
+
+public sealed record UpdateProjectDocumentMetadataRequest(string? Description, string? Category, string? RetentionClass, Guid ExpectedConcurrencyStamp);
+
+public sealed record ArchiveProjectDocumentRequest(string? Reason, Guid ExpectedConcurrencyStamp);
+
+public sealed record RestoreProjectDocumentRequest(string? Reason, Guid ExpectedConcurrencyStamp);
+
 public sealed record ProjectDocumentDto(
     Guid Id,
     string OriginalFileName,
@@ -13,6 +23,8 @@ public sealed record ProjectDocumentDto(
     DateTimeOffset CreatedAtUtc,
     bool IsCustomerIdentitySensitive,
     bool RequiresSensitivityReview,
-    Guid ConcurrencyStamp);
-
-public sealed record ReviewProjectDocumentSensitivityRequest(bool? IsCustomerIdentitySensitive, Guid ExpectedConcurrencyStamp);
+    Guid ConcurrencyStamp,
+    string LifecycleState,
+    DateTimeOffset? ArchivedAtUtc,
+    DateTimeOffset? RestoredAtUtc,
+    string? RetentionClass);

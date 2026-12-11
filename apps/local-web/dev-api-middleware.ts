@@ -669,6 +669,10 @@ export function createPromoGestDevMiddleware(): (
           isCustomerIdentitySensitive: false,
           requiresSensitivityReview: false,
           concurrencyStamp: crypto.randomUUID(),
+          lifecycleState: 'Active',
+          archivedAtUtc: null,
+          restoredAtUtc: null,
+          retentionClass: null,
         },
         content: demoDocContent,
       },
@@ -2798,6 +2802,21 @@ export function createPromoGestDevMiddleware(): (
         if (docsMatch && method === 'GET') {
           const scope = authorizeProjectDocumentScope(docsMatch[1], false);
           if (!scope) return;
+          const includeArchived = parsedUrl.searchParams.get('includeArchived') === 'true';
+          if (includeArchived && !currentUser.isSystemAdministrator && !scope.member?.canManageDocuments) {
+            addAudit(
+              'ACCESS_DENIED',
+              'Security',
+              `User '${currentUser.username}' attempted an archived-document listing on project '${scope.project.code}'.`,
+              currentUser,
+              'Project',
+              scope.project.id
+            );
+            return sendJson(res, 403, {
+              code: 'FILE_ARCHIVE_LIST_FORBIDDEN',
+              message: 'Listing archived documents requires document management permission.',
+            });
+          }
           const canReadCustomers =
             currentUser.isSystemAdministrator ||
             (Boolean(scope.member) && currentPerms.includes('customers.read'));
@@ -2818,6 +2837,7 @@ export function createPromoGestDevMiddleware(): (
           const docs = projectDocs
             .filter(
               (d) =>
+                (includeArchived || (d.meta.lifecycleState ?? 'Active') === 'Active') &&
                 canAccessDocumentCategory(scope.member, d.meta.category, false) &&
                 (!(d.meta.isCustomerIdentitySensitive || isCustomerIdentityDoc(scope.project.id, d.meta.id)) || canReadCustomers)
             )
@@ -2893,6 +2913,10 @@ export function createPromoGestDevMiddleware(): (
               isCustomerIdentitySensitive: isIdentity,
               requiresSensitivityReview: false,
               concurrencyStamp: crypto.randomUUID(),
+              lifecycleState: 'Active',
+              archivedAtUtc: null,
+              restoredAtUtc: null,
+              retentionClass: null,
             };
             const existingDocs = projectDocuments.get(scope.project.id) ?? [];
             existingDocs.unshift({ meta, content: file.content });
@@ -2938,6 +2962,170 @@ export function createPromoGestDevMiddleware(): (
           res.statusCode = 204;
           res.end();
           return;
+        }
+
+        // P2-01 lifecycle parity: metadata edit, soft archive/restore, hard-delete rejection.
+        const docItemMatch = pathname.match(/^\/api\/projects\/([^/]+)\/documents\/([^/]+)$/);
+        if (docItemMatch && method === 'PUT') {
+          const scope = authorizeProjectDocumentScope(docItemMatch[1], true);
+          if (!scope) return;
+          const entry = (projectDocuments.get(scope.project.id) ?? []).find((d) => d.meta.id === decodeURIComponent(docItemMatch[2]));
+          if (!entry) return sendJson(res, 404, { code: 'PROJECT_DOCUMENT_NOT_FOUND', message: 'Document not found.' });
+          const body = await readJsonBody<{
+            description?: string | null;
+            category?: string | null;
+            retentionClass?: string | null;
+            expectedConcurrencyStamp?: string;
+          }>(req);
+          if (body.expectedConcurrencyStamp !== entry.meta.concurrencyStamp)
+            return sendJson(res, 409, {
+              code: 'FILE_STALE_METADATA_UPDATE',
+              message: 'The document changed after it was loaded. Reload before updating its metadata.',
+            });
+          const canReadCustomers =
+            currentUser.isSystemAdministrator ||
+            (Boolean(scope.member) && currentPerms.includes('customers.read'));
+          if (
+            !canReadCustomers &&
+            (entry.meta.isCustomerIdentitySensitive || isCustomerIdentityDoc(scope.project.id, entry.meta.id))
+          ) {
+            addAudit(
+              'ACCESS_DENIED',
+              'Security',
+              `User '${currentUser.username}' attempted metadata edit on identity document '${entry.meta.originalFileName}'.`,
+              currentUser,
+              'StoredFile',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: 'PROJECT_DOCUMENT_ACCESS_DENIED',
+              message: 'Customer read permission is required to access identity documents.',
+            });
+          }
+          const nextCategory = typeof body.category === 'string' ? body.category.trim() : null;
+          if (nextCategory && nextCategory !== entry.meta.category) {
+            if ((entry.meta.lifecycleState ?? 'Active') === 'Archived')
+              return sendJson(res, 409, {
+                code: 'FILE_ARCHIVED_METADATA_FROZEN',
+                message: 'Archived documents cannot be reclassified. Restore the document first.',
+              });
+            if (!ALLOWED_DOCUMENT_CATEGORIES.has(nextCategory))
+              return sendJson(res, 400, { code: 'FILE_CATEGORY_INVALID', message: 'Invalid document category.' });
+            if (!canAccessDocumentCategory(scope.member, nextCategory, false)) {
+              addAudit(
+                'FILE_RECLASSIFY_DENIED',
+                'Security',
+                `User '${currentUser.username}' was denied reclassification of '${entry.meta.originalFileName}' from '${entry.meta.category}' to '${nextCategory}'.`,
+                currentUser,
+                'StoredFile',
+                entry.meta.id
+              );
+              return sendJson(res, 403, {
+                code: 'FILE_RECLASSIFY_DENIED',
+                message: 'You do not have permission to reclassify documents into the requested category.',
+              });
+            }
+          }
+          if (body.description !== undefined)
+            entry.meta.description = body.description === null ? null : body.description.trim() || null;
+          if (body.retentionClass !== undefined)
+            entry.meta.retentionClass = body.retentionClass === null ? null : body.retentionClass.trim() || null;
+          if (nextCategory && nextCategory !== entry.meta.category) entry.meta.category = nextCategory;
+          entry.meta.concurrencyStamp = crypto.randomUUID();
+          addAudit(
+            'FILE_METADATA_UPDATED',
+            'Security',
+            `Updated metadata of document '${entry.meta.originalFileName}'.`,
+            currentUser,
+            'StoredFile',
+            entry.meta.id
+          );
+          return sendJson(res, 200, entry.meta);
+        }
+
+        if (docItemMatch && method === 'DELETE') {
+          res.setHeader('Allow', 'GET, POST, PUT');
+          return sendJson(res, 405, {
+            code: 'FILE_HARD_DELETE_NOT_SUPPORTED',
+            message: 'Documents cannot be hard deleted. Archive the document instead.',
+          });
+        }
+
+        const docLifecycleMatch = pathname.match(/^\/api\/projects\/([^/]+)\/documents\/([^/]+)\/(archive|restore)$/);
+        if (docLifecycleMatch && method === 'POST') {
+          const isArchive = docLifecycleMatch[3] === 'archive';
+          const scope = authorizeProjectDocumentScope(docLifecycleMatch[1], true);
+          if (!scope) return;
+          const entry = (projectDocuments.get(scope.project.id) ?? []).find((d) => d.meta.id === decodeURIComponent(docLifecycleMatch[2]));
+          if (!entry) return sendJson(res, 404, { code: 'PROJECT_DOCUMENT_NOT_FOUND', message: 'Document not found.' });
+          const body = await readJsonBody<{ reason?: string | null; expectedConcurrencyStamp?: string }>(req);
+          if (body.expectedConcurrencyStamp !== entry.meta.concurrencyStamp)
+            return sendJson(res, 409, {
+              code: 'FILE_STALE_METADATA_UPDATE',
+              message: 'The document changed after it was loaded. Reload before changing its lifecycle.',
+            });
+          const canReadCustomers =
+            currentUser.isSystemAdministrator ||
+            (Boolean(scope.member) && currentPerms.includes('customers.read'));
+          if (
+            !canReadCustomers &&
+            (entry.meta.isCustomerIdentitySensitive || isCustomerIdentityDoc(scope.project.id, entry.meta.id))
+          ) {
+            addAudit(
+              'ACCESS_DENIED',
+              'Security',
+              `User '${currentUser.username}' attempted ${(isArchive ? 'archive' : 'restore')} on identity document '${entry.meta.originalFileName}'.`,
+              currentUser,
+              'StoredFile',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: 'PROJECT_DOCUMENT_ACCESS_DENIED',
+              message: 'Customer read permission is required to access identity documents.',
+            });
+          }
+          if (!canAccessDocumentCategory(scope.member, entry.meta.category, false)) {
+            addAudit(
+              isArchive ? 'FILE_ARCHIVE_DENIED' : 'FILE_RESTORE_DENIED',
+              'Security',
+              `User '${currentUser.username}' was denied ${(isArchive ? 'archive' : 'restore')} of document '${entry.meta.originalFileName}' in category '${entry.meta.category}'.`,
+              currentUser,
+              'StoredFile',
+              entry.meta.id
+            );
+            return sendJson(res, 403, {
+              code: isArchive ? 'FILE_ARCHIVE_DENIED' : 'FILE_RESTORE_DENIED',
+              message: 'You do not have permission to change the lifecycle of documents in this category.',
+            });
+          }
+          const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+          if (!reason)
+            return sendJson(res, 400, {
+              code: isArchive ? 'FILE_ARCHIVE_REASON_REQUIRED' : 'FILE_RESTORE_REASON_REQUIRED',
+              message: isArchive ? 'An archive reason is required.' : 'A restore reason is required.',
+            });
+          const nowIso = new Date().toISOString();
+          if (isArchive) {
+            if ((entry.meta.lifecycleState ?? 'Active') === 'Archived')
+              return sendJson(res, 409, { code: 'FILE_ALREADY_ARCHIVED', message: 'This document is already archived.' });
+            entry.meta.lifecycleState = 'Archived';
+            entry.meta.archivedAtUtc = nowIso;
+          } else {
+            if ((entry.meta.lifecycleState ?? 'Active') !== 'Archived')
+              return sendJson(res, 409, { code: 'FILE_NOT_ARCHIVED', message: 'Only archived documents can be restored.' });
+            entry.meta.lifecycleState = 'Active';
+            entry.meta.restoredAtUtc = nowIso;
+          }
+          entry.meta.concurrencyStamp = crypto.randomUUID();
+          addAudit(
+            isArchive ? 'FILE_ARCHIVED' : 'FILE_RESTORED',
+            'Security',
+            `${(isArchive ? 'Archived' : 'Restored')} document '${entry.meta.originalFileName}'.`,
+            currentUser,
+            'StoredFile',
+            entry.meta.id
+          );
+          return sendJson(res, 200, entry.meta);
         }
 
         const docDownloadMatch = pathname.match(/^\/api\/projects\/([^/]+)\/documents\/([^/]+)\/download$/);

@@ -66,12 +66,40 @@ public sealed class ProjectDocumentService
     public async Task<IReadOnlyList<ProjectDocumentDto>> ListAsync(
         Guid actorUserId,
         Guid projectId,
+        bool includeArchived,
         RequestMetadata metadata,
         CancellationToken ct = default)
     {
         var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
             actorUserId, projectId, canWrite: false, metadata, ct);
-        var files = await _documentRepository.ListProjectDocumentsAsync(projectId, ct);
+
+        // P2-01: archived-document listings are restricted to administrators and
+        // document managers. The default listing shows only active documents.
+        if (includeArchived &&
+            !actor.IsSystemAdministrator &&
+            membership?.CanManageDocuments != true)
+        {
+            await _auditWriter.WriteAsync(
+                AuditLog.Record(
+                    _clock.UtcNow,
+                    actor.Id,
+                    actor.Username,
+                    "ACCESS_DENIED",
+                    AuditSeverity.Security,
+                    "Project",
+                    project.Id.ToString(),
+                    $"Unauthorized archived-document list attempt by '{actor.Username}' on project '{project.Code}'.",
+                    JsonSerializer.Serialize(new { projectId = project.Id, includeArchived, operation = "list-archived" }),
+                    metadata.IpAddress,
+                    metadata.UserAgent),
+                ct);
+            await _documentRepository.SaveChangesAsync(ct);
+            throw new ForbiddenDomainException(
+                "FILE_ARCHIVE_LIST_FORBIDDEN",
+                "Listing archived documents requires document management permission.");
+        }
+
+        var files = await _documentRepository.ListProjectDocumentsAsync(projectId, includeArchived, ct);
 
         // A filtered Financial document is still a sensitive-read denial and must be audited.
         if (files.Any(item => string.Equals(item.File.Category, "Financial", StringComparison.Ordinal)) &&
@@ -242,6 +270,199 @@ public sealed class ProjectDocumentService
             metadata.IpAddress, metadata.UserAgent), ct);
         await _documentRepository.SaveChangesAsync(ct);
     }
+
+    // P2-01: metadata edit (description, retention class, category reclassification).
+    public async Task<ProjectDocumentDto> UpdateMetadataAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        UpdateProjectDocumentMetadataRequest request,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+    {
+        var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
+            actorUserId, projectId, canWrite: true, metadata, ct);
+        var file = await _documentRepository.GetProjectDocumentAsync(project.Id, fileId, ct)
+            ?? throw new NotFoundDomainException("PROJECT_DOCUMENT_NOT_FOUND", "Project document was not found.");
+
+        if (file.ConcurrencyStamp != request.ExpectedConcurrencyStamp)
+            throw new ConflictDomainException(
+                "FILE_STALE_METADATA_UPDATE",
+                "The document changed after it was loaded. Reload before updating its metadata.");
+
+        await EnsureNotCustomerIdentityAsync(actor, project, file, permissions, metadata, ct);
+
+        if (request.Category is not null &&
+            !string.Equals(request.Category, file.Category, StringComparison.Ordinal))
+        {
+            if (file.LifecycleState == StoredFileLifecycleState.Archived)
+                throw new ConflictDomainException(
+                    "FILE_ARCHIVED_METADATA_FROZEN",
+                    "Archived documents cannot be reclassified. Restore the document first.");
+
+            if (!AllowedCategories.Contains(request.Category))
+                throw new DomainException("FILE_CATEGORY_INVALID", "Invalid document category.");
+
+            // P2-01 reclassification gate: the target category's read gate must be
+            // satisfiable by the actor before the category can change.
+            if (!CanAccessCategory(actor.IsSystemAdministrator, membership, forUpload: false, request.Category))
+            {
+                await _auditWriter.WriteAsync(AuditLog.Record(_clock.UtcNow, actor.Id, actor.Username,
+                    "FILE_RECLASSIFY_DENIED", AuditSeverity.Security, "StoredFile", file.Id.ToString(),
+                    $"Denied reclassification of '{file.OriginalFileName}' from '{file.Category}' to '{request.Category}'.",
+                    JsonSerializer.Serialize(new
+                    {
+                        projectId = project.Id,
+                        fileId = file.Id,
+                        fromCategory = file.Category,
+                        toCategory = request.Category
+                    }),
+                    metadata.IpAddress, metadata.UserAgent), ct);
+                await _documentRepository.SaveChangesAsync(ct);
+                throw new ForbiddenDomainException(
+                    "FILE_RECLASSIFY_DENIED",
+                    "You do not have permission to reclassify documents into the requested category.");
+            }
+        }
+
+        var nowUtc = _clock.UtcNow;
+        var previousCategory = file.Category;
+        var previousDescription = file.Description;
+        var previousRetentionClass = file.RetentionClass;
+
+        file.UpdateMetadata(request.Description, request.RetentionClass, nowUtc);
+        if (request.Category is not null &&
+            !string.Equals(request.Category, previousCategory, StringComparison.Ordinal))
+        {
+            file.Reclassify(request.Category, nowUtc);
+        }
+
+        await _auditWriter.WriteAsync(AuditLog.Record(nowUtc, actor.Id, actor.Username,
+            "FILE_METADATA_UPDATED", AuditSeverity.Security, "StoredFile", file.Id.ToString(),
+            $"Updated the metadata of project document '{file.OriginalFileName}'.",
+            JsonSerializer.Serialize(new
+            {
+                projectId = project.Id,
+                fileId = file.Id,
+                previousCategory,
+                newCategory = file.Category,
+                previousDescription,
+                newDescription = file.Description,
+                previousRetentionClass,
+                newRetentionClass = file.RetentionClass
+            }),
+            metadata.IpAddress, metadata.UserAgent), ct);
+        await _documentRepository.SaveChangesAsync(ct);
+
+        var uploaderName = await ResolveUserFullNameAsync(file.UploadedByUserId, ct);
+        return Map(file, uploaderName);
+    }
+
+    // P2-01: soft archive. File bytes remain on disk and are never deleted.
+    public async Task<ProjectDocumentDto> ArchiveAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        ArchiveProjectDocumentRequest request,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+        => await ApplyLifecycleAsync(
+            actorUserId, projectId, fileId, request.ExpectedConcurrencyStamp, request.Reason,
+            isArchive: true, metadata, ct);
+
+    // P2-01: restore. One restore per archive episode; history is append-only in audit_logs.
+    public async Task<ProjectDocumentDto> RestoreAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        RestoreProjectDocumentRequest request,
+        RequestMetadata metadata,
+        CancellationToken ct = default)
+        => await ApplyLifecycleAsync(
+            actorUserId, projectId, fileId, request.ExpectedConcurrencyStamp, request.Reason,
+            isArchive: false, metadata, ct);
+
+    private async Task<ProjectDocumentDto> ApplyLifecycleAsync(
+        Guid actorUserId,
+        Guid projectId,
+        Guid fileId,
+        Guid expectedConcurrencyStamp,
+        string? reason,
+        bool isArchive,
+        RequestMetadata metadata,
+        CancellationToken ct)
+    {
+        var (actor, project, membership, permissions) = await RequireProjectAccessAsync(
+            actorUserId, projectId, canWrite: true, metadata, ct);
+        var file = await _documentRepository.GetProjectDocumentAsync(project.Id, fileId, ct)
+            ?? throw new NotFoundDomainException("PROJECT_DOCUMENT_NOT_FOUND", "Project document was not found.");
+
+        if (file.ConcurrencyStamp != expectedConcurrencyStamp)
+            throw new ConflictDomainException(
+                "FILE_STALE_METADATA_UPDATE",
+                "The document changed after it was loaded. Reload before changing its lifecycle.");
+
+        await EnsureNotCustomerIdentityAsync(actor, project, file, permissions, metadata, ct);
+
+        if (!CanAccessCategory(actor.IsSystemAdministrator, membership, forUpload: false, file.Category))
+        {
+            await _auditWriter.WriteAsync(AuditLog.Record(_clock.UtcNow, actor.Id, actor.Username,
+                isArchive ? "FILE_ARCHIVE_DENIED" : "FILE_RESTORE_DENIED",
+                AuditSeverity.Security, "StoredFile", file.Id.ToString(),
+                $"Denied {(isArchive ? "archive" : "restore")} of document '{file.OriginalFileName}' in category '{file.Category}'.",
+                JsonSerializer.Serialize(new { projectId = project.Id, fileId = file.Id, category = file.Category }),
+                metadata.IpAddress, metadata.UserAgent), ct);
+            await _documentRepository.SaveChangesAsync(ct);
+            throw new ForbiddenDomainException(
+                isArchive ? "FILE_ARCHIVE_DENIED" : "FILE_RESTORE_DENIED",
+                "You do not have permission to change the lifecycle of documents in this category.");
+        }
+
+        var nowUtc = _clock.UtcNow;
+        if (isArchive)
+            file.Archive(actor.Id, reason, nowUtc);
+        else
+            file.Restore(actor.Id, reason, nowUtc);
+
+        await _auditWriter.WriteAsync(AuditLog.Record(nowUtc, actor.Id, actor.Username,
+            isArchive ? "FILE_ARCHIVED" : "FILE_RESTORED",
+            AuditSeverity.Security, "StoredFile", file.Id.ToString(),
+            $"{(isArchive ? "Archived" : "Restored")} project document '{file.OriginalFileName}'.",
+            JsonSerializer.Serialize(new { projectId = project.Id, fileId = file.Id, reason }),
+            metadata.IpAddress, metadata.UserAgent), ct);
+        await _documentRepository.SaveChangesAsync(ct);
+
+        var uploaderName = await ResolveUserFullNameAsync(file.UploadedByUserId, ct);
+        return Map(file, uploaderName);
+    }
+
+    private async Task EnsureNotCustomerIdentityAsync(
+        User actor,
+        Project project,
+        StoredFile file,
+        IReadOnlyList<string> permissions,
+        RequestMetadata metadata,
+        CancellationToken ct)
+    {
+        if (CanReadCustomerIdentityDocuments(actor, permissions))
+            return;
+        if (!file.IsCustomerIdentitySensitive &&
+            !await _documentRepository.IsCustomerIdentityDocumentAsync(project.Id, file.Id, ct))
+            return;
+
+        await _auditWriter.WriteAsync(AuditLog.Record(_clock.UtcNow, actor.Id, actor.Username,
+            "ACCESS_DENIED", AuditSeverity.Security, "StoredFile", file.Id.ToString(),
+            $"Customer read permission is required to manage identity document '{file.OriginalFileName}'.",
+            JsonSerializer.Serialize(new { projectId = project.Id, fileId = file.Id }),
+            metadata.IpAddress, metadata.UserAgent), ct);
+        await _documentRepository.SaveChangesAsync(ct);
+        throw new ForbiddenDomainException(
+            "PROJECT_DOCUMENT_ACCESS_DENIED",
+            "Customer read permission is required to access identity documents.");
+    }
+
+    private async Task<string> ResolveUserFullNameAsync(Guid userId, CancellationToken ct)
+        => (await _userRepository.GetByIdWithRolesAsync(userId, ct))?.FullName ?? string.Empty;
 
     public async Task<ProjectDocumentDownload> GetDownloadAsync(
         Guid actorUserId,
@@ -526,5 +747,9 @@ public sealed class ProjectDocumentService
             file.CreatedAtUtc,
             file.IsCustomerIdentitySensitive,
             file.RequiresSensitivityReview,
-            file.ConcurrencyStamp);
+            file.ConcurrencyStamp,
+            file.LifecycleState.ToString(),
+            file.ArchivedAtUtc,
+            file.RestoredAtUtc,
+            file.RetentionClass);
 }

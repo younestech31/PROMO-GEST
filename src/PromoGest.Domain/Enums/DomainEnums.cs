@@ -67,3 +67,9 @@ public enum StoredFileScope
     Contract = 3,
     Backup = 4
 }
+
+public enum StoredFileLifecycleState
+{
+    Active = 1,
+    Archived = 2
+}

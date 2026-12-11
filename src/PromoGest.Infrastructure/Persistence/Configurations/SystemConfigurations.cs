@@ -59,6 +59,15 @@ public sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredFil
             table.HasCheckConstraint(
                 "ck_stored_files_category",
                 "category IN ('Legal', 'LandAndTitle', 'Permits', 'Plans', 'Engineering', 'Commercial', 'Financial', 'Correspondence', 'Other')");
+            table.HasCheckConstraint(
+                "ck_stored_files_lifecycle_state",
+                "lifecycle_state IN ('Active', 'Archived')");
+            table.HasCheckConstraint(
+                "ck_stored_files_archive_fields",
+                "lifecycle_state <> 'Archived' OR (archived_at_utc IS NOT NULL AND archived_by_user_id IS NOT NULL AND archive_reason IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_stored_files_restore_fields",
+                "restored_at_utc IS NULL OR (restored_by_user_id IS NOT NULL AND restore_reason IS NOT NULL)");
         });
 
         builder.HasKey(x => x.Id);
@@ -73,6 +82,14 @@ public sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredFil
         builder.Property(x => x.SizeBytes).HasColumnName("size_bytes").IsRequired();
         builder.Property(x => x.Sha256Checksum).HasColumnName("sha256_checksum").HasMaxLength(64).IsRequired();
         builder.Property(x => x.Scope).HasColumnName("scope").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.LifecycleState).HasColumnName("lifecycle_state").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.RetentionClass).HasColumnName("retention_class").HasMaxLength(64);
+        builder.Property(x => x.ArchivedAtUtc).HasColumnName("archived_at_utc");
+        builder.Property(x => x.ArchivedByUserId).HasColumnName("archived_by_user_id");
+        builder.Property(x => x.ArchiveReason).HasColumnName("archive_reason").HasMaxLength(500);
+        builder.Property(x => x.RestoredAtUtc).HasColumnName("restored_at_utc");
+        builder.Property(x => x.RestoredByUserId).HasColumnName("restored_by_user_id");
+        builder.Property(x => x.RestoreReason).HasColumnName("restore_reason").HasMaxLength(500);
         builder.Property(x => x.ProjectId).HasColumnName("project_id");
         builder.Property(x => x.UploadedByUserId).HasColumnName("uploaded_by_user_id").IsRequired();
         builder.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc").IsRequired();

@@ -244,6 +244,10 @@ export interface ProjectDocumentDto {
   isCustomerIdentitySensitive: boolean;
   requiresSensitivityReview: boolean;
   concurrencyStamp: string;
+  lifecycleState: string;
+  archivedAtUtc: string | null;
+  restoredAtUtc: string | null;
+  retentionClass: string | null;
 }
 
 export interface ProjectCustomerListItemDto {

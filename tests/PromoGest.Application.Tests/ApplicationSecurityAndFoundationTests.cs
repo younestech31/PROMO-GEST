@@ -32,8 +32,8 @@ public sealed partial class ApplicationSecurityAndFoundationTests
     {
         private readonly IProjectDocumentRepository _inner;
         public FailingDocumentSaveRepository(IProjectDocumentRepository inner) => _inner = inner;
-        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, CancellationToken ct = default)
-            => _inner.ListProjectDocumentsAsync(projectId, ct);
+        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, bool includeArchived, CancellationToken ct = default)
+            => _inner.ListProjectDocumentsAsync(projectId, includeArchived, ct);
         public Task<StoredFile?> GetProjectDocumentAsync(Guid projectId, Guid fileId, CancellationToken ct = default)
             => _inner.GetProjectDocumentAsync(projectId, fileId, ct);
         public Task<IReadOnlySet<Guid>> ListCustomerIdentityDocumentIdsAsync(Guid projectId, CancellationToken ct = default)
@@ -370,10 +370,11 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 (!excludeCustomerId.HasValue || customer.Id != excludeCustomerId.Value)));
         public Task AddCustomerAsync(ProjectCustomer customer, CancellationToken ct = default) { ProjectCustomers.Add(customer); return Task.CompletedTask; }
         public Task AddInteractionAsync(CustomerInteraction interaction, CancellationToken ct = default) { CustomerInteractions.Add(interaction); return Task.CompletedTask; }
-        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, CancellationToken ct = default)
+        public Task<IReadOnlyList<ProjectDocumentListItem>> ListProjectDocumentsAsync(Guid projectId, bool includeArchived, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<ProjectDocumentListItem>>(
                 StoredFiles
-                    .Where(file => file.Scope == StoredFileScope.Project && file.ProjectId == projectId)
+                    .Where(file => file.Scope == StoredFileScope.Project && file.ProjectId == projectId &&
+                          (includeArchived || file.LifecycleState == StoredFileLifecycleState.Active))
                     .OrderByDescending(file => file.CreatedAtUtc)
                     .Select(file => new ProjectDocumentListItem(
                         file,
@@ -2272,7 +2273,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
 
             // P1-07 is read-only: preserve existing ProjectManager Financial upload behavior.
             var managerUploadedFinancialDoc = await UploadTextAsync(siteUser.Id, "pm-upload.txt", "Financial");
-            var adminDocumentList = await docSvc.ListAsync(init.SystemAdminUserId, project.Id, meta);
+            var adminDocumentList = await docSvc.ListAsync(init.SystemAdminUserId, project.Id, includeArchived: true, meta);
             Assert.Contains(adminDocumentList, item => item.Id == managerUploadedFinancialDoc.Id);
 
             // Granting the explicit capability restores Financial list and download access.

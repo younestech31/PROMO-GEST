@@ -48,8 +48,9 @@ public sealed partial class PostgresEndToEndTests
             await connection.OpenAsync();
             await using var command = new Npgsql.NpgsqlCommand("""
                 INSERT INTO stored_files (id, original_file_name, stored_relative_path, content_type, size_bytes,
-                    sha256_checksum, category, scope, project_id, uploaded_by_user_id, created_at_utc, updated_at_utc, concurrency_stamp)
-                VALUES (@id, 'legacy.txt', 'legacy/lifecycle.txt', 'text/plain', 1, @hash, 'Other', 'Project', @project, @user, @now, @now, @stamp);
+                    sha256_checksum, category, scope, project_id, uploaded_by_user_id, created_at_utc, updated_at_utc, concurrency_stamp,
+                    is_customer_identity_sensitive, requires_sensitivity_review)
+                VALUES (@id, 'legacy.txt', 'legacy/lifecycle.txt', 'text/plain', 1, @hash, 'Other', 'Project', @project, @user, @now, @now, @stamp, FALSE, FALSE);
                 """, connection);
             command.Parameters.AddWithValue("id", legacyId);
             command.Parameters.AddWithValue("hash", new string('a', 64));
@@ -87,8 +88,9 @@ public sealed partial class PostgresEndToEndTests
             await connection.OpenAsync();
             await using var command = new Npgsql.NpgsqlCommand("""
                 INSERT INTO stored_files (id, original_file_name, stored_relative_path, content_type, size_bytes,
-                    sha256_checksum, category, scope, project_id, uploaded_by_user_id, created_at_utc, updated_at_utc, concurrency_stamp)
-                VALUES (@id, 'post-down.txt', 'legacy/post-down.txt', 'text/plain', 1, @hash, 'Other', 'Project', @project, @user, @now, @now, @stamp);
+                    sha256_checksum, category, scope, project_id, uploaded_by_user_id, created_at_utc, updated_at_utc, concurrency_stamp,
+                    is_customer_identity_sensitive, requires_sensitivity_review)
+                VALUES (@id, 'post-down.txt', 'legacy/post-down.txt', 'text/plain', 1, @hash, 'Other', 'Project', @project, @user, @now, @now, @stamp, FALSE, FALSE);
                 """, connection);
             command.Parameters.AddWithValue("id", Guid.NewGuid());
             command.Parameters.AddWithValue("hash", new string('b', 64));

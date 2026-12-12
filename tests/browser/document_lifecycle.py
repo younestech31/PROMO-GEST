@@ -9,6 +9,7 @@ import hashlib
 import json
 import secrets
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
 
@@ -54,7 +55,7 @@ def _upload(page, base, project_id, lang, filename, category, identity, content,
     })
     with page.expect_response(
         lambda response: response.request.method == "POST"
-        and Path(__import__("urllib.parse", fromlist=["urlsplit"]).urlsplit(response.url).path).as_posix() == endpoint
+        and urlsplit(response.url).path == endpoint
     ) as upload_response:
         form.get_by_role("button", name=UPLOAD_BUTTON[lang], exact=True).click()
     response = upload_response.value
@@ -180,11 +181,9 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         expect(general_row).to_have_count(1)
         general_row.get_by_role("button", name=EDIT_BUTTON[lang], exact=True).click()
         metadata_form = admin_page.locator(
-            "form[aria-label='نموذج دورة حياة الوثيقة' ]"
-            if lang == "ar" else "form[aria-label='Formulaire du cycle de vie du document']"
+            'form[aria-label="نموذج دورة حياة الوثيقة"]' if lang == "ar"
+            else 'form[aria-label="Formulaire du cycle de vie du document"]'
         )
-        if lang == "ar":
-            metadata_form = admin_page.locator('form[aria-label="نموذج دورة حياة الوثيقة"]')
         metadata_form.get_by_label("الوصف" if lang == "ar" else "Description", exact=True).fill(
             "P2-01 metadata updated"
         )

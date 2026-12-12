@@ -2,7 +2,6 @@ using System.Net;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using PromoGest.Api.Security;
 using PromoGest.Contracts.Common;
 using PromoGest.Domain.Exceptions;
 
@@ -125,7 +124,8 @@ public sealed class CsrfValidationMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (RequiresAntiforgeryProof(context))
+        if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase) &&
+            IsStateChangingMethod(context.Request.Method))
         {
             try
             {
@@ -144,12 +144,11 @@ public sealed class CsrfValidationMiddleware
         await _next(context);
     }
 
-    private static bool RequiresAntiforgeryProof(HttpContext context)
-        => CsrfProofRequirement.IsRequired(
-            context.Request.Method,
-            context.Request.Path,
-            context.Request.Headers,
-            context.Request.Cookies);
+    private static bool IsStateChangingMethod(string method)
+        => HttpMethods.IsPost(method) ||
+           HttpMethods.IsPut(method) ||
+           HttpMethods.IsPatch(method) ||
+           HttpMethods.IsDelete(method);
 }
 
 public sealed class PasswordChangeRequiredMiddleware

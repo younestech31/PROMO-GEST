@@ -236,7 +236,7 @@ if __name__ == '__main__':
         # Static locations only: exception messages/call logs may include filled form secrets.
         for frame in traceback.extract_tb(error.__traceback__):
             filename = Path(frame.filename).name
-            if filename in ('staging.py', 'organization_permissions.py', 'session_security.py', 'language_preferences.py', 'project_team.py'):
+            if filename in ('staging.py', 'organization_permissions.py', 'session_security.py', 'language_preferences.py', 'project_team.py', 'document_lifecycle.py'):
                 print(f'::error file=tests/browser/{filename},line={frame.lineno}::'
                       f'Staging {type(error).__name__} in {frame.name}', flush=True)
         sys.exit(1)

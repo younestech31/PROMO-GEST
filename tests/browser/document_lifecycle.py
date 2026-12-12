@@ -121,6 +121,8 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
     project_id = str(project_id)
     documents_url = f"/api/projects/{project_id}/documents"
     admin_page = admin_context.new_page()
+    expect(admin_page.locator("html")).to_have_attribute("lang", lang)
+    expect(admin_page.locator("html")).to_have_attribute("dir", "rtl" if lang == "ar" else "ltr")
     admin_page.on("pageerror", lambda _: errors.append(True))
     engineer_context = None
     engineer_page = None

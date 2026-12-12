@@ -218,10 +218,21 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
 
     A commit cannot name its own SHA, so "the documented SHA must equal the tip" is not
     satisfiable for the documentation pull request that creates the tip. The rule is
-    therefore: the documented baseline must either be the tip itself, or describe the merge
-    that produced the tip — the tip's first parent, cited together with the tip's own merge
-    PR number. Both halves come from git history, so the check needs no self-reference, and
-    the observed defect (tip = merge of PR #373, documents still citing PR #372) fails.
+    therefore that the documented baseline must be *either* of:
+
+    * the live tip itself, or the tip's first parent cited with the tip's own merge PR
+      number (the merge that produced the tip);
+    * the merge base of the current branch (the state a branch describes while it is in
+      review), when the branch is a documentation-only follow-up.
+
+    The second arm is what keeps the gate stable across merges. Without it every doc pull
+    request that records a merge is red immediately after being merged, so the repository
+    needs an unbounded chain of "advance the baseline" pull requests — the first version of
+    this rule did exactly that (PR #375 → #376). With it, an in-review branch may cite the
+    main commit it was cut from, or the merge it will become, and a merged tip stays green.
+
+    The originally observed defect (tip = merge of PR #373, documents still citing PR #372,
+    whose merge base is PR #371) still fails both arms.
     """
     if not _git_probe(root, "rev-parse", "--verify", "--quiet", f"{main_ref}^{{commit}}"):
         raise EnvironmentProblem(
@@ -232,6 +243,13 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
     tip = _git(root, "rev-parse", main_ref)
     if canonical.sha == tip:
         return f"documented baseline is the current {main_ref} tip ({tip})"
+
+    merge_base = _git(root, "merge-base", main_ref, "HEAD")
+    if canonical.sha == merge_base:
+        return (
+            "documented baseline is the merge base of this branch "
+            f"({merge_base}); it will be advanced when the merge lands"
+        )
 
     parents = _git(root, "rev-list", "--parents", "-n", "1", tip).split()[1:]
     first_parent = parents[0] if parents else None
@@ -252,9 +270,9 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
         f"{main_ref}:\n"
         f"  documented:  {canonical.sha} ({cited})\n"
         f"  {main_ref} tip: {tip} = {live}\n"
-        "Cite the live merge: either its exact SHA, or its first parent together with the "
-        "merge's own PR number. Demote the previous checkpoint to a "
-        "'## Historical operating checkpoint' section."
+        "Cite the live merge (its exact SHA, or its first parent with the merge's own PR "
+        "number) or the merge base this branch was cut from. Demote the previous checkpoint "
+        "to a '## Historical operating checkpoint' section."
     )
 
 

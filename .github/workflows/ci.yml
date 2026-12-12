@@ -19,13 +19,15 @@ jobs:
           fetch-depth: 0
       - name: Make the main ref available for the merge-base check
         run: git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main" || true
-      - name: Test the baseline validator
-        run: python3 scripts/test_validate_doc_baseline.py
+      - name: Verify the documented repository baseline
+        uses: ./.github/actions/doc-baseline
       - name: Verify the documented baseline matches this branch
+        if: github.ref != 'refs/heads/main'
         run: python3 scripts/validate-doc-baseline.py --main-ref origin/main
       - name: Verify the documented baseline is the live main tip
         if: github.ref == 'refs/heads/main'
-        run: python3 scripts/validate-doc-baseline.py --main-ref origin/main --require-current-main
+        run: |
+          python3 scripts/validate-doc-baseline.py --main-ref origin/main --require-current-main
       - name: Validate browser acceptance harness syntax
         run: python3 -m py_compile tests/browser/phase0.py
       - name: Test disposable browser budget fixture helpers and safety guard

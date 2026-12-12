@@ -1,0 +1,15 @@
+name: Verify the documented repository baseline
+description: >-
+  Runs the baseline validator and its test suite without requiring a `main` ref.
+  The branch-base arm (which sees every merged pull request as a conflicting merge)
+  belongs only to main pushes, where it is provably unambiguous.
+
+runs:
+  using: composite
+  steps:
+    - name: Test the baseline validator
+      shell: bash
+      run: python3 scripts/test_validate_doc_baseline.py
+    - name: Verify the documented baseline is internally consistent
+      shell: bash
+      run: python3 scripts/validate-doc-baseline.py

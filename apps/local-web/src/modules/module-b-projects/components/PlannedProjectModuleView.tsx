@@ -1,5 +1,11 @@
-/** @deprecated Planned workflow screens are now owned by their A–J module pages. */
-import type { AppLanguage, ProjectDto } from '../../types/erp';
+/**
+ * Planned-project module dispatcher owned by Module B.
+ *
+ * Composes the Module F–J planned workflow pages for a project workspace section.
+ * Active routing resolves each module-owned page directly; this dispatcher keeps a
+ * single typed entry point for planned sections of the project workspace.
+ */
+import type { AppLanguage, ProjectDto } from '../../../types/erp';
 import { ContractsModulePage } from '@/modules/module-f-contracts';
 import { FinanceModulePage } from '@/modules/module-g-finance';
 import { ConstructionModulePage } from '@/modules/module-h-construction';

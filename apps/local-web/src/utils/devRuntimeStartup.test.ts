@@ -11,7 +11,6 @@ const readSource = (path: string) => readFileSync(new URL(path, import.meta.url)
 const launcherPath = new URL('../../../../scripts/dev-with-local-api.sh', import.meta.url);
 const launcher = readFileSync(launcherPath, 'utf8');
 const rootVite = readSource('../../../../vite.config.ts');
-const appVite = readSource('../../vite.config.ts');
 const bootstrapPath = new URL('../../../../scripts/ensure-dotnet10.sh', import.meta.url);
 const bootstrap = readFileSync(bootstrapPath, 'utf8');
 const cloudSqlRunner = readSource('../../../../scripts/run-ai-studio-cloudsql.sh');
@@ -49,14 +48,12 @@ test('Vite-only mode requires explicit opt-in and rejects real API or Cloud SQL 
   assert.match(launcher, /No API target or Cloud SQL integration is configured/);
   assert.doesNotMatch(launcher, /--host=0\.0\.0\.0/);
 
-  for (const config of [rootVite, appVite]) {
-    assert.match(config, /viteOnlyPreview: value\('PROMOGEST_VITE_ONLY'\) === '1'/);
-    assert.match(config, /apiUrl: value\('ASPNETCORE_URL'\)/);
-    assert.match(config, /CLOUD_SQL_ENVIRONMENT_VARIABLES/);
-    assert.match(config, /cloudSqlConfigured: CLOUD_SQL_ENVIRONMENT_VARIABLES\.some/);
-    assert.match(config, /if \(policy\.previewEnabled\)/);
-    assert.match(config, /createPromoGestDevApiPlugin\(\{ previewEnabled: true \}\)/);
-  }
+  assert.match(rootVite, /viteOnlyPreview: value\('PROMOGEST_VITE_ONLY'\) === '1'/);
+  assert.match(rootVite, /apiUrl: value\('ASPNETCORE_URL'\)/);
+  assert.match(rootVite, /CLOUD_SQL_ENVIRONMENT_VARIABLES/);
+  assert.match(rootVite, /cloudSqlConfigured: CLOUD_SQL_ENVIRONMENT_VARIABLES\.some/);
+  assert.match(rootVite, /if \(policy\.previewEnabled\)/);
+  assert.match(rootVite, /createPromoGestDevApiPlugin\(\{ previewEnabled: true \}\)/);
 });
 
 test('the default AI Studio dev launcher migrates Cloud SQL and refreshes runtime grants before API readiness', () => {

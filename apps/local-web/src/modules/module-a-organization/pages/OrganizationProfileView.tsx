@@ -6,7 +6,7 @@ import type {
 } from '@/types/erp';
 import { apiClient, ApiConnectionError, ApiError } from '@/core/api/apiClient';
 import { getTranslations, translateApiError } from '@/core/localization/translations';
-import { ALGERIAN_LEGAL_FORMS, formatAlgerianLegalForm, formatDzd } from '@/utils/algerianFormat';
+import { ALGERIAN_LEGAL_FORMS, formatAlgerianLegalForm, formatDzd } from '@/shared/utils/algerianFormat';
 import { useAdministrativeReference } from '../hooks/useAdministrativeReference';
 import { FormField, inputBaseClass } from '@/shared/components/FormField';
 

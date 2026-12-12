@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALGERIAN_WILAYAS, findWilaya, formatAlgerianLegalForm, formatDzd, formatLocalDate } from './algerianFormat';
+import { ALGERIAN_WILAYAS, findWilaya, formatAlgerianLegalForm, formatDzd, formatLocalDate } from '../shared/utils/algerianFormat';
 
 test('Algerian Wilayas catalog includes all 69 officially numbered wilayas', () => {
   assert.equal(ALGERIAN_WILAYAS.length, 69);

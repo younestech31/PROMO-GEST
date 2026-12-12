@@ -15,7 +15,6 @@ const loginSource = read('../modules/auth/pages/LoginScreen.tsx');
 const setupSource = read('../modules/setup/pages/FirstRunSetupWizard.tsx');
 const apiClientSource = read('../core/api/apiClient.ts');
 const rootViteConfig = read('../../../../vite.config.ts');
-const appViteConfig = read('../../vite.config.ts');
 const devMiddleware = read('../../dev-api-middleware.ts');
 const devLauncher = read('../../../../scripts/dev-with-local-api.sh');
 
@@ -85,13 +84,11 @@ test('preview UI and session entry are constrained to Vite development mode', ()
   assert.doesNotMatch(apiClientSource, /if \(previewSessionToken\)/);
 });
 
-test('both Vite configurations require the explicit preview policy before loading its middleware', () => {
-  for (const config of [rootViteConfig, appViteConfig]) {
-    assert.match(config, /resolveVitePreviewPolicy/);
-    assert.match(config, /if \(policy\.previewEnabled\)/);
-    assert.match(config, /host: policy\.host/);
-    assert.doesNotMatch(config, /command === 'serve' && !aspNetCoreUrl/);
-  }
+test('the single root Vite configuration requires the explicit preview policy before loading its middleware', () => {
+  assert.match(rootViteConfig, /resolveVitePreviewPolicy/);
+  assert.match(rootViteConfig, /if \(policy\.previewEnabled\)/);
+  assert.match(rootViteConfig, /host: policy\.host/);
+  assert.doesNotMatch(rootViteConfig, /command === 'serve' && !aspNetCoreUrl/);
   assert.match(devMiddleware, /options\.previewEnabled !== true/);
   assert.match(devLauncher, /explicitly set PROMOGEST_VITE_ONLY=1/);
   assert.doesNotMatch(devLauncher, /--host=0\.0\.0\.0/);

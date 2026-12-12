@@ -78,6 +78,30 @@ async function mount(language: AppLanguage, canUpload = true) {
 }
 
 for (const language of ['ar', 'fr'] as const) {
+  test(`documents (${language}) failed list reads never report an empty project and recover on retry`, async () => {
+    const ui = await mount(language);
+    try {
+      ui.state.list = async () => { throw new ApiError(500, 'INTERNAL_ERROR', 'Server unavailable'); };
+      await ui.click(language === 'ar' ? 'تحديث القائمة' : 'Actualiser');
+
+      const documentHeading = [...ui.container.querySelectorAll('h3')].find((item) =>
+        item.textContent?.includes(language === 'ar' ? 'الوثائق المسجلة' : 'Documents enregistrés'));
+      const visibleCount = ui.container.querySelector('p[aria-live="polite"]');
+      assert.ok(documentHeading);
+      assert.match(documentHeading.textContent ?? '', language === 'ar' ? /غير متاح/ : /indisponible/);
+      assert.match(visibleCount?.textContent ?? '', language === 'ar' ? /غير متاح/ : /indisponible/);
+      assert.doesNotMatch(visibleCount?.textContent ?? '', /عرض 0 من 0|0 sur 0/);
+      assert.ok(ui.container.querySelector('[role="alert"]'), 'the API error remains visible');
+      assert.equal(ui.container.querySelector('article'), null, 'no stale document is presented as current');
+
+      ui.state.list = async () => [document('recovered')];
+      await ui.click(language === 'ar' ? 'تحديث القائمة' : 'Actualiser');
+      assert.match(documentHeading.textContent ?? '', /(1)/);
+      assert.match(visibleCount?.textContent ?? '', language === 'ar' ? /عرض 1 من 1/ : /1 sur 1/);
+      assert.match(ui.container.querySelector('article')?.textContent ?? '', /recovered\.pdf/);
+    } finally { await ui.cleanup(); }
+  });
+
   test(`documents (${language}) validates files, retains failed draft and distinguishes upload success from failed list reload`, async () => {
     const ui = await mount(language);
     try {

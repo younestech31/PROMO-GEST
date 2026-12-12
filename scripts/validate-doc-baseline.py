@@ -207,6 +207,57 @@ def check_branch_base(root: Path, main_ref: str, canonical: Claim) -> str:
     return f"branch base matches the documented baseline ({merge_base})"
 
 
+def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
+    """Fail when the documented baseline does not describe the merge that is live on main.
+
+    The branch-base check answers "does this branch describe the main commit it was cut
+    from?" — which every pull request satisfies by construction, including the very pull
+    request that merges. That is how the documented baseline silently fell behind: after
+    PR #373 merged, all nine canonical documents still announced PR #372 as the live main,
+    and the next branch inherited the stale claim.
+
+    A commit cannot name its own SHA, so "the documented SHA must equal the tip" is not
+    satisfiable for the documentation pull request that creates the tip. The rule is
+    therefore: the documented baseline must either be the tip itself, or describe the merge
+    that produced the tip — the tip's first parent, cited together with the tip's own merge
+    PR number. Both halves come from git history, so the check needs no self-reference, and
+    the observed defect (tip = merge of PR #373, documents still citing PR #372) fails.
+    """
+    if not _git_probe(root, "rev-parse", "--verify", "--quiet", f"{main_ref}^{{commit}}"):
+        raise EnvironmentProblem(
+            f"cannot resolve '{main_ref}'; fetch main with full history before requiring "
+            "a fresh baseline"
+        )
+
+    tip = _git(root, "rev-parse", main_ref)
+    if canonical.sha == tip:
+        return f"documented baseline is the current {main_ref} tip ({tip})"
+
+    parents = _git(root, "rev-list", "--parents", "-n", "1", tip).split()[1:]
+    first_parent = parents[0] if parents else None
+    subject = _git(root, "log", "-1", "--format=%s", tip)
+    merge_pr = re.search(r"Merge pull request #(\d+)", subject)
+    tip_pr = merge_pr.group(1) if merge_pr else None
+
+    if canonical.pr and tip_pr and canonical.pr == tip_pr and canonical.sha == first_parent:
+        return (
+            f"documented baseline describes the live merge of PR #{tip_pr} "
+            f"({tip}; first parent {first_parent})"
+        )
+
+    cited = f"PR #{canonical.pr}" if canonical.pr else "no PR"
+    live = f"the merge of PR #{tip_pr}" if tip_pr else f"commit {tip} ({subject})"
+    raise Drift(
+        "documented baseline does not describe the merge that is live on "
+        f"{main_ref}:\n"
+        f"  documented:  {canonical.sha} ({cited})\n"
+        f"  {main_ref} tip: {tip} = {live}\n"
+        "Cite the live merge: either its exact SHA, or its first parent together with the "
+        "merge's own PR number. Demote the previous checkpoint to a "
+        "'## Historical operating checkpoint' section."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -220,17 +271,25 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="git ref of the main branch; enables the branch-base agreement check",
     )
+    parser.add_argument(
+        "--require-current-main",
+        action="store_true",
+        help="also fail when the documented baseline is behind the main tip (use on CI for the protected branch)",
+    )
     parser.add_argument("--quiet", action="store_true", help="print only failures")
     args = parser.parse_args(argv)
 
     try:
         claims = [parse_claim(args.root, relative) for relative in CANONICAL_DOCS]
         canonical = check_agreement(claims)
-        note = (
-            check_branch_base(args.root, args.main_ref, canonical)
-            if args.main_ref
-            else "skipped branch-base check: no --main-ref supplied"
-        )
+        if args.main_ref:
+            note = check_branch_base(args.root, args.main_ref, canonical)
+        else:
+            note = "skipped branch-base check: no --main-ref supplied"
+        if args.require_current_main:
+            if not args.main_ref:
+                raise EnvironmentProblem("--require-current-main needs --main-ref")
+            note = note + "\n" + check_freshness(args.root, args.main_ref, canonical)
     except Drift as drift:
         print(f"DOCUMENTATION BASELINE DRIFT: {drift}", file=sys.stderr)
         return 1

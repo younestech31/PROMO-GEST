@@ -51,12 +51,17 @@ def document(sha: str = GOOD_SHA, pr: int = 999, date: str = DATE) -> str:
     )
 
 
-def write_docs(root: Path, overrides: dict[str, str] | None = None, sha: str = GOOD_SHA) -> None:
+def write_docs(
+    root: Path,
+    overrides: dict[str, str] | None = None,
+    sha: str = GOOD_SHA,
+    pr: int = 999,
+) -> None:
     overrides = overrides or {}
     for relative in CANONICAL:
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(overrides.get(relative, document(sha=sha)), encoding="utf-8")
+        path.write_text(overrides.get(relative, document(sha=sha, pr=pr)), encoding="utf-8")
 
 
 def run(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -184,6 +189,14 @@ class BranchBaseTests(unittest.TestCase):
         self.git("commit", "-q", "-m", message)
         return self.git("rev-parse", "HEAD")
 
+    def merge(self, pr: int, branch: str) -> str:
+        self.git(
+            "-c", "user.name=Baseline Test", "-c", "user.email=baseline@example.invalid",
+            "-c", "commit.gpgsign=false",
+            "merge", "--no-ff", "-q", "-m", f"Merge pull request #{pr} from {branch}", branch,
+        )
+        return self.git("rev-parse", "HEAD")
+
     def test_requires_documented_baseline_to_match_merge_base(self) -> None:
         write_docs(self.root)
         base = self.commit("docs baseline")
@@ -233,6 +246,108 @@ class BranchBaseTests(unittest.TestCase):
         completed = run(["--root", str(self.root), "--main-ref", "does-not-exist"], self.root)
         self.assertEqual(completed.returncode, 2)
         self.assertIn("cannot resolve 'does-not-exist'", completed.stderr)
+
+    def test_requires_documented_baseline_to_describe_the_live_merge(self) -> None:
+        # PR #100 merges and re-synchronizes the canonical documents inside the merge commit.
+        write_docs(self.root, sha="0" * 40)
+        self.commit("docs baseline before any merge")
+        self.git("checkout", "-q", "-b", "feature-100")
+        (self.root / "feature-100.txt").write_text("first feature\n", encoding="utf-8")
+        self.commit("fix: first feature")
+        self.git("checkout", "-q", "main")
+        (self.root / "main-100.txt").write_text("main before 100\n", encoding="utf-8")
+        self.commit("chore: main before PR #100")
+        pr100_tip = self.merge(100, "feature-100")
+        write_docs(self.root, sha=pr100_tip, pr=100)
+        self.commit("docs: describe the live merge of PR #100")
+
+        # PR #101 merges without touching the canonical documents. This is exactly the
+        # PR #372 / PR #373 defect: main advanced, the documented baseline did not.
+        self.git("checkout", "-q", "-b", "feature-101")
+        (self.root / "feature-101.txt").write_text("second feature\n", encoding="utf-8")
+        self.commit("fix: second feature")
+        self.git("checkout", "-q", "main")
+        (self.root / "main-101.txt").write_text("main before 101\n", encoding="utf-8")
+        self.commit("chore: main before PR #101")
+        pr101_tip = self.merge(101, "feature-101")
+
+        stale = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn("does not describe the merge that is live", stale.stderr)
+        self.assertIn(pr101_tip, stale.stderr)
+        self.assertIn("the merge of PR #101", stale.stderr)
+
+        # A pull-request branch re-synchronizes against the merge base it was cut from and the
+        # PR number that will merge it. After the merge, main's tip is that merge commit, its
+        # first parent is the cited baseline, and its embedded PR number matches.
+        self.git("checkout", "-q", "-b", "remediation-102")
+        write_docs(self.root, sha=pr101_tip, pr=102)
+        (self.root / CANONICAL[0]).write_text(
+            document(sha=pr101_tip, pr=102) + "\n- Remediation change.\n", encoding="utf-8"
+        )
+        self.commit("fix: remediation with a re-synchronized baseline")
+        self.git("checkout", "-q", "main")
+        self.merge(102, "remediation-102")
+
+        satisfied = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(satisfied.returncode, 0, satisfied.stderr)
+        self.assertIn("describes the live merge of PR #102", satisfied.stdout)
+
+        # A tip that is not a pull-request merge cannot match a merge citation, so the stale
+        # header is always caught by the next main commit.
+        (self.root / "direct.txt").write_text("direct change\n", encoding="utf-8")
+        direct_tip = self.commit("fix: direct commit on main (no merge)")
+        rejected = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(rejected.returncode, 1)
+        self.assertIn(direct_tip, rejected.stderr)
+        self.assertIn("Cite the live merge", rejected.stderr)
+
+        write_docs(self.root, sha=direct_tip, pr=102)
+        self.commit("docs: cite the direct tip by SHA")
+
+    def test_require_current_main_needs_a_main_ref(self) -> None:
+        write_docs(self.root)
+        self.commit("docs baseline")
+
+        completed = run(["--root", str(self.root), "--require-current-main"], self.root)
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("--require-current-main needs --main-ref", completed.stderr)
+
+    def test_current_main_check_ignores_the_branch_merge_base_rule(self) -> None:
+        # A feature branch built on an older main must still be rejected once main moves on,
+        # even though its own merge base matches its documented baseline.
+        write_docs(self.root, sha="0" * 40)
+        base = self.commit("docs baseline at the first main commit")
+        write_docs(self.root, sha=base)
+        cut_point = self.commit("docs: baseline matches main")
+
+        self.git("checkout", "-q", "-b", "feature")
+        write_docs(self.root, sha=cut_point)
+        (self.root / CANONICAL[0]).write_text(
+            document(sha=cut_point) + "\n- Branch documentation change.\n", encoding="utf-8"
+        )
+        self.commit("docs: branch change")
+
+        self.git("checkout", "-q", "main")
+        (self.root / "main-moved.txt").write_text("main moved on\n", encoding="utf-8")
+        self.commit("feat: main moves on")
+        self.git("checkout", "-q", "feature")
+
+        branch_rule = run(["--root", str(self.root), "--main-ref", "main"], self.root)
+        self.assertEqual(branch_rule.returncode, 0, branch_rule.stderr)
+        self.assertIn("branch base matches the documented baseline", branch_rule.stdout)
+
+        freshness = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(freshness.returncode, 1)
+        self.assertIn("does not describe the merge that is live", freshness.stderr)
 
 
 if __name__ == "__main__":

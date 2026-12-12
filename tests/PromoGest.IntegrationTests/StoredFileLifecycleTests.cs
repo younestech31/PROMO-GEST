@@ -18,6 +18,32 @@ namespace PromoGest.IntegrationTests;
 
 public sealed partial class PostgresEndToEndTests
 {
+
+    private static async Task AssertPostgresFailureAsync(
+        Func<Task> operation,
+        string expectedSqlState,
+        string expectedMessage)
+    {
+        var exception = await Record.ExceptionAsync(operation);
+        var current = exception;
+        Npgsql.PostgresException? postgresException = null;
+        while (current is not null)
+        {
+            if (current is Npgsql.PostgresException match)
+            {
+                postgresException = match;
+                break;
+            }
+            current = current.InnerException;
+        }
+
+        Assert.True(
+            postgresException is not null,
+            $"Expected PostgreSQL {expectedSqlState} containing '{expectedMessage}', but got '{exception?.GetType().FullName ?? "no exception"}'.");
+        Assert.Equal(expectedSqlState, postgresException!.SqlState);
+        Assert.Contains(expectedMessage, postgresException.Message);
+    }
+
     private const string PreviousMigrationId = "20261128120000_ClassifyLegacyProjectDocuments";
     private const string LifecycleMigrationId = "20261211180000_StoredFileMetadataLifecycle";
 
@@ -103,10 +129,10 @@ public sealed partial class PostgresEndToEndTests
                 """,
                 legacyId, now, userId);
 
-            var archivedRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
-                () => migrator.MigrateAsync(PreviousMigrationId));
-            Assert.Equal("55000", archivedRollback.SqlState);
-            Assert.Contains("Cannot roll back StoredFileMetadataLifecycle", archivedRollback.Message);
+            await AssertPostgresFailureAsync(
+                () => migrator.MigrateAsync(PreviousMigrationId),
+                "55000",
+                "Cannot roll back StoredFileMetadataLifecycle");
 
             var stillArchived = await db.StoredFiles.AsNoTracking().SingleAsync(file => file.Id == legacyId);
             Assert.Equal(StoredFileLifecycleState.Archived, stillArchived.LifecycleState);
@@ -124,9 +150,10 @@ public sealed partial class PostgresEndToEndTests
                 WHERE id = {0}
                 """,
                 legacyId);
-            var retentionRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
-                () => migrator.MigrateAsync(PreviousMigrationId));
-            Assert.Equal("55000", retentionRollback.SqlState);
+            await AssertPostgresFailureAsync(
+                () => migrator.MigrateAsync(PreviousMigrationId),
+                "55000",
+                "Cannot roll back StoredFileMetadataLifecycle");
 
             // Restore history remains material even when the file is Active.
             await db.Database.ExecuteSqlRawAsync(
@@ -139,9 +166,10 @@ public sealed partial class PostgresEndToEndTests
                 WHERE id = {0}
                 """,
                 legacyId, now, userId);
-            var restoreRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
-                () => migrator.MigrateAsync(PreviousMigrationId));
-            Assert.Equal("55000", restoreRollback.SqlState);
+            await AssertPostgresFailureAsync(
+                () => migrator.MigrateAsync(PreviousMigrationId),
+                "55000",
+                "Cannot roll back StoredFileMetadataLifecycle");
             var stillRestored = await db.StoredFiles.AsNoTracking().SingleAsync(file => file.Id == legacyId);
             Assert.Equal(StoredFileLifecycleState.Active, stillRestored.LifecycleState);
             Assert.NotNull(stillRestored.RestoredAtUtc);

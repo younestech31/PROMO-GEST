@@ -1,0 +1,18 @@
+# Keep review diffs and archive extraction platform-independent.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+
+# Tracked binaries are immutable evidence (JO44/JO61 scans, reviewed screenshots,
+# restore probes). Marking them binary keeps Git from ever attempting a text diff or
+# line-ending normalization on them, and centralizes the rule in one reviewed file.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
+
+# Do not run language statistics on generated evidence or the historical source cache.
+docs/evidence/** -diff
+docs/reference-data/sources/** -diff

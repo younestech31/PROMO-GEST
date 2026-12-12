@@ -23,6 +23,9 @@ jobs:
         run: python3 scripts/test_validate_doc_baseline.py
       - name: Verify the documented baseline matches this branch
         run: python3 scripts/validate-doc-baseline.py --main-ref origin/main
+      - name: Verify the documented baseline is the live main tip
+        if: github.ref == 'refs/heads/main'
+        run: python3 scripts/validate-doc-baseline.py --main-ref origin/main --require-current-main
       - name: Validate browser acceptance harness syntax
         run: python3 -m py_compile tests/browser/phase0.py
       - name: Test disposable browser budget fixture helpers and safety guard
@@ -114,6 +117,16 @@ jobs:
         run: npm run lint
       - name: Lint the SPA with the debt ratchet
         run: npm run lint:js:guard
+      - name: Verify every frontend test file is actually executed
+        run: |
+          python3 scripts/check-frontend-test-coverage.py --self-test
+          npm run check:test-scope
+      - name: Verify every npm script path resolves
+        run: |
+          python3 scripts/check-npm-scripts.py --self-test
+          npm run check:npm-scripts
+      - name: Verify the source-image provenance index
+        run: npm run check:source-images
       - name: Frontend unit tests
         run: npm test
       - name: Build frontend

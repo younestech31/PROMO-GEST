@@ -58,7 +58,7 @@ reporting names only static source locations and exception classes.
 ## Verification log
 
 - Local frontend tests: **117/117 PASS**, including the expanded organization predicate test.
-- TypeScript check: **PASS** (`npm --prefix apps/local-web run lint`).
+- TypeScript check: **PASS** (`npm run lint` from the repository root; the historical `npm --prefix apps/local-web run lint` form pointed at a nested package that no longer exists).
 - New offline helper tests: **2/2 PASS**, nullable payload/stamp and rejection before SQL/browser/filesystem.
 - Python compile: **PASS** for helper and staging runner.
 - Production browser matrix: **5/5 named checks in each of four profiles (20 results) PASS**

@@ -686,7 +686,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
         Assert.Equal("SARL Client Updated", relatedProjectCustomer.Party.DisplayName);
         Assert.Equal("SARL CLIENT UPDATED", relatedProjectCustomer.Party.NormalizedDisplayName);
         Assert.Equal(PartyKind.LegalEntity, relatedProjectCustomer.Party.Kind);
-        var identityAudit = Assert.Single(store.AuditLogs.Where(entry => entry.EventType == "PARTY_IDENTITY_UPDATED"));
+        var identityAudit = Assert.Single(store.AuditLogs, entry => entry.EventType == "PARTY_IDENTITY_UPDATED");
         Assert.Contains("\"previousKind\":\"Person\"", identityAudit.MetadataJson);
         Assert.Contains("\"newKind\":\"LegalEntity\"", identityAudit.MetadataJson);
     }
@@ -723,7 +723,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             metadata);
 
         Assert.Equal(nameof(PartyKind.LegalEntity), updated.Kind);
-        var audit = Assert.Single(store.AuditLogs.Where(entry => entry.EventType == "PARTY_IDENTITY_UPDATED"));
+        var audit = Assert.Single(store.AuditLogs, entry => entry.EventType == "PARTY_IDENTITY_UPDATED");
         Assert.Contains("\"previousKind\":\"Person\"", audit.MetadataJson);
         Assert.Contains("\"newKind\":\"LegalEntity\"", audit.MetadataJson);
         Assert.Equal(2, store.ProjectCustomers.Count);
@@ -773,7 +773,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
         Assert.Equal("Client Original", party.DisplayName);
         Assert.Equal("Client Original", customer.Party.DisplayName);
         Assert.Equal(customerStamp, customer.ConcurrencyStamp);
-        Assert.Empty(store.AuditLogs.Where(entry => entry.EventType == "PARTY_IDENTITY_UPDATED"));
+        Assert.DoesNotContain(store.AuditLogs, entry => entry.EventType == "PARTY_IDENTITY_UPDATED");
     }
 
     [Fact]
@@ -2118,7 +2118,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
         Assert.Equal("STRUCTURE_WRITE_COMMITTED_REFRESH_FAILED", error.Code);
         Assert.IsType<IOException>(error.InnerException);
         Assert.Single(store.Buildings);
-        Assert.Single(store.AuditLogs.Where(entry => entry.EventType == "BUILDING_CREATED"));
+        Assert.Single(store.AuditLogs, entry => entry.EventType == "BUILDING_CREATED");
         store.FailStructureRead = false;
         var reloaded = await structure.GetProjectStructureAsync(init.SystemAdminUserId, project.Id, metadata);
         Assert.Single(reloaded.Buildings);
@@ -2447,8 +2447,8 @@ public sealed partial class ApplicationSecurityAndFoundationTests
             init.SystemAdminUserId, meta, null, null, page: 2, pageSize: 1);
         Assert.Equal(2, adminPageOne.TotalCount);
         Assert.Equal(2, adminPageOne.TotalPages);
-        Assert.Equal(1, adminPageOne.Items.Count);
-        Assert.Equal(1, adminPageTwo.Items.Count);
+        Assert.Single(adminPageOne.Items);
+        Assert.Single(adminPageTwo.Items);
         Assert.NotEqual(adminPageOne.Items[0].Id, adminPageTwo.Items[0].Id);
         Assert.Contains(adminPageOne.Items[0].Id, new[] { alpha.Id, beta.Id });
         Assert.Contains(adminPageTwo.Items[0].Id, new[] { alpha.Id, beta.Id });
@@ -2547,7 +2547,7 @@ public sealed partial class ApplicationSecurityAndFoundationTests
                 new ChangePasswordRequest(temporaryPassword, "EmployeePersonal#2026"),
                 metadata));
         Assert.Equal("TEMPORARY_PASSWORD_EXPIRED", changeAtDeadline.Code);
-        Assert.NotEmpty(store.Sessions.Where(session => session.UserId == created.Id));
+        Assert.Contains(store.Sessions, session => session.UserId == created.Id);
         Assert.All(
             store.Sessions.Where(session => session.UserId == created.Id),
             session => Assert.True(session.IsRevoked));

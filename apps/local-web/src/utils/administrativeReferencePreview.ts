@@ -1,5 +1,5 @@
 import type { AdministrativeUnitsReferenceDto } from '../types/erp';
-import { ALGERIAN_WILAYAS } from './algerianFormat';
+import { ALGERIAN_WILAYAS } from '../shared/utils/algerianFormat';
 
 /**
  * Contract mirror used only by the Vite in-memory preview.

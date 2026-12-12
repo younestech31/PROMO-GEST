@@ -245,30 +245,53 @@ test('API, CSRF, permission, route parsing, localization and shared utilities ea
     );
   }
 
+  // Two deliberately thin compatibility adapters remain, because active code still
+  // imports them; both must re-export the canonical implementation rather than
+  // carry a second copy. Every other legacy facade has been deleted.
   const adapters: Array<[string, string]> = [
-    ['services/apiClient.ts', '../core/api/apiClient'],
-    ['utils/csrf.ts', '../core/api/csrf'],
-    ['shared/utils/csrf.ts', '../../core/api/csrf'],
-    ['utils/permissions.ts', '../core/permissions/permissionPolicy'],
     ['utils/moduleCatalog.ts', '../core/modules/registry'],
     ['utils/navigation.ts', '../app/routeRegistry'],
-    ['localization/translations.ts', '../core/localization/translations'],
-    ['utils/algerianFormat.ts', '../shared/utils/algerianFormat'],
-    ['utils/validation.ts', '../shared/utils/validation'],
-    ['components/FormField.tsx', '../shared/components/FormField'],
-    ['components/LanguageSwitcher.tsx', '../shared/components/LanguageSwitcher'],
-    ['components/PageHeader.tsx', '../shared/components/PageHeader'],
-    ['components/ProjectIdentityStrip.tsx', '../shared/components/ProjectIdentityStrip'],
-    ['components/StateViews.tsx', '../shared/components/StateViews'],
-    ['components/ProjectSwitcherModal.tsx', '../modules/module-b-projects'],
-    ['layouts/ErpShellLayout.tsx', '../app/ErpShellLayout'],
-    ['hooks/useAdministrativeReference.ts', '../modules/module-a-organization'],
   ];
 
   for (const [file, requiredImport] of adapters) {
     const adapter = fs.readFileSync(path.join(srcRoot, file), 'utf8');
     assert.ok(adapter.includes(requiredImport), file + ' is not a compatibility adapter to ' + requiredImport);
   }
+
+  // Regression guard: the legacy facade trees are gone for good. Re-introducing a
+  // second copy of shared UI, a deprecated re-export tree, or a nested frontend
+  // package/tsconfig that drifts from the root lockfile must fail this test.
+  const retiredFacadePaths = [
+    'features',
+    'components/FormField.tsx',
+    'components/LanguageSwitcher.tsx',
+    'components/PageHeader.tsx',
+    'components/ProjectIdentityStrip.tsx',
+    'components/ProjectSwitcherModal.tsx',
+    'components/StateViews.tsx',
+    'hooks',
+    'layouts',
+    'localization',
+    'services',
+    'shared/utils/csrf.ts',
+    'utils/algerianFormat.ts',
+    'utils/csrf.ts',
+    'utils/permissions.ts',
+    'utils/validation.ts',
+    'utils/workspaceGuards.ts',
+  ];
+  const reintroduced = retiredFacadePaths.filter((relativePath) => fs.existsSync(path.join(srcRoot, relativePath)));
+  assert.deepEqual(reintroduced, [], 'retired compatibility facades must not be re-introduced');
+
+  const appRoot = path.resolve(srcRoot, '..');
+  const nestedFrontendArtifacts = ['package.json', 'package-lock.json', 'vite.config.ts'].filter((name) =>
+    fs.existsSync(path.join(appRoot, name))
+  );
+  assert.deepEqual(
+    nestedFrontendArtifacts,
+    [],
+    'apps/local-web must not ship a nested package or Vite config; the root lockfile and root vite.config.ts are canonical'
+  );
 });
 
 test('shared UI is the active import surface and root components contain no second implementations', () => {
@@ -279,7 +302,6 @@ test('shared UI is the active import surface and root components contain no seco
     const rootComponents = path.join(srcRoot, 'components') + path.sep;
     const sharedComponents = path.join(srcRoot, 'shared', 'components') + path.sep;
     if (file.startsWith(rootComponents) || file.startsWith(sharedComponents)) continue;
-    if (file.includes(path.sep + 'features' + path.sep) || file.includes(path.sep + 'layouts' + path.sep)) continue;
 
     const source = fs.readFileSync(file, 'utf8');
     for (const specifier of moduleSpecifiers(source)) {

@@ -124,7 +124,7 @@ def validate_flagged_queue_readings(
             raise ValueError(f'{key}: practitioner_signoff_status must remain PENDING')
 
         fr_pg = int(row['fr_printed_page'])
-        expected_fr_img = f'.tmp-joradp/jo44_fr_pdf{fr_pg - 1044:02d}.png'
+        expected_fr_img = f'docs/reference-data/sources/jo44_fr_pdf{fr_pg - 1044:02d}.png'
         if row['fr_image'] != expected_fr_img:
             raise ValueError(f'{key}: fr_image mismatch for page {fr_pg}')
 

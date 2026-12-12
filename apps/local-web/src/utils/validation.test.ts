@@ -6,7 +6,7 @@ import {
   validateCreateEmployee,
   validateLoginRequest,
   validateSetupRequest,
-} from './validation';
+} from '../shared/utils/validation';
 import {
   canManageProjectAccess,
   canManageProjectCustomers,
@@ -19,7 +19,7 @@ import {
   canUploadProjectDocuments,
   canManageUsers,
   canViewAuditLogs,
-} from './permissions';
+} from '../core/permissions/permissionPolicy';
 import type { AuthenticatedUser, ProjectDto } from '../types/erp';
 
 test('Password strength requires >= 10 and <= 128 chars, upper, lower, and digit', () => {

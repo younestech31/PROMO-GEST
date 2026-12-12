@@ -13,7 +13,7 @@ Official source locators:
 - Secondary page-level text for printed p.33 (new Wilayas 61–66): [JO61 page 33 transcription](https://kanonix.app/journals/b0e6f98d-a4f7-43aa-9085-f9ed002b33c9/pdf?download=1)
 - Secondary page-level text for printed p.34 (new Wilayas 67–69): [JO61 page 34 transcription](https://kanonix.app/journals/b0e6f98d-a4f7-43aa-9085-f9ed002b33c9/pdf?download=1)
 
-The page number for the 59 and 60 excerpts was not pinned by the retrieved result, so the CSV retains `NOT_PINNED_IN_EXCERPT`; it does not guess a page. The exact official JO61 PDFs are in the repository under `.tmp-joradp/`, but PDF screenshot retrieval returned `Cache miss`. No official page-image visual review is claimed. A separate Arabic secondary-text sidecar now captures 108/108 sequence rows; the official JO61 Arabic PDF has not been visually reviewed and printed-page locators remain unpinned.
+The page number for the 59 and 60 excerpts was not pinned by the retrieved result, so the CSV retains `NOT_PINNED_IN_EXCERPT`; it does not guess a page. The exact official JO61 PDFs are in the repository under `docs/reference-data/sources/`, but PDF screenshot retrieval returned `Cache miss`. No official page-image visual review is claimed. A separate Arabic secondary-text sidecar now captures 108/108 sequence rows; the official JO61 Arabic PDF has not been visually reviewed and printed-page locators remain unpinned.
 
 ## Arabic Annex II secondary-text coverage
 

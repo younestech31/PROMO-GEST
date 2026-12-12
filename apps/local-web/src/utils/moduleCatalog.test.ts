@@ -73,7 +73,7 @@ test('planned modules F–J have expected sub-screens, distinct columns/actions,
 
   const catalogSource = fs.readFileSync(path.resolve(__dirname, 'moduleCatalog.ts'), 'utf8');
   const plannedViewSource = fs.readFileSync(
-    path.resolve(__dirname, '../features/projects/PlannedProjectModuleView.tsx'),
+    path.resolve(__dirname, '../modules/module-b-projects/components/PlannedProjectModuleView.tsx'),
     'utf8'
   );
   assert.equal(/\b(9|19)\s*%/.test(catalogSource), false, 'Unapproved tax rate literal found in moduleCatalog.ts');

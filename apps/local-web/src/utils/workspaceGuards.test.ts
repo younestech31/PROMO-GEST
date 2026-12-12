@@ -6,7 +6,7 @@ import {
   getDeniedRouteNotice,
   revokeProjectAccessFromState,
   shouldIgnoreGlobalShortcut,
-} from './workspaceGuards';
+} from '../app/routeRegistry';
 
 function makeUser(overrides: Partial<AuthenticatedUser> = {}): AuthenticatedUser {
   return {

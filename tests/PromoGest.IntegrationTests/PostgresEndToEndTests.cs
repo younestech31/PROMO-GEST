@@ -3013,7 +3013,7 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
             Assert.Single(await db.OrganizationSettings.ToListAsync());
 
             var users = await db.Users.ToListAsync();
-            var systemAdmin = Assert.Single(users.Where(user => user.IsSystemAdministrator));
+            var systemAdmin = Assert.Single(users, user => user.IsSystemAdministrator);
             Assert.Single(users);
             Assert.Equal("sysadmin", systemAdmin.Username);
 

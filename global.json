@@ -1,0 +1,7 @@
+{
+  "$comment": "The backend targets .NET 10 LTS. CI installs 10.0.x; pinning the band here keeps a developer machine from silently restoring an older or preview SDK and keeps the GitHub Actions and local builds on the same major band.",
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature"
+  }
+}

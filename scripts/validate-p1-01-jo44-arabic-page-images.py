@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "reference-data"
-TMP = ROOT / ".tmp-joradp"
+TMP = ROOT / "docs/reference-data/sources"
 
 MASTER = DATA / "P1-01-MASTER-1541-RECONCILIATION-LEDGER.csv"
 MANIFEST = DATA / "P1-01-JO44-ARABIC-IMAGE-PAGE-MANIFEST-29.csv"

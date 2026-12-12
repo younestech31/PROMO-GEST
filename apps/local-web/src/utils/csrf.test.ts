@@ -5,7 +5,7 @@ import {
   parseCookieValue,
   requiresFreshCsrfToken,
   shouldRetryCsrfError,
-} from './csrf';
+} from '../core/api/csrf';
 
 test('parseCookieValue extracts URL-decoded cookie cleanly', () => {
   const header = 'foo=bar; promogest_csrf=abc%2B123%3D; other=xyz';

@@ -319,9 +319,11 @@ class BranchBaseTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 2)
         self.assertIn("--require-current-main needs --main-ref", completed.stderr)
 
-    def test_current_main_check_ignores_the_branch_merge_base_rule(self) -> None:
-        # A feature branch built on an older main must still be rejected once main moves on,
-        # even though its own merge base matches its documented baseline.
+    def test_current_main_check_accepts_the_review_branch_merge_base(self) -> None:
+        # A documentation branch in review may cite the main commit it was cut from, even
+        # after main has moved on. Without this arm every merged documentation pull request
+        # is red on arrival and the repository needs an endless chain of "advance the
+        # baseline" pull requests (PR #375 -> #376 was exactly that).
         write_docs(self.root, sha="0" * 40)
         base = self.commit("docs baseline at the first main commit")
         write_docs(self.root, sha=base)
@@ -346,8 +348,20 @@ class BranchBaseTests(unittest.TestCase):
         freshness = run(
             ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
         )
-        self.assertEqual(freshness.returncode, 1)
-        self.assertIn("does not describe the merge that is live", freshness.stderr)
+        self.assertEqual(freshness.returncode, 0, freshness.stderr)
+        self.assertIn("merge base of this branch", freshness.stdout)
+
+        # ...but a claim that is neither the tip, nor the merge that made it, nor this
+        # branch's merge base is still drift. (The branch-base arm speaks first here, so the
+        # citation itself is what must be reported.)
+        write_docs(self.root, sha="1" * 40)
+        self.commit("docs: cite an unrelated commit")
+        drift = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(drift.returncode, 1)
+        self.assertIn("1111111111111111111111111111111111111111", drift.stderr)
+        self.assertIn("does not match the main commit this branch was built on", drift.stderr)
 
 
 if __name__ == "__main__":

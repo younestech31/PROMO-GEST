@@ -116,8 +116,8 @@ All mirrored in `dev-api-middleware.ts` for preview parity.
 ## 8. Concurrency & migration
 
 - Link create is idempotent per active `(file, role, target)`: a duplicate returns the existing active link (or `409` `DOCUMENT_LINK_EXISTS`) — no double rows.
-- One additive migration per shipped target type: the six FK columns are created with the first migration but only `reservation_id`/`party_id` FKs are active initially; Module F/G/H tables arrive later and add the remaining FKs additively. Down drops `document_links` entirely (no data in other tables depends on it).
-- PostgreSQL 18 tests: typed-target CHECK enforcement (two targets → rejected at DB), cross-project link rejection, supersede uniqueness, KYC isolation through links, IDOR refusals, archived-file link retention, Down/Up stability.
+- One additive migration per shipped target type: the six FK columns are created with the first migration but only `reservation_id`/`party_id` FKs are active initially; Module F/G/H tables arrive later and add the remaining FKs additively. `DocumentLinks.Down` fails closed with PostgreSQL SQLSTATE `55000` while any active or superseded row exists; it drops the table only when empty. A rollback after links have been created requires an explicit data-preserving recovery procedure, rather than silently discarding business associations or supersede history.
+- PostgreSQL 18 tests: typed-target CHECK enforcement (two targets → rejected at DB), cross-project link rejection, supersede uniqueness, KYC isolation through links, IDOR refusals, archived-file link retention, Down refusal with rows preserved, and empty-table Down/Up stability.
 
 ## 9. Acceptance criteria mapping (backlog record P2-02)
 

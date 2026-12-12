@@ -18,6 +18,29 @@ namespace PromoGest.IntegrationTests;
 
 public sealed partial class PostgresEndToEndTests
 {
+
+    private static async Task AssertDocumentLinksRollbackFailureAsync(Func<Task> operation)
+    {
+        var exception = await Record.ExceptionAsync(operation);
+        var current = exception;
+        Npgsql.PostgresException? postgresException = null;
+        while (current is not null)
+        {
+            if (current is Npgsql.PostgresException match)
+            {
+                postgresException = match;
+                break;
+            }
+            current = current.InnerException;
+        }
+
+        Assert.True(
+            postgresException is not null,
+            $"Expected PostgreSQL 55000 containing 'Cannot roll back DocumentLinks', but got '{exception?.GetType().FullName ?? "no exception"}'.");
+        Assert.Equal("55000", postgresException!.SqlState);
+        Assert.Contains("Cannot roll back DocumentLinks", postgresException.Message);
+    }
+
     private const string PreviousDocumentLinkMigrationId = "20261211180000_StoredFileMetadataLifecycle";
 
     [Fact]
@@ -199,10 +222,23 @@ public sealed partial class PostgresEndToEndTests
             }
         }
 
-        // Down: the link table is removed cleanly; stored documents stay readable.
+        // Down is fail-closed while any active or superseded link exists.
+        // Otherwise dropping the table would destroy target associations and link history.
         await using (var db = new AppDbContext(ownerOptions))
         {
             var migrator = db.GetService<IMigrator>();
+            await AssertDocumentLinksRollbackFailureAsync(
+                () => migrator.MigrateAsync(PreviousDocumentLinkMigrationId));
+
+            var preservedLinks = await db.DocumentLinks.AsNoTracking().ToListAsync();
+            Assert.Equal(3, preservedLinks.Count);
+            Assert.Contains(preservedLinks, link => link.Id == activeLinkId && link.SupersededAtUtc is not null);
+            Assert.Contains(preservedLinks, link => link.SupersededAtUtc is null && link.PartyId == partyId);
+            Assert.Contains(preservedLinks, link => link.LinkRole == "CONTRACT_ATTACHMENT");
+
+            // In this isolated migration fixture only, empty the synthetic rows to prove
+            // the rollback remains available when no DocumentLink data would be lost.
+            await db.Database.ExecuteSqlRawAsync("DELETE FROM document_links");
             await migrator.MigrateAsync(PreviousDocumentLinkMigrationId);
             var files = await db.StoredFiles.AsNoTracking().ToListAsync();
             Assert.Single(files);

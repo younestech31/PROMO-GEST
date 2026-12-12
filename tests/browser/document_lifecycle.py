@@ -323,6 +323,23 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         checks["M03_required_reason_soft_archive_restore_and_sha256"] = True
         admin_page.screenshot(path=out / "p2-01-m03-restored.png")
 
+        # Start a second archive episode after proving restore so the later
+        # includeArchived denial is tested against a real archived row.
+        active_general = _find_document(admin_context.request.get(documents_url).json(), general_id)
+        rearchive = mutation(admin_context.request, "post",
+                             f"{documents_url}/{general_id}/archive", {
+            "reason": "Synthetic CI archived-list authorization fixture",
+            "expectedConcurrencyStamp": active_general["concurrencyStamp"],
+        })
+        assert rearchive.status == 200
+        assert general_id not in {
+            item["id"] for item in admin_context.request.get(documents_url).json()
+        }
+        assert general_id in {
+            item["id"] for item in
+            admin_context.request.get(documents_url + "?includeArchived=true").json()
+        }
+
         # M-04: hard delete has no UI action; API returns stable 405 and the UI
         # explicitly explains that archive is the supported reversible action.
         admin_page.get_by_role("button", name=TAB[lang], exact=True).click()

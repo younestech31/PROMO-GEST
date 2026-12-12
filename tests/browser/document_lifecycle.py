@@ -337,6 +337,11 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
             admin_context.request.get(documents_url + "?includeArchived=true").json()
         }
 
+        engineer_archived_list = engineer_context.request.get(documents_url + "?includeArchived=true")
+        assert engineer_archived_list.status == 200
+        assert general_id in {item["id"] for item in engineer_archived_list.json()}
+        checks["M03_document_manager_can_list_archived_documents"] = True
+
         # M-04: hard delete has no UI action; API returns stable 405 and the UI
         # explicitly explains that archive is the supported reversible action.
         admin_page.get_by_role("button", name=TAB[lang], exact=True).click()

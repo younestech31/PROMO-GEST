@@ -138,7 +138,6 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         engineer_page.on("pageerror", lambda _: errors.append(True))
 
         general_content = b"PROMO GEST synthetic general document for P2-01 lifecycle.\n"
-        financial_content = b"PROMO GEST synthetic financial evidence for P2-01.\n"
         identity_content = b"SYNTHETIC QA IDENTITY DOCUMENT - NOT A REAL PERSON.\n"
         general_name = "p2-01-general.txt"
         identity_name = "p2-01-identity.txt"

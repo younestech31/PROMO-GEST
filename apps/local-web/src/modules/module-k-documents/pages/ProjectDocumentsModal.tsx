@@ -119,6 +119,12 @@ export function ProjectDocumentsModal({
     | null
   >(null);
 
+  const normalizedQuery = query.trim().normalize('NFKC').toLocaleLowerCase();
+  const visibleDocuments = documents.filter((item) =>
+    (!categoryFilter || item.category === categoryFilter) &&
+    (!normalizedQuery || [item.originalFileName, item.description]
+      .some((value) => value?.normalize('NFKC').toLocaleLowerCase().includes(normalizedQuery))));
+
   const documentCountUnavailable = loading || loadError !== null;
   const documentCountLabel = documentCountUnavailable
     ? (loading ? '…' : (isArabic ? 'غير متاح' : 'indisponible'))
@@ -127,11 +133,6 @@ export function ProjectDocumentsModal({
     ? documentCountLabel
     : (isArabic ? `عرض ${visibleDocuments.length} من ${documents.length}` : `${visibleDocuments.length} sur ${documents.length}`);
 
-  const normalizedQuery = query.trim().normalize('NFKC').toLocaleLowerCase();
-  const visibleDocuments = documents.filter((item) =>
-    (!categoryFilter || item.category === categoryFilter) &&
-    (!normalizedQuery || [item.originalFileName, item.description]
-      .some((value) => value?.normalize('NFKC').toLocaleLowerCase().includes(normalizedQuery))));
 
   const isDirty = canUpload && (selectedFile !== null || description.trim() !== '' || category !== 'Other' || !identitySensitive);
 

@@ -267,11 +267,15 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
             f"({merge_base}); it will be advanced when the merge lands"
         )
 
-    # The documented baseline may be the tip, or exactly the commit the tip was reviewed on
-    # top of — one merge behind, which is the structural maximum for a pull request that has
-    # to be written before its own merge exists. Anything further back is drift again, and
-    # that is what catches the original defect (cited PR #372 while main was the merge of
-    # #373 with an intervening commit in between).
+    # The documented baseline must be at most the commit the tip was reviewed on top of —
+    # which for a documentation pull request is one merge behind, the structural maximum for
+    # a claim written before its own merge exists. Because the baseline is advanced by the
+    # documentation pull request itself, an unrelated merge on main leaves the claim two or
+    # more merges back until the next documentation change; that backlog is reported as a
+    # note on the `main` push and is *not* a failure, because no commit in the repository can
+    # fix it without writing documentation. The original defect — nine documents naming
+    # PR #372 after #373 had merged, when a documentation change had already landed — was a
+    # stale claim *despite* the pull request that should have advanced it, and stays caught.
     tip_subject = _git(root, "log", "-1", "--format=%s", tip)
     tip_citation = MERGE_PR_RE.search(tip_subject) or PR_RE_BRACKETED.search(tip_subject)
     tip_pr = tip_citation.group(1) if tip_citation else None
@@ -304,15 +308,30 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
     subject = _git(root, "log", "-1", "--format=%s", tip)
     cited = f"PR #{canonical.pr}" if canonical.pr else "no PR"
     live = subject
+    # A stale claim is only excusable while nothing has edited the canonical documents since.
+    # The moment a change touches a canonical document, that change was responsible for
+    # advancing the baseline; if it did not, this is the PR #372-after-PR-#373 defect.
+    touched = [
+        name
+        for name in _git(root, "diff", "--name-only", f"{canonical.sha}..{tip}").splitlines()
+        if name in CANONICAL_DOCS
+    ]
+    if not touched:
+        behind = _git(root, "rev-list", "--count", f"{canonical.sha}..{tip}")
+        return (
+            f"documented baseline is {behind} commit(s) behind {main_ref}; no canonical "
+            "document has changed since, so the next documentation change must advance it "
+            "(non-blocking backlog)"
+        )
     raise Drift(
         "documented baseline does not describe the merge that is live on "
         f"{main_ref}:\n"
         f"  documented:  {canonical.sha} ({cited})\n"
         f"  {main_ref} tip: {tip} = {live}\n"
-        "Cite the live merge, the one merge before it (the base this documentation change "
-        "was written on), naming that merge's PR, or this branch's merge base. Deeper than "
-        "one merge is drift. Demote the previous checkpoint to a "
-        "'## Historical operating checkpoint' section."
+        f"  canonical documents changed since: {', '.join(touched)}\n"
+        "A change that edits a canonical document must advance the baseline. Cite the live "
+        "merge, the one merge before it, or this branch's merge base, naming that merge's PR. "
+        "Demote the previous checkpoint to a '## Historical operating checkpoint' section."
     )
 
 

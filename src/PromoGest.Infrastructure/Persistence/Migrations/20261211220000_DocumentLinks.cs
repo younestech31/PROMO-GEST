@@ -162,6 +162,19 @@ public partial class DocumentLinks : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // Link rows are durable business metadata: dropping them would orphan files
+        // from their reservation/Party targets and discard supersede history. Permit
+        // rollback only while the additive table is empty.
+        migrationBuilder.Sql("""
+            DO $
+            BEGIN
+                IF EXISTS (SELECT 1 FROM document_links) THEN
+                    RAISE EXCEPTION 'Cannot roll back DocumentLinks while document link records exist; use an explicit data-preserving recovery procedure.'
+                        USING ERRCODE = '55000';
+                END IF;
+            END $;
+            """);
+
         migrationBuilder.DropTable(
             name: "document_links");
     }

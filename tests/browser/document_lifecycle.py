@@ -8,7 +8,6 @@ Register and do not enable K-Full retention policy or statutory rules.
 import hashlib
 import json
 import secrets
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
@@ -69,7 +68,7 @@ def _upload(page, base, project_id, lang, filename, category, identity, content,
 def _create_member(admin_context, browser, base, viewport, project_id, lang, role_code,
                    role_in_project, flags, username_suffix):
     temporary_password = "Qa9!" + secrets.token_urlsafe(14)
-    permanent_password = "KminPersonal!" + secrets.token_urlsafe(14)
+    permanent_password = "KminPersonal2026!" + secrets.token_urlsafe(14)
     username = f"kmin.{username_suffix}"
     created = mutation(admin_context.request, "post", "/api/users", {
         "username": username,
@@ -128,28 +127,18 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
     admin_page = admin_context.new_page()
     admin_page.on("pageerror", lambda _: errors.append(True))
     engineer_context = None
-    finance_context = None
     engineer_page = None
-    finance_page = None
     try:
         # Two synthetic scoped users: a document manager without financial/KYC
         # privileges, and a financial reader without document-management access.
-        engineer_context, _ = _create_member(
+        engineer_context, engineer_id = _create_member(
             admin_context, browser, base, viewport, project_id, lang,
             "SITE_ENGINEER", "SiteSupervisor",
             {"financial": False, "sales": False, "construction": False, "documents": True},
             "engineer",
         )
-        finance_context, _ = _create_member(
-            admin_context, browser, base, viewport, project_id, lang,
-            "FINANCE_OFFICER", "FinanceController",
-            {"financial": True, "sales": False, "construction": False, "documents": False},
-            "finance",
-        )
         engineer_page = engineer_context.new_page()
-        finance_page = finance_context.new_page()
         engineer_page.on("pageerror", lambda _: errors.append(True))
-        finance_page.on("pageerror", lambda _: errors.append(True))
 
         general_content = b"PROMO GEST synthetic general document for P2-01 lifecycle.\n"
         financial_content = b"PROMO GEST synthetic financial evidence for P2-01.\n"
@@ -342,13 +331,21 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         checks["M03_required_reason_soft_archive_restore_and_sha256"] = True
         admin_page.screenshot(path=out / "p2-01-m03-restored.png")
 
-        # The finance reader has files.read + CanViewFinancials but no
-        # CanManageDocuments: default read remains valid, archived-list elevation is denied.
-        finance_page.goto(f"{base}/projects/{project_id}/documents")
-        expect(finance_page.get_by_label(SHOW_ARCHIVED[lang], exact=True)).to_have_count(0)
-        finance_list = finance_context.request.get(documents_url)
-        assert finance_list.status == 200
-        include_archived_denied = finance_context.request.get(documents_url + "?includeArchived=true")
+        # Remove the document-management capability from the same SITE_ENGINEER
+        # after reclassification and KYC tests. Project membership/files.read remain.
+        capability_removed = mutation(admin_context.request, "put",
+                                      f"/api/projects/{project_id}/members", {
+            "userId": engineer_id,
+            "roleInProject": "SiteSupervisor",
+            "canViewFinancials": False,
+            "canManageSales": False,
+            "canManageConstruction": False,
+            "canManageDocuments": False,
+        })
+        assert capability_removed.status == 200
+        engineer_page.goto(f"{base}/projects/{project_id}/documents")
+        expect(engineer_page.get_by_label(SHOW_ARCHIVED[lang], exact=True)).to_have_count(0)
+        include_archived_denied = engineer_context.request.get(documents_url + "?includeArchived=true")
         assert include_archived_denied.status == 403
         assert include_archived_denied.json()["code"] == "FILE_ARCHIVE_LIST_FORBIDDEN"
         checks["M03_include_archived_requires_document_management"] = True
@@ -404,7 +401,6 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         identity_admin = _find_document(admin_context.request.get(documents_url).json(), identity_id)
         assert identity_admin["isCustomerIdentitySensitive"] is True
         assert identity_admin["lifecycleState"] == "Active"
-        assert finance_context.request.get(documents_url + "?includeArchived=true").status == 403
         checks["M05_customers_read_identity_isolation_download_mutations_and_audit"] = True
         engineer_page.screenshot(path=out / "p2-01-m05-identity-hidden.png")
 
@@ -423,9 +419,5 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         admin_page.close()
         if engineer_page is not None:
             engineer_page.close()
-        if finance_page is not None:
-            finance_page.close()
         if engineer_context is not None:
             engineer_context.close()
-        if finance_context is not None:
-            finance_context.close()

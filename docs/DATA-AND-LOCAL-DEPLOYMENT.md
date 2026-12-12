@@ -52,7 +52,7 @@ ASP.NET Core Data Protection secures Antiforgery/CSRF tokens and server-side pro
 - **Reverse Proxy:** `caddy-local-https.Caddyfile` exposes HTTPS over office LAN (`https://promogest.lan` / LAN IP with `tls internal`).
 
 ### Production Build Pipeline (`scripts/build-production.sh` & `.ps1`)
-1. Runs `npm --prefix apps/local-web ci && npm run build`.
+1. Runs `npm ci && npm run lint && npm test && npm run build` from the repository root (see `scripts/build-production.sh`; `apps/local-web` has no package of its own).
 2. Copies static Vite bundle (`dist/`) into `src/PromoGest.Api/wwwroot/`.
 3. Publishes `PromoGest.Api` (`dotnet publish`) — **zero Node.js runtime required on the production host**.
 

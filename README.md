@@ -56,11 +56,14 @@ Read these documents before making architectural or data-model changes:
 ```bash
 npm ci --no-audit --no-fund
 npm run lint
+npm run check:test-scope
+npm run check:npm-scripts
 npm test
 npm run build
+npm run build:aspnetcore
 ```
 
-The root scripts run the TypeScript strict check, the `node:test` suite, and the Vite production build into `apps/local-web/dist`.
+The root scripts run the TypeScript strict check, the two repository guards, the `node:test` suite, and the Vite production build into `apps/local-web/dist` (or `src/PromoGest.Api/wwwroot` for the ASP.NET Core host). `apps/local-web` deliberately has **no** `package.json`, lockfile or `vite.config.ts`; the root `package.json`, root `package-lock.json` and root `vite.config.ts` are the only frontend toolchain, and `npm --prefix apps/local-web …` is not a supported command.
 
 ### Backend — .NET 10
 

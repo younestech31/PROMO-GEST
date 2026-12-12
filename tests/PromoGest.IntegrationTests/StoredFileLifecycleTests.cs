@@ -18,7 +18,34 @@ namespace PromoGest.IntegrationTests;
 
 public sealed partial class PostgresEndToEndTests
 {
+
+    private static async Task AssertPostgresFailureAsync(
+        Func<Task> operation,
+        string expectedSqlState,
+        string expectedMessage)
+    {
+        var exception = await Record.ExceptionAsync(operation);
+        var current = exception;
+        Npgsql.PostgresException? postgresException = null;
+        while (current is not null)
+        {
+            if (current is Npgsql.PostgresException match)
+            {
+                postgresException = match;
+                break;
+            }
+            current = current.InnerException;
+        }
+
+        Assert.True(
+            postgresException is not null,
+            $"Expected PostgreSQL {expectedSqlState} containing '{expectedMessage}', but got '{exception?.GetType().FullName ?? "no exception"}'.");
+        Assert.Equal(expectedSqlState, postgresException!.SqlState);
+        Assert.Contains(expectedMessage, postgresException.Message);
+    }
+
     private const string PreviousMigrationId = "20261128120000_ClassifyLegacyProjectDocuments";
+    private const string LifecycleMigrationId = "20261211180000_StoredFileMetadataLifecycle";
 
     [Fact]
     public async Task StoredFileMetadataLifecycleMigration_UpBackfillsActive_DownUpStaysReadable()
@@ -80,11 +107,86 @@ public sealed partial class PostgresEndToEndTests
                 "UPDATE stored_files SET restored_at_utc = now() WHERE id = {0}", legacyId));
         }
 
-        // Down: the legacy shape returns and stays writable.
+        // Down must fail closed once the migration has recorded non-default lifecycle metadata.
+        // Otherwise a subsequent Up would backfill the archived file as Active and expose it.
         await using (var db = new AppDbContext(ownerOptions))
         {
             var migrator = db.GetService<IMigrator>();
+
+            // Isolate the P2-01 rollback test from the separate P2-02 DocumentLinks.Down.
+            // This fixture has no links; return to the P2-01 migration before exercising it.
+            await migrator.MigrateAsync(LifecycleMigrationId);
+
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET lifecycle_state = 'Archived',
+                    archived_at_utc = {1},
+                    archived_by_user_id = {2},
+                    archive_reason = 'Rollback safety probe',
+                    retention_class = 'manual-review-only'
+                WHERE id = {0}
+                """,
+                legacyId, now, userId);
+
+            await AssertPostgresFailureAsync(
+                () => migrator.MigrateAsync(PreviousMigrationId),
+                "55000",
+                "Cannot roll back StoredFileMetadataLifecycle");
+
+            var stillArchived = await db.StoredFiles.AsNoTracking().SingleAsync(file => file.Id == legacyId);
+            Assert.Equal(StoredFileLifecycleState.Archived, stillArchived.LifecycleState);
+            Assert.Equal("manual-review-only", stillArchived.RetentionClass);
+            Assert.Equal("Rollback safety probe", stillArchived.ArchiveReason);
+
+            // A manual retention label alone is also non-default state and must not be dropped.
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET lifecycle_state = 'Active',
+                    archived_at_utc = NULL,
+                    archived_by_user_id = NULL,
+                    archive_reason = NULL
+                WHERE id = {0}
+                """,
+                legacyId);
+            await AssertPostgresFailureAsync(
+                () => migrator.MigrateAsync(PreviousMigrationId),
+                "55000",
+                "Cannot roll back StoredFileMetadataLifecycle");
+
+            // Restore history remains material even when the file is Active.
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET retention_class = NULL,
+                    restored_at_utc = {1},
+                    restored_by_user_id = {2},
+                    restore_reason = 'Restore history rollback probe'
+                WHERE id = {0}
+                """,
+                legacyId, now, userId);
+            await AssertPostgresFailureAsync(
+                () => migrator.MigrateAsync(PreviousMigrationId),
+                "55000",
+                "Cannot roll back StoredFileMetadataLifecycle");
+            var stillRestored = await db.StoredFiles.AsNoTracking().SingleAsync(file => file.Id == legacyId);
+            Assert.Equal(StoredFileLifecycleState.Active, stillRestored.LifecycleState);
+            Assert.NotNull(stillRestored.RestoredAtUtc);
+            Assert.Equal("Restore history rollback probe", stillRestored.RestoreReason);
+
+            // Once every new column is at its migration default, the legacy rollback is safe.
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET restored_at_utc = NULL,
+                    restored_by_user_id = NULL,
+                    restore_reason = NULL
+                WHERE id = {0}
+                """,
+                legacyId);
             await migrator.MigrateAsync(PreviousMigrationId);
+
             await using var connection = new Npgsql.NpgsqlConnection(owner);
             await connection.OpenAsync();
             await using var command = new Npgsql.NpgsqlCommand("""

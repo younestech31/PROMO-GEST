@@ -247,7 +247,7 @@ class BranchBaseTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 2)
         self.assertIn("cannot resolve 'does-not-exist'", completed.stderr)
 
-    def test_requires_documented_baseline_to_describe_the_live_merge(self) -> None:
+    def test_documented_baseline_must_be_a_real_main_commit_and_only_behind(self) -> None:
         # PR #100 merges and re-synchronizes the canonical documents inside the merge commit.
         write_docs(self.root, sha="0" * 40)
         self.commit("docs baseline before any merge")
@@ -261,8 +261,9 @@ class BranchBaseTests(unittest.TestCase):
         write_docs(self.root, sha=pr100_tip, pr=100)
         self.commit("docs: describe the live merge of PR #100")
 
-        # PR #101 merges without touching the canonical documents. This is exactly the
-        # PR #372 / PR #373 defect: main advanced, the documented baseline did not.
+        # PR #101 merges without touching the canonical documents. The claim is now one merge
+        # behind: that is a visible backlog note, not a failure, because no commit could have
+        # advanced it without editing documentation.
         self.git("checkout", "-q", "-b", "feature-101")
         (self.root / "feature-101.txt").write_text("second feature\n", encoding="utf-8")
         self.commit("fix: second feature")
@@ -274,10 +275,20 @@ class BranchBaseTests(unittest.TestCase):
         stale = run(
             ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
         )
-        self.assertEqual(stale.returncode, 1)
-        self.assertIn("does not describe the merge that is live", stale.stderr)
-        self.assertIn(pr101_tip, stale.stderr)
-        self.assertIn("Merge pull request #101", stale.stderr)
+        self.assertEqual(stale.returncode, 0, stale.stderr)
+        self.assertIn("behind main", stale.stdout)
+
+        # A claim that names a commit main does not contain is drift even when the branch-base
+        # arm is satisfied.
+        write_docs(self.root, sha="2" * 40, pr=101)
+        self.commit("docs: cite a commit outside main")
+        outside = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(outside.returncode, 1)
+        self.assertIn("not part of the history", outside.stderr)
+        write_docs(self.root, sha=pr100_tip, pr=100)
+        self.commit("docs: restore the truthful baseline")
 
         # A pull-request branch re-synchronizes against the merge base it was cut from and the
         # PR number that will merge it. After the merge, main's tip is that merge commit, its
@@ -295,21 +306,28 @@ class BranchBaseTests(unittest.TestCase):
             ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
         )
         self.assertEqual(satisfied.returncode, 0, satisfied.stderr)
-        self.assertIn("one merge behind the current main merge (PR #102", satisfied.stdout)
+        self.assertRegex(satisfied.stdout, r"documented baseline is \d+ commit\(s\) behind main")
 
         # A tip that is not a pull-request merge cannot match a merge citation, so the stale
-        # header is always caught by the next main commit.
+        # A direct commit can be cited by its own SHA, because the freshness arm only needs the
+        # cited commit to be part of main's history.
         (self.root / "direct.txt").write_text("direct change\n", encoding="utf-8")
         direct_tip = self.commit("fix: direct commit on main (no merge)")
-        rejected = run(
+        accepted = run(
             ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
         )
-        self.assertEqual(rejected.returncode, 1)
-        self.assertIn(direct_tip, rejected.stderr)
-        self.assertIn("Cite the live merge", rejected.stderr)
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        self.assertIn("behind main", accepted.stdout)
 
         write_docs(self.root, sha=direct_tip, pr=102)
         self.commit("docs: cite the direct tip by SHA")
+        # One commit further on, the cited direct commit is a real main ancestor and the claim
+        # is simply one commit behind: a note, not a failure.
+        current = run(
+            ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
+        )
+        self.assertEqual(current.returncode, 0, current.stderr)
+        self.assertIn("behind main", current.stdout)
 
     def test_require_current_main_needs_a_main_ref(self) -> None:
         write_docs(self.root)
@@ -349,7 +367,7 @@ class BranchBaseTests(unittest.TestCase):
             ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
         )
         self.assertEqual(freshness.returncode, 0, freshness.stderr)
-        self.assertIn("merge base of this branch", freshness.stdout)
+        self.assertRegex(freshness.stdout, r"documented baseline is \d+ commit\(s\) behind main")
 
         # ...but a claim that is neither the tip, nor the merge that made it, nor this
         # branch's merge base is still drift. (The branch-base arm speaks first here, so the

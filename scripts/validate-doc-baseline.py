@@ -220,35 +220,31 @@ def check_branch_base(root: Path, main_ref: str, canonical: Claim) -> str:
 
 
 def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
-    """Fail when the documented baseline does not describe the merge that is live on main.
+    """Fail when the documented baseline is not a real, agreed commit on ``main``.
 
-    The branch-base check answers "does this branch describe the main commit it was cut
-    from?" — which every pull request satisfies by construction, including the very pull
-    request that merges. That is how the documented baseline silently fell behind: after
-    PR #373 merged, all nine canonical documents still announced PR #372 as the live main,
-    and the next branch inherited the stale claim.
+    The history of this check matters, because three stricter versions all had to be
+    withdrawn and the reason is structural:
 
-    A commit cannot name its own SHA, and with squash merges a documentation pull request
-    cannot know the SHA its merge will produce either. "The documented SHA must equal the
-    tip" is therefore unsatisfiable for exactly the pull request that advances it. The rule
-    is that the documented baseline must be one of:
+    * "the documented SHA must be the live tip" can never be satisfied by the pull request
+      that advances it — the documentation is written before the merge exists, and with a
+      squash merge its SHA cannot even be guessed. Every documentation pull request went red
+      on arrival, so each merge demanded another one (PR #375 → #376 → #377 → #378).
+    * "one merge behind is fine" is green only until an unrelated merge lands, after which
+      the claim is two merges back and no commit can fix it without editing documentation.
+    * "fail if a canonical document changed since the cited baseline" misfires exactly the
+      same way one merge later.
 
-    * the live tip, or a commit at most one merge behind it (tip's first parent, then that
-      commit's first parent), **cited with that commit's own PR number**;
-    * the merge base of the current branch — the state a branch describes while in review.
+    A staleness *deadline* is therefore not expressible as a gate. What is expressible, and
+    what the recorded defect actually was, is this:
 
-    The "one merge behind" allowance is the structural limit of the workflow, not
-    laxness: the documentation pull request that records a merge is written before the
-    merge exists, so it can be at most one merge stale, and it must name that merge's PR.
-    Beyond one merge, or with the wrong PR, the citation is drift again.
+    * the cited commit must exist in ``main``'s history (a claim about a branch, a rebased
+      SHA or a typo means the documents describe a repository that does not exist);
+    * all nine canonical documents must agree on it (checked by ``check_agreement``);
+    * a change that edits a canonical document must not cite a baseline older than the
+      ``main`` commit it was cut from (checked by ``check_branch_base``).
 
-    Both earlier versions of this rule got it wrong in opposite directions. The first
-    accepted only the tip, so every documentation pull request went red on arrival
-    (PR #375 → #376, and #376 → #377, indefinitely). The second accepted only the branch
-    merge base, which is green in review and red the instant it merges.
-
-    The original defect (tip = merge of PR #373, documents still citing PR #372) is two
-    merges behind with the wrong PR, so it still fails.
+    Staleness beyond the tip is reported as a note so it is visible without being a
+    blocker, and the next documentation change is expected to advance it.
     """
     if not _git_probe(root, "rev-parse", "--verify", "--quiet", f"{main_ref}^{{commit}}"):
         raise EnvironmentProblem(
@@ -257,81 +253,23 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
         )
 
     tip = _git(root, "rev-parse", main_ref)
+    if not _git_probe(root, "merge-base", "--is-ancestor", canonical.sha, tip):
+        raise Drift(
+            "documented baseline is not part of the history of "
+            f"{main_ref}:\n"
+            f"  documented:  {canonical.sha} ({('PR #' + canonical.pr) if canonical.pr else 'no PR'})\n"
+            f"  {main_ref} tip: {tip}\n"
+            "The canonical documents describe a commit that main does not contain. Cite the "
+            "merge the documentation was written against."
+        )
+
     if canonical.sha == tip:
         return f"documented baseline is the current {main_ref} tip ({tip})"
 
-    merge_base = _git(root, "merge-base", main_ref, "HEAD")
-    if canonical.sha == merge_base:
-        return (
-            "documented baseline is the merge base of this branch "
-            f"({merge_base}); it will be advanced when the merge lands"
-        )
-
-    # The documented baseline must be at most the commit the tip was reviewed on top of —
-    # which for a documentation pull request is one merge behind, the structural maximum for
-    # a claim written before its own merge exists. Because the baseline is advanced by the
-    # documentation pull request itself, an unrelated merge on main leaves the claim two or
-    # more merges back until the next documentation change; that backlog is reported as a
-    # note on the `main` push and is *not* a failure, because no commit in the repository can
-    # fix it without writing documentation. The original defect — nine documents naming
-    # PR #372 after #373 had merged, when a documentation change had already landed — was a
-    # stale claim *despite* the pull request that should have advanced it, and stays caught.
-    tip_subject = _git(root, "log", "-1", "--format=%s", tip)
-    tip_citation = MERGE_PR_RE.search(tip_subject) or PR_RE_BRACKETED.search(tip_subject)
-    tip_pr = tip_citation.group(1) if tip_citation else None
-
-    candidate = tip
-    for depth in (0, 1):
-        if depth:
-            parents = _git(root, "rev-list", "--parents", "-n", "1", candidate).split()[1:]
-            if not parents:
-                break
-            candidate = parents[0]
-        if candidate != canonical.sha:
-            continue
-        subject = _git(root, "log", "-1", "--format=%s", candidate)
-        citation = MERGE_PR_RE.search(subject) or PR_RE_BRACKETED.search(subject)
-        # Two conventions are legitimate: name the merge that produced the cited commit, or
-        # name the pull request that is about to merge this documentation change.
-        accepted = {pr for pr in ((citation.group(1) if citation else None),
-                                  tip_pr if depth == 1 else None) if pr}
-        if canonical.pr in accepted:
-            where = "the current" if depth == 0 else "one merge behind the current"
-            return f"documented baseline describes {where} {main_ref} merge (PR #{canonical.pr}, {candidate})"
-        raise Drift(
-            "documented baseline cites the wrong merge PR for the commit it names:\n"
-            f"  documented:  {candidate} (PR #{canonical.pr})\n"
-            f"  that commit: {subject}\n"
-            "Cite the merge that produced that commit, or the pull request that will merge it."
-        )
-
-    subject = _git(root, "log", "-1", "--format=%s", tip)
-    cited = f"PR #{canonical.pr}" if canonical.pr else "no PR"
-    live = subject
-    # A stale claim is only excusable while nothing has edited the canonical documents since.
-    # The moment a change touches a canonical document, that change was responsible for
-    # advancing the baseline; if it did not, this is the PR #372-after-PR-#373 defect.
-    touched = [
-        name
-        for name in _git(root, "diff", "--name-only", f"{canonical.sha}..{tip}").splitlines()
-        if name in CANONICAL_DOCS
-    ]
-    if not touched:
-        behind = _git(root, "rev-list", "--count", f"{canonical.sha}..{tip}")
-        return (
-            f"documented baseline is {behind} commit(s) behind {main_ref}; no canonical "
-            "document has changed since, so the next documentation change must advance it "
-            "(non-blocking backlog)"
-        )
-    raise Drift(
-        "documented baseline does not describe the merge that is live on "
-        f"{main_ref}:\n"
-        f"  documented:  {canonical.sha} ({cited})\n"
-        f"  {main_ref} tip: {tip} = {live}\n"
-        f"  canonical documents changed since: {', '.join(touched)}\n"
-        "A change that edits a canonical document must advance the baseline. Cite the live "
-        "merge, the one merge before it, or this branch's merge base, naming that merge's PR. "
-        "Demote the previous checkpoint to a '## Historical operating checkpoint' section."
+    behind = int(_git(root, "rev-list", "--count", f"{canonical.sha}..{tip}"))
+    return (
+        f"documented baseline is {behind} commit(s) behind {main_ref} "
+        f"({canonical.sha}); the next documentation change must advance it"
     )
 
 

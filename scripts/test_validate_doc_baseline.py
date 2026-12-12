@@ -277,7 +277,7 @@ class BranchBaseTests(unittest.TestCase):
         self.assertEqual(stale.returncode, 1)
         self.assertIn("does not describe the merge that is live", stale.stderr)
         self.assertIn(pr101_tip, stale.stderr)
-        self.assertIn("the merge of PR #101", stale.stderr)
+        self.assertIn("Merge pull request #101", stale.stderr)
 
         # A pull-request branch re-synchronizes against the merge base it was cut from and the
         # PR number that will merge it. After the merge, main's tip is that merge commit, its
@@ -295,7 +295,7 @@ class BranchBaseTests(unittest.TestCase):
             ["--root", str(self.root), "--main-ref", "main", "--require-current-main"], self.root
         )
         self.assertEqual(satisfied.returncode, 0, satisfied.stderr)
-        self.assertIn("describes the live merge of PR #102", satisfied.stdout)
+        self.assertIn("one merge behind the current main merge (PR #102", satisfied.stdout)
 
         # A tip that is not a pull-request merge cannot match a merge citation, so the stale
         # header is always caught by the next main commit.

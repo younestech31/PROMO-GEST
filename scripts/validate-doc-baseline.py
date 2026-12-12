@@ -33,6 +33,9 @@ from pathlib import Path
 
 SHA_RE = re.compile(r"\b([0-9a-f]{40})\b")
 PR_RE = re.compile(r"PR\s*#(\d+)")
+MERGE_PR_RE = re.compile(r"Merge pull request #(\d+)")
+#: Squash merges are titled "<subject> (#123)".
+PR_RE_BRACKETED = re.compile(r"\(#(\d+)\)\s*$")
 DATE_RE = re.compile(r"—\s*(\d{1,2} [A-Z][a-z]+ \d{4})\s*$")
 CURRENT_HEADING_RE = re.compile(r"^## Current .*checkpoint.*$", re.MULTILINE)
 HISTORICAL_HEADING_RE = re.compile(r"^## Historical", re.MULTILINE)
@@ -196,15 +199,24 @@ def check_branch_base(root: Path, main_ref: str, canonical: Claim) -> str:
     if not changed:
         return "skipped branch-base check: no canonical document changed on this branch"
 
-    if canonical.sha != merge_base:
+    # The claim may be the merge base itself, or one merge behind it — a branch that was cut
+    # before the merge that produced its base does not have to rebase just to move a SHA.
+    accepted = {merge_base}
+    parents = _git(root, "rev-list", "--parents", "-n", "1", merge_base).split()[1:]
+    if parents:
+        accepted.add(parents[0])
+
+    if canonical.sha not in accepted:
         raise Drift(
             "documented baseline does not match the main commit this branch was built on:\n"
             f"  documented:  {canonical.sha}\n"
             f"  merge base:  {merge_base} ({main_ref})\n"
             f"  changed:     {', '.join(changed)}\n"
-            "Re-synchronize the current checkpoint to the merge base before pushing."
+            "Re-synchronize the current checkpoint to the merge base (or the merge it was "
+            "reviewed on) before pushing."
         )
-    return f"branch base matches the documented baseline ({merge_base})"
+    where = "the merge base" if canonical.sha == merge_base else "one merge behind the merge base"
+    return f"branch base matches the documented baseline ({where}, {canonical.sha})"
 
 
 def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
@@ -216,23 +228,27 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
     PR #373 merged, all nine canonical documents still announced PR #372 as the live main,
     and the next branch inherited the stale claim.
 
-    A commit cannot name its own SHA, so "the documented SHA must equal the tip" is not
-    satisfiable for the documentation pull request that creates the tip. The rule is
-    therefore that the documented baseline must be *either* of:
+    A commit cannot name its own SHA, and with squash merges a documentation pull request
+    cannot know the SHA its merge will produce either. "The documented SHA must equal the
+    tip" is therefore unsatisfiable for exactly the pull request that advances it. The rule
+    is that the documented baseline must be one of:
 
-    * the live tip itself, or the tip's first parent cited with the tip's own merge PR
-      number (the merge that produced the tip);
-    * the merge base of the current branch (the state a branch describes while it is in
-      review), when the branch is a documentation-only follow-up.
+    * the live tip, or a commit at most one merge behind it (tip's first parent, then that
+      commit's first parent), **cited with that commit's own PR number**;
+    * the merge base of the current branch — the state a branch describes while in review.
 
-    The second arm is what keeps the gate stable across merges. Without it every doc pull
-    request that records a merge is red immediately after being merged, so the repository
-    needs an unbounded chain of "advance the baseline" pull requests — the first version of
-    this rule did exactly that (PR #375 → #376). With it, an in-review branch may cite the
-    main commit it was cut from, or the merge it will become, and a merged tip stays green.
+    The "one merge behind" allowance is the structural limit of the workflow, not
+    laxness: the documentation pull request that records a merge is written before the
+    merge exists, so it can be at most one merge stale, and it must name that merge's PR.
+    Beyond one merge, or with the wrong PR, the citation is drift again.
 
-    The originally observed defect (tip = merge of PR #373, documents still citing PR #372,
-    whose merge base is PR #371) still fails both arms.
+    Both earlier versions of this rule got it wrong in opposite directions. The first
+    accepted only the tip, so every documentation pull request went red on arrival
+    (PR #375 → #376, and #376 → #377, indefinitely). The second accepted only the branch
+    merge base, which is green in review and red the instant it merges.
+
+    The original defect (tip = merge of PR #373, documents still citing PR #372) is two
+    merges behind with the wrong PR, so it still fails.
     """
     if not _git_probe(root, "rev-parse", "--verify", "--quiet", f"{main_ref}^{{commit}}"):
         raise EnvironmentProblem(
@@ -251,28 +267,52 @@ def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:
             f"({merge_base}); it will be advanced when the merge lands"
         )
 
-    parents = _git(root, "rev-list", "--parents", "-n", "1", tip).split()[1:]
-    first_parent = parents[0] if parents else None
-    subject = _git(root, "log", "-1", "--format=%s", tip)
-    merge_pr = re.search(r"Merge pull request #(\d+)", subject)
-    tip_pr = merge_pr.group(1) if merge_pr else None
+    # The documented baseline may be the tip, or exactly the commit the tip was reviewed on
+    # top of — one merge behind, which is the structural maximum for a pull request that has
+    # to be written before its own merge exists. Anything further back is drift again, and
+    # that is what catches the original defect (cited PR #372 while main was the merge of
+    # #373 with an intervening commit in between).
+    tip_subject = _git(root, "log", "-1", "--format=%s", tip)
+    tip_citation = MERGE_PR_RE.search(tip_subject) or PR_RE_BRACKETED.search(tip_subject)
+    tip_pr = tip_citation.group(1) if tip_citation else None
 
-    if canonical.pr and tip_pr and canonical.pr == tip_pr and canonical.sha == first_parent:
-        return (
-            f"documented baseline describes the live merge of PR #{tip_pr} "
-            f"({tip}; first parent {first_parent})"
+    candidate = tip
+    for depth in (0, 1):
+        if depth:
+            parents = _git(root, "rev-list", "--parents", "-n", "1", candidate).split()[1:]
+            if not parents:
+                break
+            candidate = parents[0]
+        if candidate != canonical.sha:
+            continue
+        subject = _git(root, "log", "-1", "--format=%s", candidate)
+        citation = MERGE_PR_RE.search(subject) or PR_RE_BRACKETED.search(subject)
+        # Two conventions are legitimate: name the merge that produced the cited commit, or
+        # name the pull request that is about to merge this documentation change.
+        accepted = {pr for pr in ((citation.group(1) if citation else None),
+                                  tip_pr if depth == 1 else None) if pr}
+        if canonical.pr in accepted:
+            where = "the current" if depth == 0 else "one merge behind the current"
+            return f"documented baseline describes {where} {main_ref} merge (PR #{canonical.pr}, {candidate})"
+        raise Drift(
+            "documented baseline cites the wrong merge PR for the commit it names:\n"
+            f"  documented:  {candidate} (PR #{canonical.pr})\n"
+            f"  that commit: {subject}\n"
+            "Cite the merge that produced that commit, or the pull request that will merge it."
         )
 
+    subject = _git(root, "log", "-1", "--format=%s", tip)
     cited = f"PR #{canonical.pr}" if canonical.pr else "no PR"
-    live = f"the merge of PR #{tip_pr}" if tip_pr else f"commit {tip} ({subject})"
+    live = subject
     raise Drift(
         "documented baseline does not describe the merge that is live on "
         f"{main_ref}:\n"
         f"  documented:  {canonical.sha} ({cited})\n"
         f"  {main_ref} tip: {tip} = {live}\n"
-        "Cite the live merge (its exact SHA, or its first parent with the merge's own PR "
-        "number) or the merge base this branch was cut from. Demote the previous checkpoint "
-        "to a '## Historical operating checkpoint' section."
+        "Cite the live merge, the one merge before it (the base this documentation change "
+        "was written on), naming that merge's PR, or this branch's merge base. Deeper than "
+        "one merge is drift. Demote the previous checkpoint to a "
+        "'## Historical operating checkpoint' section."
     )
 
 

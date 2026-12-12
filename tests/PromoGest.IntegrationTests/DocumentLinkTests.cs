@@ -18,6 +18,29 @@ namespace PromoGest.IntegrationTests;
 
 public sealed partial class PostgresEndToEndTests
 {
+
+    private static async Task AssertDocumentLinksRollbackFailureAsync(Func<Task> operation)
+    {
+        var exception = await Record.ExceptionAsync(operation);
+        var current = exception;
+        Npgsql.PostgresException? postgresException = null;
+        while (current is not null)
+        {
+            if (current is Npgsql.PostgresException match)
+            {
+                postgresException = match;
+                break;
+            }
+            current = current.InnerException;
+        }
+
+        Assert.True(
+            postgresException is not null,
+            $"Expected PostgreSQL 55000 containing 'Cannot roll back DocumentLinks', but got '{exception?.GetType().FullName ?? "no exception"}'.");
+        Assert.Equal("55000", postgresException!.SqlState);
+        Assert.Contains("Cannot roll back DocumentLinks", postgresException.Message);
+    }
+
     private const string PreviousDocumentLinkMigrationId = "20261211180000_StoredFileMetadataLifecycle";
 
     [Fact]
@@ -204,10 +227,8 @@ public sealed partial class PostgresEndToEndTests
         await using (var db = new AppDbContext(ownerOptions))
         {
             var migrator = db.GetService<IMigrator>();
-            var blockedRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
+            await AssertDocumentLinksRollbackFailureAsync(
                 () => migrator.MigrateAsync(PreviousDocumentLinkMigrationId));
-            Assert.Equal("55000", blockedRollback.SqlState);
-            Assert.Contains("Cannot roll back DocumentLinks", blockedRollback.Message);
 
             var preservedLinks = await db.DocumentLinks.AsNoTracking().ToListAsync();
             Assert.Equal(3, preservedLinks.Count);

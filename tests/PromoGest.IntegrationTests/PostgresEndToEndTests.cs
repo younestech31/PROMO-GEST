@@ -533,6 +533,13 @@ internal sealed class BufferingLoggerProvider : ILoggerProvider
 
 public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18IntegrationFixture>
 {
+    /// <summary>
+    /// Environment name for the in-process host. ASP.NET Core 10 and later infer the
+    /// environment from the entry assembly, so the production binaries see "Production"
+    /// whether or not the name is passed; tests must pin a Development host explicitly.
+    /// </summary>
+    private const string IntegrationHostEnvironment = "Development";
+
     private readonly PostgreSql18IntegrationFixture _fixture;
     private readonly BufferingLoggerProvider _serverLogs = new();
 
@@ -544,7 +551,7 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
     private WebApplicationFactory<Program> CreateFactory(
         string connectionString,
         string tempRoot,
-        string environmentName = "Development",
+        string environmentName = IntegrationHostEnvironment,
         IDictionary<string, string?>? extraConfiguration = null,
         IPAddress? simulatedRemoteIp = null,
         bool includeAuthorizationProbe = false,
@@ -577,6 +584,13 @@ public sealed partial class PostgresEndToEndTests : IClassFixture<PostgreSql18In
                     ["Sales:ReservationExpiryWorkerEnabled"] = "false",
                     ["Security:LoginRateLimitPermitLimit"] = "100"
                 };
+
+                // The setup bootstrap guard fails closed when a null RemoteIpAddress cannot be
+                // proven local. The TestServer leaves RemoteIpAddress null unless a test opts into
+                // a simulated address, so this suite pins a Development environment name (each
+                // Production assertion below configures `UseEnvironment` itself) and opts in to
+                // the cookie-less first-run flow only here. The Production guard stays strict.
+                settings["Security:SetupLoopbackBootstrapWithoutRemoteIp"] = "true";
                 if (extraConfiguration is not null)
                 {
                     foreach (var (key, value) in extraConfiguration)

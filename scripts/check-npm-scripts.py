@@ -12,6 +12,12 @@ argument resolves to a real file or directory. It is intentionally conservative:
 inspects tokens that look like repository paths, so flags, package names and shell
 operators are ignored.
 
+Two kinds of path are exempt because they are *expected* to be absent on a clean
+checkout: anything under a generated directory (``dist``, ``coverage``, …), and every
+argument to ``rm``/``rmdir``. The first version of this checker missed the second case
+and failed in CI on ``clean: rm -rf dist apps/local-web/dist`` while passing locally,
+where a stale ``dist/`` made the target exist.
+
 Usage::
 
     python3 scripts/check-npm-scripts.py             # verify
@@ -50,20 +56,38 @@ class CheckError(Exception):
     """A script points at something that is not in the repository."""
 
 
+#: Commands whose path arguments are *deletion* targets and need not exist.
+REMOVERS = {"rm", "rmdir"}
+
+
+def split_commands(script: str) -> list[str]:
+    """Split a shell script on its control operators, keeping quoting intact."""
+    return [part for part in re.split(r"&&|\|\||;|\n", script) if part.strip()]
+
+
 def iter_path_tokens(script: str):
-    for token in shlex.split(script, posix=True):
-        token = token.strip("\"'")
-        if token.startswith("-") or "://" in token:
+    for command in split_commands(script):
+        try:
+            words = shlex.split(command, posix=True)
+        except ValueError:
             continue
-        if not PATH_TOKEN.match(token):
+        if words and Path(words[0]).name in REMOVERS:
+            # `rm -rf dist` is satisfied when the target is already gone.
             continue
-        parts = [part for part in token.split("/") if part not in ("", ".")]
-        # `..` segments are resolved against the npm working directory, not the repo root.
-        if any(part == ".." for part in parts):
-            continue
-        if parts and parts[0] in GENERATED:
-            continue
-        yield token.rstrip(";")
+        for token in words:
+            token = token.strip("\"'")
+            if token.startswith("-") or "://" in token:
+                continue
+            if not PATH_TOKEN.match(token):
+                continue
+            parts = [part for part in token.split("/") if part not in ("", ".")]
+            # `..` segments are resolved against the npm working directory, not the repo root.
+            if any(part == ".." for part in parts):
+                continue
+            # Anything under a generated directory is produced at runtime, not committed.
+            if any(part in GENERATED for part in parts):
+                continue
+            yield token.rstrip(";")
 
 
 def verify(repo_root: Path) -> str:
@@ -116,10 +140,15 @@ def self_test() -> None:
             ),
             encoding="utf-8",
         )
-        # Relative build outputs are produced at runtime, not committed, so they are ignored.
+        # Relative build outputs are produced at runtime, not committed, so they are ignored,
+        # and a removal target must not be required to exist (the CI runner has no dist/).
         assert "1 path reference(s)" in verify(repo), verify(repo)
 
         data = json.loads((repo / "package.json").read_text(encoding="utf-8"))
+        data["scripts"]["clean"] = "rm -rf dist apps/local-web/dist"
+        (repo / "package.json").write_text(json.dumps(data), encoding="utf-8")
+        assert "1 path reference(s)" in verify(repo), verify(repo)
+
         data["scripts"]["broken"] = "vite build --config apps/local-web/vite.config.ts"
         (repo / "package.json").write_text(json.dumps(data), encoding="utf-8")
         try:
@@ -128,7 +157,7 @@ def self_test() -> None:
             assert "apps/local-web/vite.config.ts" in str(exc), str(exc)
         else:
             raise AssertionError("a dangling config path was not reported")
-    print("npm-script path checker self-test: 2/2 cases passed.")
+    print("npm-script path checker self-test: 3/3 cases passed.")
 
 
 def main(argv: list[str]) -> int:

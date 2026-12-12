@@ -119,6 +119,14 @@ export function ProjectDocumentsModal({
     | null
   >(null);
 
+  const documentCountUnavailable = loading || loadError !== null;
+  const documentCountLabel = documentCountUnavailable
+    ? (loading ? '…' : (isArabic ? 'غير متاح' : 'indisponible'))
+    : String(documents.length);
+  const visibleDocumentCountLabel = documentCountUnavailable
+    ? documentCountLabel
+    : (isArabic ? `عرض ${visibleDocuments.length} من ${documents.length}` : `${visibleDocuments.length} sur ${documents.length}`);
+
   const normalizedQuery = query.trim().normalize('NFKC').toLocaleLowerCase();
   const visibleDocuments = documents.filter((item) =>
     (!categoryFilter || item.category === categoryFilter) &&
@@ -941,7 +949,7 @@ export function ProjectDocumentsModal({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-bold text-slate-900">
-            {isArabic ? 'إدارة دورة حياة الوثائق' : 'Gestion du cycle de vie des documents'} ({documents.length})
+            {isArabic ? 'إدارة دورة حياة الوثائق' : 'Gestion du cycle de vie des documents'} ({documentCountLabel})
           </h3>
           <div className="flex flex-wrap items-center gap-3">
             {canListArchived && (
@@ -1198,7 +1206,7 @@ export function ProjectDocumentsModal({
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-slate-900">
-                {isArabic ? 'الوثائق المسجلة' : 'Documents enregistrés'} ({documents.length})
+                {isArabic ? 'الوثائق المسجلة' : 'Documents enregistrés'} ({documentCountLabel})
               </h3>
               <button
                 type="button"
@@ -1219,7 +1227,7 @@ export function ProjectDocumentsModal({
                 <option value="">{isArabic ? 'كل التصنيفات' : 'Toutes les catégories'}</option>
                 {CATEGORIES.map((item) => <option key={item.code} value={item.code}>{isArabic ? item.ar : item.fr}</option>)}
               </select>
-              <p aria-live="polite" className="text-[11px] text-slate-500">{isArabic ? `عرض ${visibleDocuments.length} من ${documents.length}` : `${visibleDocuments.length} sur ${documents.length}`}</p>
+              <p aria-live="polite" className="text-[11px] text-slate-500">{visibleDocumentCountLabel}</p>
               {(query || categoryFilter) && <button type="button" onClick={() => { setQuery(''); setCategoryFilter(''); }} className="text-xs font-semibold text-teal-800">{isArabic ? 'مسح التصفية' : 'Effacer les filtres'}</button>}
             </div>
             {loading ? (

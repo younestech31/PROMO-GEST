@@ -199,15 +199,24 @@ def check_branch_base(root: Path, main_ref: str, canonical: Claim) -> str:
     if not changed:
         return "skipped branch-base check: no canonical document changed on this branch"
 
-    if canonical.sha != merge_base:
+    # The claim may be the merge base itself, or one merge behind it — a branch that was cut
+    # before the merge that produced its base does not have to rebase just to move a SHA.
+    accepted = {merge_base}
+    parents = _git(root, "rev-list", "--parents", "-n", "1", merge_base).split()[1:]
+    if parents:
+        accepted.add(parents[0])
+
+    if canonical.sha not in accepted:
         raise Drift(
             "documented baseline does not match the main commit this branch was built on:\n"
             f"  documented:  {canonical.sha}\n"
             f"  merge base:  {merge_base} ({main_ref})\n"
             f"  changed:     {', '.join(changed)}\n"
-            "Re-synchronize the current checkpoint to the merge base before pushing."
+            "Re-synchronize the current checkpoint to the merge base (or the merge it was "
+            "reviewed on) before pushing."
         )
-    return f"branch base matches the documented baseline ({merge_base})"
+    where = "the merge base" if canonical.sha == merge_base else "one merge behind the merge base"
+    return f"branch base matches the documented baseline ({where}, {canonical.sha})"
 
 
 def check_freshness(root: Path, main_ref: str, canonical: Claim) -> str:

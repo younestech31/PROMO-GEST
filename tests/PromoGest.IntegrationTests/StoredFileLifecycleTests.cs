@@ -80,11 +80,80 @@ public sealed partial class PostgresEndToEndTests
                 "UPDATE stored_files SET restored_at_utc = now() WHERE id = {0}", legacyId));
         }
 
-        // Down: the legacy shape returns and stays writable.
+        // Down must fail closed once the migration has recorded non-default lifecycle metadata.
+        // Otherwise a subsequent Up would backfill the archived file as Active and expose it.
         await using (var db = new AppDbContext(ownerOptions))
         {
             var migrator = db.GetService<IMigrator>();
+
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET lifecycle_state = 'Archived',
+                    archived_at_utc = {1},
+                    archived_by_user_id = {2},
+                    archive_reason = 'Rollback safety probe',
+                    retention_class = 'manual-review-only'
+                WHERE id = {0}
+                """,
+                legacyId, now, userId);
+
+            var archivedRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
+                () => migrator.MigrateAsync(PreviousMigrationId));
+            Assert.Equal("55000", archivedRollback.SqlState);
+            Assert.Contains("Cannot roll back StoredFileMetadataLifecycle", archivedRollback.Message);
+
+            var stillArchived = await db.StoredFiles.AsNoTracking().SingleAsync(file => file.Id == legacyId);
+            Assert.Equal(StoredFileLifecycleState.Archived, stillArchived.LifecycleState);
+            Assert.Equal("manual-review-only", stillArchived.RetentionClass);
+            Assert.Equal("Rollback safety probe", stillArchived.ArchiveReason);
+
+            // A manual retention label alone is also non-default state and must not be dropped.
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET lifecycle_state = 'Active',
+                    archived_at_utc = NULL,
+                    archived_by_user_id = NULL,
+                    archive_reason = NULL
+                WHERE id = {0}
+                """,
+                legacyId);
+            var retentionRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
+                () => migrator.MigrateAsync(PreviousMigrationId));
+            Assert.Equal("55000", retentionRollback.SqlState);
+
+            // Restore history remains material even when the file is Active.
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET retention_class = NULL,
+                    restored_at_utc = {1},
+                    restored_by_user_id = {2},
+                    restore_reason = 'Restore history rollback probe'
+                WHERE id = {0}
+                """,
+                legacyId, now, userId);
+            var restoreRollback = await Assert.ThrowsAsync<Npgsql.PostgresException>(
+                () => migrator.MigrateAsync(PreviousMigrationId));
+            Assert.Equal("55000", restoreRollback.SqlState);
+            var stillRestored = await db.StoredFiles.AsNoTracking().SingleAsync(file => file.Id == legacyId);
+            Assert.Equal(StoredFileLifecycleState.Active, stillRestored.LifecycleState);
+            Assert.NotNull(stillRestored.RestoredAtUtc);
+            Assert.Equal("Restore history rollback probe", stillRestored.RestoreReason);
+
+            // Once every new column is at its migration default, the legacy rollback is safe.
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                UPDATE stored_files
+                SET restored_at_utc = NULL,
+                    restored_by_user_id = NULL,
+                    restore_reason = NULL
+                WHERE id = {0}
+                """,
+                legacyId);
             await migrator.MigrateAsync(PreviousMigrationId);
+
             await using var connection = new Npgsql.NpgsqlConnection(owner);
             await connection.OpenAsync();
             await using var command = new Npgsql.NpgsqlCommand("""

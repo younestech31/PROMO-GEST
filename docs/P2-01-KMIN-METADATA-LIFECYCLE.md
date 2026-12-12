@@ -146,7 +146,7 @@ No new permissions are introduced. Gates reuse the existing seeded set: `files.r
 ## 11. Migration, PostgreSQL 18 tests and rollback
 
 - **Migration:** one additive migration adding the columns in section 3 (nullable/backfilled `lifecycle_state = 'Active'`, `retention_class` null). No data rewrite, no permission seeding.
-- **Down:** drops the added columns; no dependent objects (links arrive in P2-02 and are separately reversible).
+- **Down:** fails closed with PostgreSQL SQLSTATE `55000` if any stored file is not at the migration defaults — non-`Active` lifecycle state, any archive/restore metadata, or a non-null `retention_class`. This prevents a rollback from silently erasing an archive/restore episode and allowing the next Up migration to backfill the same file as `Active`. Down drops the added columns only when no non-default K-Min lifecycle metadata exists; after the feature has been used, rollback requires an explicit data-preserving recovery/reconciliation procedure. No dependent objects are removed (links arrive in P2-02 and are separately reversible).
 - **Test matrix (to prove before any capability claim):**
 
 | # | Case | Expected |
@@ -158,7 +158,7 @@ No new permissions are introduced. Gates reuse the existing seeded set: `files.r
 | 5 | restore → re-archive → double restore | second restore `409`, history append-only |
 | 6 | identity file: edit/archive/download without `customers.read` | denied + audited on every path |
 | 7 | download after archive/restore | SHA-256 still verifies |
-| 8 | migration Up/Down then Up | schema stable; existing rows readable |
+| 8 | migration Up/Down then Up | Down refuses with SQLSTATE `55000` while archive/restore/retention metadata exists; default-only rollback then Up leaves existing rows readable |
 
 Frontend suites cover the planned sub-tabs (metadata edit, archive/restore) with Vite-preview parity. Manual bilingual acceptance checklist runs only after the automated matrix passes; until then the capability stays `IMPLEMENTED_NOT_VERIFIED` at best.
 

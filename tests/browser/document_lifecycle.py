@@ -19,8 +19,6 @@ TAB = {
     "ar": "تحرير البيانات الوصفية والأرشفة المرنة",
     "fr": "Édition métadonnées & archivage souple",
 }
-VAULT_TAB = {
-}
 UPLOAD_BUTTON = {"ar": "رفع الوثيقة", "fr": "Téléverser"}
 UPLOAD_CATEGORY = {"ar": "تصنيف الوثيقة", "fr": "Catégorie"}
 UPLOAD_SENSITIVITY = {"ar": "حساسية الوثيقة", "fr": "Sensibilité du document"}

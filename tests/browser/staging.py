@@ -14,6 +14,7 @@ from organization_permissions import run_organization_permissions
 from session_security import prepare_sessions, run_session_security
 from language_preferences import prepare_language, verify_language
 from project_team import run_project_team
+from document_lifecycle import run_document_lifecycle
 
 BASE = 'https://staging.promogest.test:8443'
 CONTENT = b'PROMO GEST synthetic staging document. No personal or business data.\n'
@@ -154,6 +155,10 @@ def run(lang, device, phase):
             expect(page.get_by_text('staging-proof.txt', exact=True)).to_be_visible()
             page.screenshot(path=out/'03-document-uploaded.png')
             checks['document_uploaded_through_https_spa'] = True
+            # P2-01 K-Min lifecycle checks run for their own report and raise on
+            # failure; they must not enter result.json 'checks', whose exact set
+            # is the frozen evidence contract pinned by the archived manifests.
+            run_document_lifecycle(browser, ctx, BASE, lang, device, viewport, out, project_id)
             fixture_path.write_text(json.dumps({'organization': saved_name, 'projectId': project_id, 'fileId': file_id}))
             fixture_path.chmod(0o600)
             # The session preparer needs the same encryption proof as verify-phase helpers.
@@ -189,7 +194,7 @@ def run(lang, device, phase):
                 "SELECT (SELECT count(*) FROM organization_settings), (SELECT count(*) FROM users), "
                 "(SELECT count(*) FROM user_roles u JOIN roles r ON r.id=u.role_id WHERE r.code='SYSTEM_ADMIN')"],
                 text=True).strip()
-            assert counts == '1|1|1'
+            assert counts == '1|2|1'
             checks['one_organization_user_administrator_after_restart'] = True
             assert os.environ.get('STAGING_DP_ENCRYPTED') == 'true'
             checks['persisted_data_protection_keys_encrypted'] = True
@@ -233,7 +238,7 @@ if __name__ == '__main__':
         # Static locations only: exception messages/call logs may include filled form secrets.
         for frame in traceback.extract_tb(error.__traceback__):
             filename = Path(frame.filename).name
-            if filename in ('staging.py', 'organization_permissions.py', 'session_security.py', 'language_preferences.py', 'project_team.py'):
+            if filename in ('staging.py', 'organization_permissions.py', 'session_security.py', 'language_preferences.py', 'project_team.py', 'document_lifecycle.py'):
                 print(f'::error file=tests/browser/{filename},line={frame.lineno}::'
                       f'Staging {type(error).__name__} in {frame.name}', flush=True)
         sys.exit(1)

@@ -24,7 +24,7 @@ CHECKS = (
     'anonymous_document_access_401', 'one_organization_user_administrator_after_restart',
     'persisted_data_protection_keys_encrypted', 'logout_revokes_current_and_pre_restart_session',
     'production_budget_authorization_matrix',
-)
+    )
 
 
 def read_results(root):

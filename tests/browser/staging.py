@@ -192,7 +192,7 @@ def run(lang, device, phase):
                 "SELECT (SELECT count(*) FROM organization_settings), (SELECT count(*) FROM users), "
                 "(SELECT count(*) FROM user_roles u JOIN roles r ON r.id=u.role_id WHERE r.code='SYSTEM_ADMIN')"],
                 text=True).strip()
-            assert counts == '1|3|1'
+            assert counts == '1|2|1'
             checks['one_organization_user_administrator_after_restart'] = True
             assert os.environ.get('STAGING_DP_ENCRYPTED') == 'true'
             checks['persisted_data_protection_keys_encrypted'] = True

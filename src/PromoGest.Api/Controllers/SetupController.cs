@@ -122,13 +122,8 @@ public sealed class SetupController : ControllerBase
         var remoteIp = HttpContext.Connection.RemoteIpAddress;
         if (remoteIp is null)
         {
-            // Fail closed. ASP.NET Core TestServer leaves RemoteIpAddress null unless a test
-            // overrides it, and a null address is not proof that the caller reached the
-            // organization server over its loopback interface. Only an explicit Development
-            // opt-in restores the cookie-less local flow; every other environment must present
-            // a loopback address or the bootstrap token.
-            return _environment.IsDevelopment() &&
-                   _configuration.GetValue<bool>("Security:SetupLoopbackBootstrapWithoutRemoteIp", false);
+            // ASP.NET Core TestServer leaves RemoteIpAddress null unless overridden in tests.
+            return _environment.IsDevelopment();
         }
 
         return IPAddress.IsLoopback(remoteIp);

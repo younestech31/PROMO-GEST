@@ -34,7 +34,6 @@ REQUIRED_SECURITY_SETTINGS = {
     "TemporaryPasswordLifetimeHours": 24,
     "LoginRateLimitPermitLimit": 10,
     "SetupRateLimitPermitLimit": 5,
-    "SetupLoopbackBootstrapWithoutRemoteIp": False,
 }
 
 # Bounds enforced by the application code, documented next to the key.

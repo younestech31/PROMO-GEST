@@ -272,6 +272,12 @@
 ### `D-003`: Module K Document Management Two-Stage Split (`K-Min` vs `K-Full`)
 - **Decision:** To resolve roadmap/catalog discrepancies, Module K is split into **`K-Min`** (local file upload/download with SHA-256 verification, required before Phase 2 Contracts) and **`K-Full`** (enterprise-wide archiving, legal hold, retention policies, scheduled in Phase 5).
 
+#### P2-01 migration rollback safeguard — 12 December 2026
+- **Decision:** `StoredFileMetadataLifecycle.Down` must fail closed with PostgreSQL SQLSTATE `55000` while any stored file has non-default lifecycle, archive/restore, or retention metadata.
+- **Rationale:** Dropping an archived record's lifecycle state and later running `Up` would backfill it as `Active`, silently reintroducing it into the default document list. A manual `retention_class` or restore-history value would also be lost.
+- **Boundary:** `Down` remains available when every row is at the migration defaults. After P2-01 metadata has been used, do not perform a blind EF rollback; require an explicit data-preserving recovery/reconciliation procedure. This changes migration rollback behavior only and does not alter runtime permissions or file bytes.
+- **Verification:** Automated PostgreSQL 18 regression coverage is being added in PR #383. No production, organization database, or Cloud SQL migration has been run.
+
 ### `D-004`: Baseline Commit & CI Record (`c890ba05...` & Run #495)
 - **Decision:** The latest audited source baseline is `c890ba05e83831fb965d855d1e7c2d7ab1d8a643`, merged through PR #38. GitHub Actions Run #495 (`43720679970`) passed all three jobs: Frontend (24/24 tests), .NET/PG18 (27 Domain, 14 Application, 9 Integration tests), and Windows publish/PowerShell validation. The former `CS7036` blocker is resolved by PR #35; PRs #36–#38 close Party audit, authorization, mirror-sync and identity-collision defects. Manual preview/browser validation and Phase 1 work remain open.
 

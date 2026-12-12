@@ -155,8 +155,10 @@ def run(lang, device, phase):
             expect(page.get_by_text('staging-proof.txt', exact=True)).to_be_visible()
             page.screenshot(path=out/'03-document-uploaded.png')
             checks['document_uploaded_through_https_spa'] = True
-            checks.update(run_document_lifecycle(
-                browser, ctx, BASE, lang, device, viewport, out, project_id))
+            # P2-01 K-Min lifecycle checks run for their own report and raise on
+            # failure; they must not enter result.json 'checks', whose exact set
+            # is the frozen evidence contract pinned by the archived manifests.
+            run_document_lifecycle(browser, ctx, BASE, lang, device, viewport, out, project_id)
             fixture_path.write_text(json.dumps({'organization': saved_name, 'projectId': project_id, 'fileId': file_id}))
             fixture_path.chmod(0o600)
             # The session preparer needs the same encryption proof as verify-phase helpers.

@@ -19,6 +19,7 @@ namespace PromoGest.IntegrationTests;
 public sealed partial class PostgresEndToEndTests
 {
     private const string PreviousMigrationId = "20261128120000_ClassifyLegacyProjectDocuments";
+    private const string LifecycleMigrationId = "20261211180000_StoredFileMetadataLifecycle";
 
     [Fact]
     public async Task StoredFileMetadataLifecycleMigration_UpBackfillsActive_DownUpStaysReadable()
@@ -85,6 +86,10 @@ public sealed partial class PostgresEndToEndTests
         await using (var db = new AppDbContext(ownerOptions))
         {
             var migrator = db.GetService<IMigrator>();
+
+            // Isolate the P2-01 rollback test from the separate P2-02 DocumentLinks.Down.
+            // This fixture has no links; return to the P2-01 migration before exercising it.
+            await migrator.MigrateAsync(LifecycleMigrationId);
 
             await db.Database.ExecuteSqlRawAsync(
                 """

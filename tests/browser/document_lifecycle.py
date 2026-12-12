@@ -359,6 +359,8 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
 
         # M-05: identity files are invisible and unreadable to SITE_ENGINEER
         # (no customers.read); update/archive/download all refuse and audit.
+        engineer_page.goto(f"{base}/projects/{project_id}/documents")
+        engineer_page.get_by_role("button", name=TAB[lang], exact=True).click()
         identity_row = admin_page.get_by_role("article").filter(has_text=identity_name)
         expect(identity_row).to_have_count(1)
         before_identity_denials = int(sql(

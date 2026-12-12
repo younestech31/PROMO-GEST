@@ -40,8 +40,8 @@ def validate(rows):
         fr = master['jo44_register_code_verbatim']
         ar = {'W41-12': '4012', 'W41-15': '1415', 'W42-29': '4228'}.get(pos, fr)
         expected = {'code_fr': fr, 'code_ar': ar, 'working_row_key': master['working_row_key'],
-                    'ar_image': f'.tmp-joradp/jo44_ar_pdf{ap}.png', 'ar_printed_page': str(1600 + ap),
-                    'fr_image': f'.tmp-joradp/jo44_fr_pdf{fp}.png', 'fr_printed_page': str(1044 + fp)}
+                    'ar_image': f'docs/reference-data/sources/jo44_ar_pdf{ap}.png', 'ar_printed_page': str(1600 + ap),
+                    'fr_image': f'docs/reference-data/sources/jo44_fr_pdf{fp}.png', 'fr_printed_page': str(1044 + fp)}
         for k, v in expected.items():
             if row[k] != v:
                 raise ValueError(f'{aid}: incorrect {k}')
@@ -50,7 +50,7 @@ def validate(rows):
     if seen != pages.keys():
         raise ValueError('Missing historical position')
     for page, digest in HASHES.items():
-        image = ROOT / '.tmp-joradp' / f'jo44_{page}.png'
+        image = ROOT / 'docs/reference-data/sources' / f'jo44_{page}.png'
         if hashlib.sha256(image.read_bytes()).hexdigest() != digest:
             raise ValueError(f'{page}: image fingerprint changed')
 

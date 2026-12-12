@@ -225,7 +225,7 @@ for obs in readings:
             not all(obs[f].strip() for f in ("commune_ar_reading", "seat_ar_reading", "commune_fr", "seat_fr"))):
         fail(f"{key}: bilingual reading missing or historical linkage mismatch")
     for lang, index, printed in (("ar", ar, ar + 1600), ("fr", fr, fr + 1044)):
-        image = f".tmp-joradp/jo44_{lang}_pdf{index}.png"
+        image = f"docs/reference-data/sources/jo44_{lang}_pdf{index}.png"
         if obs[f"{lang}_printed_page"] != str(printed) or obs[f"{lang}_image"] != image or not (ROOT / image).is_file():
             fail(f"{key}: wrong printed page or image in {lang} reading")
 

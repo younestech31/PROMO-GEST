@@ -33,12 +33,12 @@ The official Journal Officiel No.61 is dated **26 August 2026** and publishes Ex
 
 ### Repository copies and binary provenance
 
-The two user-supplied JO61 editions are currently stored under the temporary source cache `.tmp-joradp/` on GitHub `main`. The French file was added first; the Arabic commit is its child.
+The two user-supplied JO61 editions are currently stored under the temporary source cache `docs/reference-data/sources/` on GitHub `main`. The French file was added first; the Arabic commit is its child.
 
 | Edition | Repository path | Adding commit | Git blob SHA | Bytes | PDF SHA-256 |
 |---|---|---|---|---:|---|
-| Arabic | `.tmp-joradp/A2026061.pdf` | `c73ede555f929054eef55e011196a78e4c724117` | `9a15a0f67398b29a44d09b7fe14fe658f8c48a5b` | 277,968 | `3af55003ac604e5197d78c1592e7db654d5851a02d317518ec14176110a92318` |
-| French | `.tmp-joradp/F2026061.pdf` | `8ff19fc54740f4b2d538b3ccd254a964f5d3fd4c` | `501b0a7d846fdac81bc029d29b29e5f7b3ccc8bc` | 295,624 | `ff296821cdf6ba6bc4d4d315a27c13adf02d4a24b20f0f02202eb06b3ddd54bd` |
+| Arabic | `docs/reference-data/sources/A2026061.pdf` | `c73ede555f929054eef55e011196a78e4c724117` | `9a15a0f67398b29a44d09b7fe14fe658f8c48a5b` | 277,968 | `3af55003ac604e5197d78c1592e7db654d5851a02d317518ec14176110a92318` |
+| French | `docs/reference-data/sources/F2026061.pdf` | `8ff19fc54740f4b2d538b3ccd254a964f5d3fd4c` | `501b0a7d846fdac81bc029d29b29e5f7b3ccc8bc` | 295,624 | `ff296821cdf6ba6bc4d4d315a27c13adf02d4a24b20f0f02202eb06b3ddd54bd` |
 
 The SHA-256 values above were computed over the exact base64-decoded GitHub blob bytes; the SHA-256 implementation was checked against the standard `abc` test vector. GitHub reports both adding commits as signature-verified. The two PDF-only commits were added directly to `main`, rather than by PR, while branch protection was disabled; they changed no application/runtime, schema, migration or business-data files. The live `main` ref at source intake was `c73ede555f929054eef55e011196a78e4c724117`.
 
@@ -142,7 +142,7 @@ In `P1-01-WORKING-CROSSWALK-1541.csv`, 9 communes of Wilaya `26` have rotated/sw
 - `W68-R017` (`6817 Menaa`): Candidate `مضاء` → Preliminary JO58 AR p.25 **`مناعة`**
 
 ### 3.3 Other Candidate Formatting & Orthographic Flags (55 rows)
-- **Broken punctuation:** `W27-R002` (`2732 El Hassiane`) has unclosed parenthesis `الحسيان (بني ياحي`. The [Arabic JO44 image, printed p.1630](../../.tmp-joradp/jo44_ar_pdf30.png), right-hand Mostaganem table, last row, separates the commune (الحسيان) from its seat (بني ياحى); 2721 is a different commune. Do not repair the candidate by merely closing the parenthesis. This is historical evidence, not a current label approval.
+- **Broken punctuation:** `W27-R002` (`2732 El Hassiane`) has unclosed parenthesis `الحسيان (بني ياحي`. The [Arabic JO44 image, printed p.1630](../../docs/reference-data/sources/jo44_ar_pdf30.png), right-hand Mostaganem table, last row, separates the commune (الحسيان) from its seat (بني ياحى); 2721 is a different commune. Do not repair the candidate by merely closing the parenthesis. This is historical evidence, not a current label approval.
 - **Arabic kashida / tatweel (`ـ`) & extra whitespace:** 20 rows in `W15` + `W36-R017` (`الذرعـان`) contain Unicode tatweel characters; 7 rows contain leading or doubled spaces.
 - **French label truncation/abbreviation:** `W04-R003` (`El Fedjoudj Boughrara Sa` vs `El Fedjoudj Boughrara Saoudi`), `W34-R034` (`B. B. Arreridj` vs `Bordj Bou Arréridj`).
 - **Orthographic / article / `عمر` vs `عامر` variants:** Recorded in `candidate_arabic_anomaly_flag` (e.g., `W14-R006 سي` vs `سيدي`, `W32-R015` / `W42-R005` `سيدي عامر` vs `سيدي عمر`, `W63-R002 الگور` vs `القور`, `W68-R012 بودياف` vs `بوضياف`, `W53/W54/W11` `عين` vs `إن`).
@@ -233,7 +233,7 @@ Do not set `valid_from` to `2026-04-05`, `2026-08-12`, `2026-12-31`, or `2027-01
 
 ## 7. JO44 Arabic primary-image availability and page-locator mapping — 19 November 2026
 
-A subsequent audit of the committed `.tmp-joradp/` artifacts found **29 consecutive Arabic PNG page images** for `A1985044.PDF`: `jo44_ar_pdf12.png` through `jo44_ar_pdf40.png`, corresponding to printed pages **1612–1640**. Each image is pinned by its Git blob SHA-1 in `P1-01-JO44-ARABIC-IMAGE-PAGE-MANIFEST-29.csv`. The source PDF byte-level SHA-256 has not been recaptured in this pass and remains explicitly `NOT_CAPTURED`.
+A subsequent audit of the committed `docs/reference-data/sources/` artifacts found **29 consecutive Arabic PNG page images** for `A1985044.PDF`: `jo44_ar_pdf12.png` through `jo44_ar_pdf40.png`, corresponding to printed pages **1612–1640**. Each image is pinned by its Git blob SHA-1 in `P1-01-JO44-ARABIC-IMAGE-PAGE-MANIFEST-29.csv`. The source PDF byte-level SHA-256 has not been recaptured in this pass and remains explicitly `NOT_CAPTURED`.
 
 Three companion workpapers were added:
 - `P1-01-JO44-ARABIC-IMAGE-PAGE-MANIFEST-29.csv`: page index, printed page, image path/blob hash, ledger source-code position ranges (not a verbatim transcription of every Arabic printed code), visible print exceptions, page review state and source-PDF hash boundary.

@@ -136,7 +136,7 @@ The French searchable-text rendering of JO61 Annex II confirms the following new
 
 The 108 row count matches both the uploaded count and the statutory counts for the 11 territories. Seat totals are electoral seat allocations, not commune counts. The JO61 names for Bou Saada and El Abiodh Sidi Cheikh reproduce the same substantive name-set discrepancy against the uploaded archive described above. This confirms that the issue is not simply caused by comparing the uploaded administrative code with JO61's different heading number. It still does not turn an electoral district into a legal commune record.
 
-**Source limitation:** the JO61 Arabic/French binary copies in .tmp-joradp have the previously recorded SHA-256 hashes and Git blob identifiers. The row-level French text used in this bounded comparison was available as a searchable PDF text-layer reproduction. Page-image screenshot attempts for JO61 returned Cache miss; no visual page-image review of JO61 is claimed. The full 69-wilaya Annex II enumeration and its bilingual row-level reconciliation remain open under P1-35.
+**Source limitation:** the JO61 Arabic/French binary copies in `docs/reference-data/sources/` have the previously recorded SHA-256 hashes and Git blob identifiers. The row-level French text used in this bounded comparison was available as a searchable PDF text-layer reproduction. Page-image screenshot attempts for JO61 returned Cache miss; no visual page-image review of JO61 is claimed. The full 69-wilaya Annex II enumeration and its bilingual row-level reconciliation remain open under P1-35.
 
 ## 5. Transitional administration and effective dates
 

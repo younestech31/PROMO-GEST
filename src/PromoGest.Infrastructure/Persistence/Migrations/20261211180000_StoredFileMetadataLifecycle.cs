@@ -96,6 +96,30 @@ public partial class StoredFileMetadataLifecycle : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // Never make a previously archived file visible by silently dropping its lifecycle
+        // state. A rollback after P2-01 metadata has been used requires an explicit,
+        // data-preserving recovery/reconciliation procedure rather than EF Down.
+        migrationBuilder.Sql("""
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1
+                    FROM stored_files
+                    WHERE lifecycle_state <> 'Active'
+                       OR retention_class IS NOT NULL
+                       OR archived_at_utc IS NOT NULL
+                       OR archived_by_user_id IS NOT NULL
+                       OR archive_reason IS NOT NULL
+                       OR restored_at_utc IS NOT NULL
+                       OR restored_by_user_id IS NOT NULL
+                       OR restore_reason IS NOT NULL
+                ) THEN
+                    RAISE EXCEPTION 'Cannot roll back StoredFileMetadataLifecycle while K-Min lifecycle metadata exists; use an explicit data-preserving recovery procedure.'
+                        USING ERRCODE = '55000';
+                END IF;
+            END $$;
+            """);
+
         migrationBuilder.DropCheckConstraint(
             name: "ck_stored_files_archive_fields",
             table: "stored_files");

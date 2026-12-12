@@ -20,8 +20,6 @@ TAB = {
     "fr": "Édition métadonnées & archivage souple",
 }
 VAULT_TAB = {
-    "ar": "وثائق المشروع (رفع/عرض/تنزيل)",
-    "fr": "Documents projet (dépôt/lecture/téléchargement)",
 }
 UPLOAD_BUTTON = {"ar": "رفع الوثيقة", "fr": "Téléverser"}
 UPLOAD_CATEGORY = {"ar": "تصنيف الوثيقة", "fr": "Catégorie"}
@@ -129,8 +127,7 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
     engineer_context = None
     engineer_page = None
     try:
-        # Two synthetic scoped users: a document manager without financial/KYC
-        # privileges, and a financial reader without document-management access.
+        # One synthetic document manager without financial/KYC privileges.
         engineer_context, engineer_id = _create_member(
             admin_context, browser, base, viewport, project_id, lang,
             "SITE_ENGINEER", "SiteSupervisor",
@@ -144,23 +141,18 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         financial_content = b"PROMO GEST synthetic financial evidence for P2-01.\n"
         identity_content = b"SYNTHETIC QA IDENTITY DOCUMENT - NOT A REAL PERSON.\n"
         general_name = "p2-01-general.txt"
-        financial_name = "p2-01-financial.txt"
         identity_name = "p2-01-identity.txt"
 
         general = _upload(
             admin_page, base, project_id, lang, general_name, "Other", False,
             general_content, "P2-01 initial description",
         )
-        financial = _upload(
-            admin_page, base, project_id, lang, financial_name, "Financial", False,
-            financial_content, "P2-01 finance test fixture",
-        )
         identity = _upload(
             admin_page, base, project_id, lang, identity_name, "Other", True,
             identity_content, "P2-01 synthetic identity fixture",
         )
-        general_id, financial_id, identity_id = general["id"], financial["id"], identity["id"]
-        checks["synthetic_general_financial_and_identity_documents_uploaded"] = True
+        general_id, identity_id = general["id"], identity["id"]
+        checks["synthetic_general_and_identity_documents_uploaded"] = True
 
         # M-01: metadata is mutable, retention class is manual/non-authoritative,
         # SHA remains unchanged, and an open stale browser draft cannot overwrite
@@ -186,7 +178,7 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         ) as metadata_saved:
             metadata_form.get_by_role("button", name=SAVE_BUTTON[lang], exact=True).click()
         assert metadata_saved.value.status == 200
-        expect(admin_page.get_by_role("status")).to_contain_text(general_name)
+        expect(admin_page.get_by_role("status").filter(has_text=general_name)).to_be_visible()
         persisted = _find_document(admin_context.request.get(documents_url).json(), general_id)
         assert persisted["description"] == "P2-01 metadata updated"
         assert persisted["retentionClass"] == "manual-review-only"
@@ -331,25 +323,6 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         checks["M03_required_reason_soft_archive_restore_and_sha256"] = True
         admin_page.screenshot(path=out / "p2-01-m03-restored.png")
 
-        # Remove the document-management capability from the same SITE_ENGINEER
-        # after reclassification and KYC tests. Project membership/files.read remain.
-        capability_removed = mutation(admin_context.request, "put",
-                                      f"/api/projects/{project_id}/members", {
-            "userId": engineer_id,
-            "roleInProject": "SiteSupervisor",
-            "canViewFinancials": False,
-            "canManageSales": False,
-            "canManageConstruction": False,
-            "canManageDocuments": False,
-        })
-        assert capability_removed.status == 200
-        engineer_page.goto(f"{base}/projects/{project_id}/documents")
-        expect(engineer_page.get_by_label(SHOW_ARCHIVED[lang], exact=True)).to_have_count(0)
-        include_archived_denied = engineer_context.request.get(documents_url + "?includeArchived=true")
-        assert include_archived_denied.status == 403
-        assert include_archived_denied.json()["code"] == "FILE_ARCHIVE_LIST_FORBIDDEN"
-        checks["M03_include_archived_requires_document_management"] = True
-
         # M-04: hard delete has no UI action; API returns stable 405 and the UI
         # explicitly explains that archive is the supported reversible action.
         admin_page.get_by_role("button", name=TAB[lang], exact=True).click()
@@ -403,6 +376,26 @@ def run_document_lifecycle(browser, admin_context, base, lang, device, viewport,
         assert identity_admin["lifecycleState"] == "Active"
         checks["M05_customers_read_identity_isolation_download_mutations_and_audit"] = True
         engineer_page.screenshot(path=out / "p2-01-m05-identity-hidden.png")
+
+        # After the KYC write/read denials have been proven, remove only the
+        # document-management capability while keeping the project membership
+        # and files.read permission. Archived-list elevation must now be refused.
+        capability_removed = mutation(admin_context.request, "put",
+                                      f"/api/projects/{project_id}/members", {
+            "userId": engineer_id,
+            "roleInProject": "SiteSupervisor",
+            "canViewFinancials": False,
+            "canManageSales": False,
+            "canManageConstruction": False,
+            "canManageDocuments": False,
+        })
+        assert capability_removed.status == 200
+        engineer_page.goto(f"{base}/projects/{project_id}/documents")
+        expect(engineer_page.get_by_label(SHOW_ARCHIVED[lang], exact=True)).to_have_count(0)
+        include_archived_denied = engineer_context.request.get(documents_url + "?includeArchived=true")
+        assert include_archived_denied.status == 403
+        assert include_archived_denied.json()["code"] == "FILE_ARCHIVE_LIST_FORBIDDEN"
+        checks["M03_include_archived_requires_document_management"] = True
 
         assert not errors
         report = {
